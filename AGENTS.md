@@ -28,3 +28,11 @@ Build a reusable, bilingual administrative design system for NEXVARY products. P
 - Resume by reading the matrix, status and latest destination commit. Fetch the destination, compare the local branch and upstream, preserve user edits and verify the starting SHA.
 - Use a milestone branch and draft PR. Push normally, verify the remote SHA, and report changes, tests, acceptance and CI. Never force push, merge a PR without owner approval, or change repository privacy.
 - Use Semantic Versioning and ship notices, SBOM and hashes as release automation becomes available. Publish packages publicly only after owner approval, and label pre-release artifacts accordingly.
+
+## Supplemental identity, diagnostics, and installation scope
+
+- P00 is closed. Start from a verified destination revision. The original reference may remain private. Keep all existing reviews draft until approved.
+- Derive About the Developer and platform links from one bilingual configuration with approved destinations. Use only artwork explicitly approved for redistribution. Missing source artwork and approvals remain BLOCKED in the matrix.
+- Default templates include About, a separately rendered clock and support for an approved local background. Keep accessibility preferences, offline operation, and safe local persistence.
+- Keep optional diagnostics, local engine and trusted agent outside the core UI dependency graph. Accept typed operation IDs only, no arbitrary command input. Diagnostics inspect explicitly authorized environments; enforce authorization, tenant isolation and bounded, read-only behavior on the backend. Default to no remote telemetry, no memory capture and no collection of secrets.
+- The P14 installer uses a dry run, validates compatibility and preserves existing files. Back up changes and make recovery reproducible. Central updates must honor version and artifact integrity, with a reviewed rollback.

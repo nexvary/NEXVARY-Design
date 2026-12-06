@@ -16,3 +16,7 @@ The P00 consumer is a standalone static app. It resolves packages from the npm r
 Versions are drawn from the source npm lockfile for the shared tools. The destination resolves 61 non-root lockfile entries including optional platform variants. License metadata is present for all of them. The source Laravel/Inertia, Fortify, Passkeys, Tailwind, animation, charts and table libraries are outside the P00 runtime. The chart rendered in this reference is a synthetic SVG preview. Destination components have no Laravel, Inertia, PHP, database, live identity service, or original-repository runtime dependency.
 
 Installed packages keep their upstream notices. Vite builds a notice for dependencies included in the production bundle. See [license compliance](LICENSE-COMPLIANCE.md) for the extracted assets.
+
+## Supplemental dependencies
+
+The About page, clock and theme controls use the existing React, Lucide and browser APIs. The clock needs no time-service SDK. Treat any server sample as an integration input. Optional security tools, agents and installer capabilities will each have a separate dependency and license review before distribution.

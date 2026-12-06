@@ -12,3 +12,9 @@ GitHub reported the destination as public and empty with no declared license bef
 SVGs passed XML parsing, restricted element and attribute checks, and checks for active content and remote references. The fonts were recognized as Noto Kufi Arabic Regular and Bold by Fontconfig. The asset bytes and notices come from the exact source commit in the extraction manifest. Copies of the shipped source notices retain copyright, license text and attribution.
 
 The original repository's Composer manifest declares a proprietary license. No source application code, site artwork, logos, screenshots or content were made public here. Generic admin icon provenance was insufficient to associate individual SVGs with the accompanying Microsoft notice, so they were omitted. The generic icons in the showcase use Lucide React.
+
+## Supplemental brand assets
+
+Two official background proposals were displayed in the conversation. Downloadable image files and a verified public redistribution grant are pending. The official logo also requires the original file and authorization. Each asset is BLOCKED until its bytes and redistribution scope can be checked. Do not use visually similar substitutes or source-repository artwork.
+
+The listed company contact destinations were supplied for external links. The UI may use package-provided generic platform glyphs under their shipped notice. Those glyphs do not grant rights to the company logo.

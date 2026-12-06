@@ -57,12 +57,13 @@ function ControlDialog({ label, close, icon, children }: {
   </div>;
 }
 
-export function ToolbarControls({ locale, context, onContext, appearance, onAppearance }: {
+export function ToolbarControls({ locale, context, onContext, appearance, onAppearance, extraSettings }: {
   locale: Locale;
   context: ConsoleContext;
   onContext: (value: ConsoleContext) => void;
   appearance: Appearance;
   onAppearance: (value: Appearance) => void;
+  extraSettings?: ReactNode;
 }) {
   const [read, setRead] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
@@ -101,6 +102,7 @@ export function ToolbarControls({ locale, context, onContext, appearance, onAppe
           </select>
         </label>
         <AppearanceSettings locale={locale} value={appearance} onChange={onAppearance} />
+        {extraSettings}
         <details>
           <summary><Keyboard aria-hidden="true" size={16} /> {t(labels.keyboard)}</summary>
           <div>{t(labels.shortcut)} <kbd dir="ltr">Ctrl/⌘ + K</kbd></div>

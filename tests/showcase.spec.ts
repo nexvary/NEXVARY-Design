@@ -5,7 +5,7 @@ const pageNames = [
   'Overview', 'Security command', 'Audit log', 'Users & roles', 'Identity security', 'Sessions',
   'Content', 'Languages', 'Redirects', 'Product catalog', 'Contact requests', 'Service settings',
   'Deployments', 'Updates', 'Recovery & rollback', 'Settings', 'Sign-in preview',
-  'Password confirmation', 'MFA challenge', 'Passkey preview',
+  'Password confirmation', 'MFA challenge', 'About the Developer', 'Passkey preview',
 ];
 
 test('renders every owner-console view from the navigation', async ({ page }) => {
@@ -17,10 +17,10 @@ test('renders every owner-console view from the navigation', async ({ page }) =>
     await link.click();
     await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
     await expect(link).toHaveAttribute('aria-current', 'page');
-    await expect(page.getByRole('main').getByText('Simulated data', { exact: true })).toBeVisible();
+    if (name !== 'About the Developer') await expect(page.getByRole('main').getByText('Simulated data', { exact: true })).toBeVisible();
   }
   await page.goBack();
-  await expect(page.getByRole('heading', { name: 'MFA challenge', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'About the Developer', level: 1 })).toBeVisible();
 });
 
 test('dashboard changes example periods and exposes chart values', async ({ page }) => {
