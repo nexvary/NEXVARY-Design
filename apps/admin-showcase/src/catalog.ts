@@ -190,6 +190,11 @@ export const pages = {
     description: l('Preview a passkey prompt for the sample workspace.', 'عاين مطالبة مفتاح المرور لمساحة العمل التجريبية.'),
     rows: [],
   },
+  'identity-preview': {
+    group: 'authentication', title: l('Account workflow preview', 'معاينة مسارات الحساب'),
+    description: l('Try identity templates with an isolated sample adapter.', 'جرّب قوالب الهوية بمحوّل تجريبي معزول.'),
+    rows: [],
+  },
   charts: {
     group: 'help', title: l('Chart preview', 'معاينة الرسوم'),
     description: l('Explore accessible charts, comparison values and data states.', 'استعرض الرسوم وقيم المقارنة وحالات البيانات.'),

@@ -42,3 +42,7 @@ The production build, 44 Chromium tests and four Node engine tests passed. Five 
 ## P05 chart verification
 
 The production build and all 47 Chromium tests passed. Three chart tests exercise all eleven variants, accessible tabular values, clear unavailable/stale/partial states, simulated updates, range changes and RTL labels. The lazy chart bundle is 508.22 kB minified (141.87 kB gzip). Vite issued a chunk-size warning for that route. It remains a performance measurement and optimization item.
+
+## P06 identity verification
+
+The production build, 49 Chromium tests and four local diagnostics fixture tests passed. The identity tests cover mock sign-in and MFA, rejected requests, disconnected controls, denied display, session revocation confirmations, configurable role labels, explicit recovery-code reveal and absence of credential network or storage writes in the preview. Production authentication, passkey transport and policy checks are separate consumer acceptance work.

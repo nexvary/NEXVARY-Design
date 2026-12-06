@@ -434,3 +434,12 @@ td:first-of-type { max-inline-size: 29ch; }
 .nx-heatmap-cell bdi { font-size: var(--nx-text-xs); }
 .nx-gauge { display: grid; gap: var(--nx-space-2); max-inline-size: 400px; }
 .nx-gauge meter { inline-size: 100%; block-size: 25px; }
+
+.nx-auth-preview, .nx-auth-card, .nx-auth-card form { display: grid; gap: var(--nx-space-3); }
+.nx-auth-card { padding: var(--nx-space-4); justify-items: start; max-inline-size: 650px; min-inline-size: 0; }
+.nx-auth-card form { inline-size: 100%; }
+.nx-auth-card > p, .nx-auth-card > ul { font-size: var(--nx-text-sm); }
+.nx-auth-card form > button { justify-self: start; }
+.nx-security-records { display: grid; inline-size: 100%; gap: var(--nx-space-2); list-style: none; margin: 0; padding: 0; }
+.nx-security-records li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--nx-space-2); padding-block-start: var(--nx-space-2); border-block-start: var(--nx-border-width) solid var(--nx-border); }
+.nx-security-records small { display: block; color: var(--nx-muted); }
