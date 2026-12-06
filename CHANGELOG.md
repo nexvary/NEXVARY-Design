@@ -9,3 +9,4 @@
 - Added optional diagnostics views, bilingual defensive command documentation and a separate read-only Linux runner for a bounded set of local checks.
 - P03 adds shared typed form, date, overlay, status, navigation and developer-tool components and a bilingual interactive preview.
 - P04 adds synthetic local and mock server tables, column presets, authorized CSV and JSON exports and opt-in row virtualization.
+- P05 adds eleven chart variants, equivalent data tables, explicit measurement provenance and availability states, and a bilingual chart preview.

@@ -9,6 +9,9 @@ import { Overview } from './overview';
 import { ClockSettings, useClockSettings } from './clock-settings';
 import packageMetadata from '../../../package.json';
 
+const ChartPreview = lazy(() => import('./chart-preview')
+  .then(({ ChartPreview }) => ({ default: ChartPreview })));
+
 const TablePreview = lazy(() => import('./table-preview')
   .then(({ TablePreview }) => ({ default: TablePreview })));
 
@@ -170,7 +173,8 @@ export function App() {
       {active !== 'developer' && active !== 'diagnostics' && <StatusBadge>{t(text.simulated)}</StatusBadge>}
     </div>
     {active === 'settings' && <AppearanceSettings locale={locale} value={appearance} onChange={setAppearance} />}
-    {active === 'tables' ? <Suspense fallback={null}><TablePreview locale={locale} /></Suspense>
+    {active === 'charts' ? <Suspense fallback={null}><ChartPreview locale={locale} /></Suspense>
+      : active === 'tables' ? <Suspense fallback={null}><TablePreview locale={locale} /></Suspense>
       : active === 'components' ? <Suspense fallback={null}><ComponentPreview locale={locale} /></Suspense>
       : active === 'diagnostics' ? <Suspense fallback={null}><SecurityDiagnostics locale={locale} /></Suspense>
       : active === 'developer' ? <Suspense fallback={null}>

@@ -30,3 +30,7 @@ The local diagnostics runner uses Node built-ins only. The candidates in [the di
 ## P04 data tools
 
 TanStack Table 8.21.3 and the pinned TanStack React Virtual release provide controlled table state and opt-in row virtualization. Both entries are lockfile-pinned. The table play area loads lazily and uses a mock server response only.
+
+## P05 charts
+
+Recharts 3.11.3 (MIT) provides the optional SVG chart renderers. Chart, comparison and projection contracts use React and the shared tokens. The showcase selects chart types inside a lazy route. The standalone app makes no connection to a time-series backend.
