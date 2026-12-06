@@ -14,3 +14,7 @@
 The browser suite covers all routes, chart toggles and its data table, filters and Arabic search, locale persistence, read-only authentication previews, local assets and licenses, drawer keyboard behavior and RTL alignment, and responsive widths between 360 and 1920 pixels. Axe checks a desktop overview and sampled mobile RTL views. Full manual accessibility assessment, Firefox and WebKit are future verification work.
 
 Local reference checks used Node.js 24.22.3 and Chromium 156.0.8078.79 on Linux. The P00 Chromium suite had 13 passing tests. Registry audit returned zero vulnerabilities and the redacted secret scan reported zero findings. The clean archive test includes the notices and does not mount or read the source checkout.
+
+## P01 verification
+
+The production build and all 21 Chromium tests passed locally. Eight appearance tests cover the four themes and sampled text contrast, persisted Arabic preferences, system forced colors and reduced motion, the supplied Signature palette, an external product CSS override and the three layout breakpoints. The 13 P00 browser checks also passed against this revision.

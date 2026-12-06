@@ -1,0 +1,30 @@
+# NEXVARY Design engineering instructions
+
+## Scope
+
+Build a reusable, bilingual administrative design system for NEXVARY products. Product business logic, production authorization and customer data belong to each consuming backend. Work in `nexvary/NEXVARY-Design`. `nexvary/NEXVARY-Web-Platform` was the read-only P00 reference. P00 is independently reproducible from the destination. Consult `satnaing/shadcn-admin` and `shadcn-ui/ui` when evaluating UI components and respect upstream licenses.
+
+## Execution and architecture
+
+- Follow the ordered phases in [the implementation plan](docs/IMPLEMENTATION-PLAN.md) and use typed, framework-neutral React components. Keep all dependencies from a component to a host application explicit.
+- Complete and verify each milestone independently. Use the pinned destination lockfile. Keep a component's state, edge cases and observable behavior testable from its public entry point.
+- Keep application fixture data separate from library packages. Use bilingual synthetic examples and never describe simulated values as live service measurements.
+- Place product integration demonstrations and documentation in the destination. Obtain separate approval before merging or modifying another product.
+
+## Security and licenses
+
+- Only retain public third-party assets with verified rights, original notices and an auditable source revision.
+- Exclude credentials, production data, private backends, infrastructure metadata and proprietary code from public commits. Keep auth, permissions, tenant isolation and privileged actions in the product backend. Do not persist auth material in browser storage.
+- Keep package notices in the shipped artifact. Audit dependencies and scan each candidate before pushing. Document limitations in [the threat model](docs/THREAT-MODEL.md).
+
+## Localization and verification
+
+- Support Arabic and English, logical CSS, bidirectional isolation and localized numbers and dates. Exercise LTR and RTL for responsive navigation, charts, forms, tables and overlays.
+- Test milestone behavior, type check, build, and capture evidence. Add cross-browser, visual, accessibility, security and consumer checks as their phases require. Automated Axe screening is only one part of WCAG review.
+- Update [the acceptance matrix](docs/ACCEPTANCE-MATRIX.md) and [verification report](docs/VERIFICATION-REPORT.md) alongside implementation. Mark VERIFIED only with observed evidence tied to an immutable commit and test or reproducible check. Do not count PARTIAL, BLOCKED or DEFERRED as verified.
+
+## Git and releases
+
+- Resume by reading the matrix, status and latest destination commit. Fetch the destination, compare the local branch and upstream, preserve user edits and verify the starting SHA.
+- Use a milestone branch and draft PR. Push normally, verify the remote SHA, and report changes, tests, acceptance and CI. Never force push, merge a PR without owner approval, or change repository privacy.
+- Use Semantic Versioning and ship notices, SBOM and hashes as release automation becomes available. Publish packages publicly only after owner approval, and label pre-release artifacts accordingly.

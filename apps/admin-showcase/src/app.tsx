@@ -5,6 +5,7 @@ import { AdminIcon, type AdminIconName } from '../../../packages/icons/admin-ico
 import { MetricTile, NxCard, StatusBadge } from '../../../packages/ui/primitives';
 import { groups, l, pageIds, pages, type Locale, type Localized } from './catalog';
 import { Overview } from './overview';
+import { AppearanceSettings, useAppearance } from './appearance';
 
 const redirectIcons = Object.entries(import.meta.glob<string>(
   '../../../packages/icons/assets/redirects/redirect-*.svg', { eager: true, query: '?url', import: 'default' },
@@ -53,6 +54,7 @@ const text = {
 export function App() {
   const [locale, setLocale] = useState<Locale>(readLocale);
   const [active, setActive] = useState<AdminIconName>(readPage);
+  const { appearance, setAppearance } = useAppearance();
   const t = (label: Localized) => label[locale];
   const page = pages[active];
 
@@ -123,6 +125,7 @@ export function App() {
       </div>
       <StatusBadge>{t(text.simulated)}</StatusBadge>
     </div>
+    {active === 'settings' && <AppearanceSettings locale={locale} value={appearance} onChange={setAppearance} />}
     {active === 'overview' ? <Overview locale={locale} /> : <PageContent key={active} id={active} locale={locale} />}
   </AdminShell>;
 }
