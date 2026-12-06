@@ -28,8 +28,8 @@ for (const [id, background, colorScheme] of themes) {
 test('contrast, motion and theme remain selected in RTL after reload', async ({ page }) => {
   await page.goto('/#settings');
   await page.getByRole('combobox', { name: 'Theme', exact: true }).selectOption('light');
-  await page.getByLabel('High contrast').check();
-  await page.getByLabel('Reduce motion').check();
+  await page.getByRole('checkbox', { name: 'High contrast' }).check();
+  await page.getByRole('checkbox', { name: 'Reduce motion' }).check();
   await page.getByRole('button', { name: 'العربية' }).click();
   await page.reload();
   const root = page.locator('html');
@@ -37,8 +37,8 @@ test('contrast, motion and theme remain selected in RTL after reload', async ({ 
   await expect(root).toHaveAttribute('data-theme', 'light');
   await expect(root).toHaveAttribute('data-contrast', 'high');
   await expect(root).toHaveAttribute('data-motion', 'reduced');
-  await expect(page.getByLabel('تباين عالٍ')).toBeChecked();
-  await expect(page.getByLabel('تقليل الحركة')).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'تباين عالٍ' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'تقليل الحركة' })).toBeChecked();
   const tokens = await root.evaluate((element) => {
     const style = getComputedStyle(element);
     return [style.getPropertyValue('--nx-motion-fast').trim(), style.getPropertyValue('--nx-border-width').trim()];

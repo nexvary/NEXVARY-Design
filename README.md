@@ -22,6 +22,8 @@ npm run test:browser
 Set `NX_CHROMIUM_PATH` to use an existing Chromium executable for the browser tests. The production build is in `dist/` and can be served by a static server. Use `npm run preview` to verify the built app.
 
 - [Source extraction manifest](docs/SOURCE-EXTRACTION-MANIFEST.md)
+- [Admin shell](docs/ADMIN-SHELL.md)
+- [Engineering acceptance matrix](docs/ACCEPTANCE-MATRIX.md)
 - [Dependency inventory](docs/DEPENDENCY-INVENTORY.md)
 - [License compliance](docs/LICENSE-COMPLIANCE.md)
 - [P00 acceptance](docs/P00-ACCEPTANCE.md)

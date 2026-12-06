@@ -6,6 +6,7 @@ import { MetricTile, NxCard, StatusBadge } from '../../../packages/ui/primitives
 import { groups, l, pageIds, pages, type Locale, type Localized } from './catalog';
 import { Overview } from './overview';
 import { AppearanceSettings, useAppearance } from './appearance';
+import { ToolbarControls, type ConsoleContext } from './toolbar';
 
 const redirectIcons = Object.entries(import.meta.glob<string>(
   '../../../packages/icons/assets/redirects/redirect-*.svg', { eager: true, query: '?url', import: 'default' },
@@ -31,6 +32,11 @@ const text = {
   close: l('Close', 'إغلاق'),
   skip: l('Skip to content', 'انتقل إلى المحتوى'),
   simulated: l('Simulated data', 'بيانات محاكية'),
+  find: l('Search navigation', 'ابحث في التنقل'),
+  noLinks: l('No matching destinations.', 'لا توجد وجهات مطابقة.'),
+  collapse: l('Compact sidebar', 'القائمة الجانبية المدمجة'),
+  breadcrumb: l('Breadcrumb', 'مسار التنقل'),
+  threeReviews: l('3 sample reviews', '٣ مراجعات تجريبية'),
   sample: l('Example records', 'سجلات تجريبية'),
   record: l('Record', 'السجل'),
   context: l('Context', 'السياق'),
@@ -55,6 +61,18 @@ export function App() {
   const [locale, setLocale] = useState<Locale>(readLocale);
   const [active, setActive] = useState<AdminIconName>(readPage);
   const { appearance, setAppearance } = useAppearance();
+  const [context, setContext] = useState<ConsoleContext>({ org: 'ops', workspace: 'owner' });
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return window.localStorage.getItem('nx-showcase-sidebar') === 'compact'; }
+    catch { return false; }
+  });
+
+  function toggleSidebar() {
+    const next = !collapsed;
+    setCollapsed(next);
+    try { window.localStorage.setItem('nx-showcase-sidebar', next ? 'compact' : 'expanded'); }
+    catch { /* Keep the local display choice even when storage is unavailable. */ }
+  }
   const t = (label: Localized) => label[locale];
   const page = pages[active];
 
@@ -78,11 +96,17 @@ export function App() {
     document.title = `${page.title[locale]} | NEXVARY Design`;
   }, [locale, page.title]);
 
+  const permissionKeys = context.workspace === 'owner' ? new Set(['support.read']) : new Set<string>();
+  const languageValue = new Intl.NumberFormat(locale).format(3);
+  const makeLink = (id: AdminIconName) => ({
+    id, label: t(pages[id].title), href: `#${id}`, icon: <AdminIcon name={id} />,
+    requires: id === 'support' ? 'support.read' : undefined,
+    badge: id === 'command' ? { value: languageValue, label: t(text.threeReviews) } : undefined,
+  });
   const navigation: AdminGroup[] = (Object.keys(groups) as Array<keyof typeof groups>).map((group) => ({
     label: t(groups[group]),
-    links: pageIds.filter((id) => pages[id].group === group).map((id) => ({
-      id, label: t(pages[id].title), href: `#${id}`, icon: <AdminIcon name={id} />,
-    })),
+    links: pageIds.filter((id) => pages[id].group === group && !['updates', 'rollback'].includes(id)).map((id) =>
+      id === 'deployments' ? { ...makeLink(id), children: [makeLink('updates'), makeLink('rollback')] } : makeLink(id)),
   }));
 
   function navigate(id: string) {
@@ -95,17 +119,19 @@ export function App() {
   return <AdminShell
     brand={<div className="brand">
       <span className="brand-symbol" aria-hidden="true">N</span>
-      <span><b>NEXVARY</b><small>{t(text.product)}</small></span>
+      <span className="brand-label"><b>NEXVARY</b><small>{t(text.product)}</small></span>
     </div>}
     groups={navigation}
-    active={active}
+    navigation={{ active, navigate }}
+    permissions={permissionKeys}
+    collapsible={{ collapsed, label: t(text.collapse), toggle: toggleSidebar }}
+    command={{ open: t(text.find), query: t(text.find), empty: t(text.noLinks), close: t(text.close) }}
     title={t(page.title)}
     navigationLabel={t(text.navigation)}
     closeLabel={t(text.close)}
     skipLabel={t(text.skip)}
-    onNavigate={navigate}
     actions={<>
-      <span className="workspace-label">{t(text.demo)}</span>
+      <ToolbarControls locale={locale} context={context} onContext={setContext} appearance={appearance} onAppearance={setAppearance} />
       <button type="button" className="locale-button"
         lang={locale === 'en' ? 'ar' : 'en'}
         onClick={() => setLocale(locale === 'en' ? 'ar' : 'en')}>
@@ -119,7 +145,7 @@ export function App() {
   >
     <div className="page-heading">
       <div>
-        <p className="page-location">{t(groups[page.group])}<ChevronRight size={14} aria-hidden="true" />{t(page.title)}</p>
+        <nav className="page-location" aria-label={t(text.breadcrumb)}><span>{t(groups[page.group])}</span><ChevronRight size={14} aria-hidden="true" /><span aria-current="page">{t(page.title)}</span></nav>
         <h1>{t(page.title)}</h1>
         <p className="description">{t(page.description)}</p>
       </div>
