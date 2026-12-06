@@ -1,0 +1,16 @@
+# Verification report
+
+## P00 verification
+
+| Check | Reproduction |
+| --- | --- |
+| Frozen install and strict TypeScript production build | `npm ci --ignore-scripts` followed by `npm run build` from a destination-only archive |
+| Chromium interaction and accessibility sampling | `NX_CHROMIUM_PATH=/usr/bin/chromium npm run test:browser` against the production build |
+| Git secret scanning | Gitleaks 8.28.0, redacted Git scan over the destination commit history |
+| Dependency audit | `npm audit --audit-level=high` |
+| Asset provenance | Byte comparison against the allowlisted source commit, passive SVG XML checks and Fontconfig metadata |
+| Isolation | Clean archive build, browser network assertions for authentication previews and checks for source host/route references in production artifacts |
+
+The browser suite covers all routes, chart toggles and its data table, filters and Arabic search, locale persistence, read-only authentication previews, local assets and licenses, drawer keyboard behavior and RTL alignment, and responsive widths between 360 and 1920 pixels. Axe checks a desktop overview and sampled mobile RTL views. Full manual accessibility assessment, Firefox and WebKit are future verification work.
+
+Local reference checks used Node.js 24.22.3 and Chromium 156.0.8078.79 on Linux. The P00 Chromium suite had 13 passing tests. Registry audit returned zero vulnerabilities and the redacted secret scan reported zero findings. The clean archive test includes the notices and does not mount or read the source checkout.
