@@ -1,3 +1,29 @@
 # NEXVARY Design
 
 Shared administrative interface and design system for NEXVARY products.
+
+The P00 owner-console reference includes an English and Arabic showcase, reusable shell and UI primitives, and 20 views covering the operating, identity, publishing, and platform surfaces. All records and authentication previews are synthetic.
+
+## Run the reference
+
+Use Node.js 22.12 or newer.
+
+```sh
+npm ci
+npm run dev
+```
+
+```sh
+npm run build
+npx playwright install chromium
+npm run test:browser
+```
+
+Set `NX_CHROMIUM_PATH` to use an existing Chromium executable for the browser tests. The production build is in `dist/` and can be served by a static server. Use `npm run preview` to verify the built app.
+
+- [Source extraction manifest](docs/SOURCE-EXTRACTION-MANIFEST.md)
+- [Dependency inventory](docs/DEPENDENCY-INVENTORY.md)
+- [License compliance](docs/LICENSE-COMPLIANCE.md)
+- [P00 acceptance](docs/P00-ACCEPTANCE.md)
+
+Authentication, deployment, and other operational actions belong to the consuming product's backend. The showcase previews these surfaces locally.

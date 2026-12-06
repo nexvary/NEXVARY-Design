@@ -1,0 +1,18 @@
+# Dependency inventory
+
+The P00 consumer is a standalone static app. It resolves packages from the npm registry using the destination's independent lockfile. Source packages were evaluated at the commit recorded in [the manifest](SOURCE-EXTRACTION-MANIFEST.md).
+
+| Dependency | Pinned version | Use | License |
+| --- | --- | --- | --- |
+| React and React DOM | 19.2.8 | UI components and browser rendering | MIT |
+| Scheduler | 0.27.0 | Transitive runtime dependency of React DOM | MIT |
+| Lucide React | 0.542.0 | Generic navigation and status icons | ISC; see shipped notice for Lucide/Feather attribution |
+| Vite | 8.3.5 | Static development and production build | MIT |
+| TypeScript | 5.9.3 | Strict type checking | Apache-2.0 |
+| React and React DOM types | 19.2.18 / 19.2.7 | Type declarations | MIT |
+| Playwright Test | 1.63.0 | Browser fixtures and interaction tests | Apache-2.0 |
+| Axe Playwright adapter | 4.14.0 | Automated accessibility sampling | MPL-2.0 |
+
+Versions are drawn from the source npm lockfile for the shared tools. The destination resolves 61 non-root lockfile entries including optional platform variants. License metadata is present for all of them. The source Laravel/Inertia, Fortify, Passkeys, Tailwind, animation, charts and table libraries are outside the P00 runtime. The chart rendered in this reference is a synthetic SVG preview. Destination components have no Laravel, Inertia, PHP, database, live identity service, or original-repository runtime dependency.
+
+Installed packages keep their upstream notices. Vite builds a notice for dependencies included in the production bundle. See [license compliance](LICENSE-COMPLIANCE.md) for the extracted assets.
