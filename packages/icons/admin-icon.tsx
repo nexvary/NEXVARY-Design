@@ -9,7 +9,7 @@ const icons = {
   sessions: Smartphone, audit: ScrollText, content: FileText, languages: Globe2,
   deployments: UploadCloud, updates: Box, rollback: Archive, redirects: ArrowRightLeft,
   settings: Settings, login: KeyRound, mfa: Command, passkeys: Fingerprint,
-  password: KeyRound, support: Bell, work: SquareTerminal, scanning: Activity, developer: Info, diagnostics: SquareTerminal,
+  password: KeyRound, support: Bell, work: SquareTerminal, scanning: Activity, developer: Info, diagnostics: SquareTerminal, components: Box,
 };
 
 export type AdminIconName = keyof typeof icons;

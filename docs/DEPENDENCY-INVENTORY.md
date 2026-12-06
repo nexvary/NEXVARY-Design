@@ -22,3 +22,7 @@ Installed packages keep their upstream notices. Vite builds a notice for depende
 The About page, clock and theme controls use the existing React, Lucide and browser APIs. The clock needs no time-service SDK. Treat any server sample as an integration input. Optional security tools, agents and installer capabilities will each have a separate dependency and license review before distribution.
 
 The local diagnostics runner uses Node built-ins only. The candidates in [the diagnostics study](SECURITY-DIAGNOSTICS.md#optional-open-source-tools) are optional and are absent from the dependency graph.
+
+## P03 component foundations
+
+`radix-ui@1.8.3` (MIT) provides accessibility primitives for overlays, avatars, navigation and toast interactions. `react-day-picker@10.0.2` (MIT) supplies locale-aware calendar behavior and its stylesheet. The catalog is lazy-loaded. Upstream source evaluation and component integration reference are in [Shared component preview](COMPONENTS.md).

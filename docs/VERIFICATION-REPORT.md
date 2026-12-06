@@ -30,3 +30,7 @@ The production build and all 30 Chromium tests passed. Dedicated tests verified 
 ## Supplemental diagnostics
 
 The static build, 32 Chromium browser tests and four Node engine tests passed. The browser suite verifies separation of synthetic and disconnected modes, preset listing, and bilingual read-only command clipboard behavior. The engine suite uses fixtures only and covers input rejection, redacted summaries, denied and malformed input, and deadline status. No actual host inspection or agent integration was performed in verification. The browser build produced a separate diagnostics chunk of 11.61 kB (4.38 kB gzip); the local engine has only Node built-in imports.
+
+## P03 component verification
+
+The production build, all 39 Chromium tests and the four diagnostics-runner tests passed. Seven component suites exercise keyboard form controls, overlay focus and dismissal, RTL drawer and tree interaction, native dates and range validation, file restrictions, clipboard failure and sampled Axe on the form and open dialog. Vite/Rolldown emitted module-level directive warnings for Radix's upstream `use client` declarations in the static client build. Firefox, WebKit and per-component edge cases remain listed as open coverage.

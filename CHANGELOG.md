@@ -7,3 +7,4 @@
 - P02 added compact navigation, capability-filtered search, mock workspace and organization controls, notifications and fullscreen feedback.
 - The supplemental identity work adds the bilingual About the Developer view, verified contact links, the configurable NxDigitalClock and automatic theme/background preferences.
 - Added optional diagnostics views, bilingual defensive command documentation and a separate read-only Linux runner for a bounded set of local checks.
+- P03 adds shared typed form, date, overlay, status, navigation and developer-tool components and a bilingual interactive preview.
