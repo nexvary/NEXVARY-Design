@@ -386,3 +386,34 @@ td:first-of-type { max-inline-size: 29ch; }
 .nx-demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: var(--nx-space-4); }
 .nx-demo-card { display: grid; align-content: start; gap: var(--nx-space-3); padding: var(--nx-space-4); min-inline-size: 0; }
 .nx-demo-card output { min-block-size: 1.15em; }
+
+.nx-table-showcase, .nx-table, .nx-table-details { display: grid; gap: var(--nx-space-3); padding: var(--nx-space-3); min-inline-size: 0; }
+.nx-table { padding: 0; }
+.nx-table-toolbar, .nx-table-navigation, .nx-table-controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--nx-space-2); font-size: var(--nx-text-xs);
+}
+.nx-table-toolbar details { max-inline-size: 100%; }
+.nx-table button, .nx-table select, .nx-table input:not([type="checkbox"]) {
+  max-inline-size: 100%; min-block-size: 35px; font: inherit; color: var(--nx-text); background: var(--nx-raised);
+  border: var(--nx-border-width) solid var(--nx-border); border-radius: var(--nx-radius-sm); padding-inline: var(--nx-space-2);
+}
+.nx-table button:disabled { opacity: .6; cursor: default; }
+.nx-table-scroll { overflow: auto; border: var(--nx-border-width) solid var(--nx-border); border-radius: var(--nx-radius-sm); min-inline-size: 0; }
+.nx-table-scroll[data-virtual="true"] { max-block-size: 305px; }
+.nx-table-scroll table { table-layout: fixed; min-inline-size: 650px; }
+.nx-table-scroll th, .nx-table-scroll td { padding-block: 4px; }
+.nx-table-scroll th:first-child, .nx-table-scroll td:first-child { inline-size: 124px; }
+.nx-table-scroll[data-virtual] .nx-table-data-row { height: 43px; }
+.nx-table-scroll[data-virtual="true"] thead { position: sticky; inset-block-start: 0; background: var(--nx-panel); z-index: var(--nx-z-sticky); }
+.nx-table-scroll .nx-inline-field { flex-wrap: nowrap; }
+.nx-column-settings { display: grid; grid-template-columns: minmax(70px, 1fr) auto auto minmax(60px, 110px); align-items: center; gap: var(--nx-space-1); }
+.nx-table-details { border: var(--nx-border-width) solid var(--nx-border); border-radius: var(--nx-radius-sm); }
+.nx-table-details button { justify-self: start; }
+.nx-table-empty { padding: var(--nx-space-2); color: var(--nx-muted); }
+@media print {
+  .admin-shell, .admin-shell[data-collapsed="true"] { display: block; }
+  .sidebar, .topbar, .nx-table-toolbar, .nx-table-navigation, .nx-table-showcase > .nx-table-controls,
+  .nx-table-details, .nx-table-scroll button, .nx-table-scroll th:first-child, .nx-table-scroll td:first-child { display: none; }
+  .nx-table-scroll, .nx-table-scroll[data-virtual="true"] { overflow: visible; max-block-size: none; border: 0; }
+  .nx-table-scroll table { min-inline-size: 0; table-layout: auto; }
+}

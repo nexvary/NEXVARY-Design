@@ -190,6 +190,11 @@ export const pages = {
     description: l('Preview a passkey prompt for the sample workspace.', 'عاين مطالبة مفتاح المرور لمساحة العمل التجريبية.'),
     rows: [],
   },
+  tables: {
+    group: 'help', title: l('Data table preview', 'معاينة جداول البيانات'),
+    description: l('Sort, filter, inspect and export authorized sample records.', 'رتّب السجلات التجريبية وصفِّها وافحصها وصدّرها حسب الصلاحية.'),
+    rows: [],
+  },
   components: {
     group: 'help', title: l('Component preview', 'معاينة المكونات'),
     description: l('Try the shared form, overlay and status components.', 'جرّب مكونات النماذج والنوافذ والحالات المشتركة.'),

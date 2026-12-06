@@ -34,3 +34,7 @@ The static build, 32 Chromium browser tests and four Node engine tests passed. T
 ## P03 component verification
 
 The production build, all 39 Chromium tests and the four diagnostics-runner tests passed. Seven component suites exercise keyboard form controls, overlay focus and dismissal, RTL drawer and tree interaction, native dates and range validation, file restrictions, clipboard failure and sampled Axe on the form and open dialog. Vite/Rolldown emitted module-level directive warnings for Radix's upstream `use client` declarations in the static client build. Firefox, WebKit and per-component edge cases remain listed as open coverage.
+
+## P04 data-table verification
+
+The production build, 44 Chromium tests and four Node engine tests passed. Five table tests cover sort/filter and paging interactions, column layout persistence, virtualized row loading, denials without opt-in demo capabilities, CSV formula escaping, authorized synthetic CSV/JSON downloads and a selected-row bulk action. A live authorization service and additional combinations remain open.

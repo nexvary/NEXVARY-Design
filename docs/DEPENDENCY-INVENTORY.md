@@ -26,3 +26,7 @@ The local diagnostics runner uses Node built-ins only. The candidates in [the di
 ## P03 component foundations
 
 `radix-ui@1.8.3` (MIT) provides accessibility primitives for overlays, avatars, navigation and toast interactions. `react-day-picker@10.0.2` (MIT) supplies locale-aware calendar behavior and its stylesheet. The catalog is lazy-loaded. Upstream source evaluation and component integration reference are in [Shared component preview](COMPONENTS.md).
+
+## P04 data tools
+
+TanStack Table 8.21.3 and the pinned TanStack React Virtual release provide controlled table state and opt-in row virtualization. Both entries are lockfile-pinned. The table play area loads lazily and uses a mock server response only.

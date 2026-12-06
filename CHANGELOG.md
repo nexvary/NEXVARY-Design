@@ -8,3 +8,4 @@
 - The supplemental identity work adds the bilingual About the Developer view, verified contact links, the configurable NxDigitalClock and automatic theme/background preferences.
 - Added optional diagnostics views, bilingual defensive command documentation and a separate read-only Linux runner for a bounded set of local checks.
 - P03 adds shared typed form, date, overlay, status, navigation and developer-tool components and a bilingual interactive preview.
+- P04 adds synthetic local and mock server tables, column presets, authorized CSV and JSON exports and opt-in row virtualization.

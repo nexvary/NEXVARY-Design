@@ -12,3 +12,5 @@ The verified starting revision is `79ecac1426f740e66f1d7581e5b66c4b0657f962` (dr
 The supplemental diagnostics draft adds the optional browser module and an initial four-check Linux runner. The local engine is fixture-verified. Connected agents, production authorization, report lifecycle, and other inspection categories remain tracked.
 
 P03 adds a [shared component preview](COMPONENTS.md) using native form controls, Radix and React DayPicker. See the acceptance matrix for checked interactions and open coverage.
+
+P04 adds a [data table reference](DATA-TABLES.md), local and mock server filtering/pagination and adapter contracts for authorized export and bulk actions.
