@@ -443,3 +443,10 @@ td:first-of-type { max-inline-size: 29ch; }
 .nx-security-records { display: grid; inline-size: 100%; gap: var(--nx-space-2); list-style: none; margin: 0; padding: 0; }
 .nx-security-records li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--nx-space-2); padding-block-start: var(--nx-space-2); border-block-start: var(--nx-border-width) solid var(--nx-border); }
 .nx-security-records small { display: block; color: var(--nx-muted); }
+
+.nx-template-preview, .nx-template-card, .nx-template-item { display: grid; gap: var(--nx-space-3); min-inline-size: 0; }
+.nx-template-card, .nx-template-item { padding: var(--nx-space-4); }
+.nx-template-card input[type="search"] { max-inline-size: 420px; }
+.nx-template-records { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--nx-space-3); }
+.nx-template-item { justify-items: start; }
+.nx-template-item h3, .nx-table-details h3 { margin: 0; font-size: var(--nx-text-sm); }

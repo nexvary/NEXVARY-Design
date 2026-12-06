@@ -190,6 +190,11 @@ export const pages = {
     description: l('Preview a passkey prompt for the sample workspace.', 'عاين مطالبة مفتاح المرور لمساحة العمل التجريبية.'),
     rows: [],
   },
+  templates: {
+    group: 'help', title: l('Administrative templates', 'القوالب الإدارية'),
+    description: l('Preview administrative pages with a replaceable example service.', 'عاين الصفحات الإدارية مع خدمة تجريبية قابلة للاستبدال.'),
+    rows: [],
+  },
   'identity-preview': {
     group: 'authentication', title: l('Account workflow preview', 'معاينة مسارات الحساب'),
     description: l('Try identity templates with an isolated sample adapter.', 'جرّب قوالب الهوية بمحوّل تجريبي معزول.'),

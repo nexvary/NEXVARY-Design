@@ -46,3 +46,7 @@ The production build and all 47 Chromium tests passed. Three chart tests exercis
 ## P06 identity verification
 
 The production build, 49 Chromium tests and four local diagnostics fixture tests passed. The identity tests cover mock sign-in and MFA, rejected requests, disconnected controls, denied display, session revocation confirmations, configurable role labels, explicit recovery-code reveal and absence of credential network or storage writes in the preview. Production authentication, passkey transport and policy checks are separate consumer acceptance work.
+
+## P07 administrative template verification
+
+The production build and 51 Chromium tests passed. The template test selected and rendered all 34 configurations, verified simulated labels and exercised billing currency, service failure, empty data, scoped example acknowledgment, and RTL labels. Product-specific business mutations are outside this verification.
