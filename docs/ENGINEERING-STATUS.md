@@ -18,3 +18,5 @@ P04 adds a [data table reference](DATA-TABLES.md), local and mock server filteri
 P05 adds a [chart and metric preview](CHARTS.md) with explicit provenance labels and equivalent table data. The stream is synthetic. Live service calibration and additional chart edge cases remain open.
 
 P06 adds optional [identity and access UI contracts](AUTH-INTERFACES.md) backed by synthetic adapter tests. Product-side enrollment, WebAuthn ceremonies, antiforgery and authorization require independent integration verification.
+
+P07 registers [34 administrative templates](ADMIN-TEMPLATES.md) with synthetic scenarios. Product mutations and criterion-specific business journey tests remain open.

@@ -11,3 +11,4 @@
 - P04 adds synthetic local and mock server tables, column presets, authorized CSV and JSON exports and opt-in row virtualization.
 - P05 adds eleven chart variants, equivalent data tables, explicit measurement provenance and availability states, and a bilingual chart preview.
 - P06 adds adapter-driven identity flow templates, account security inventory and explicit recovery code reveal, with an isolated bilingual demonstration.
+- P07 adds 34 bilingual administrative template configurations with collection, summary and settings layouts and a typed service interface.

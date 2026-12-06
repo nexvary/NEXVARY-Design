@@ -5,7 +5,7 @@ const pageNames = [
   'Overview', 'Security command', 'Security Terminal & Diagnostics', 'Audit log', 'Users & roles', 'Identity security', 'Sessions',
   'Content', 'Languages', 'Redirects', 'Product catalog', 'Contact requests', 'Service settings',
   'Deployments', 'Updates', 'Recovery & rollback', 'Settings', 'Sign-in preview',
-  'Password confirmation', 'MFA challenge', 'Component preview', 'Data table preview', 'Chart preview', 'Account workflow preview', 'About the Developer', 'Passkey preview',
+  'Password confirmation', 'MFA challenge', 'Component preview', 'Data table preview', 'Administrative templates', 'Chart preview', 'Account workflow preview', 'About the Developer', 'Passkey preview',
 ];
 
 test('renders every owner-console view from the navigation', async ({ page }) => {
@@ -17,7 +17,7 @@ test('renders every owner-console view from the navigation', async ({ page }) =>
     await link.click();
     await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
     await expect(link).toHaveAttribute('aria-current', 'page');
-    if (!['About the Developer', 'Security Terminal & Diagnostics', 'Chart preview', 'Account workflow preview'].includes(name)) await expect(page.getByRole('main').getByText('Simulated data', { exact: true })).toBeVisible();
+    if (!['About the Developer', 'Security Terminal & Diagnostics', 'Chart preview', 'Account workflow preview', 'Administrative templates'].includes(name)) await expect(page.getByRole('main').getByText('Simulated data', { exact: true })).toBeVisible();
   }
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'About the Developer', level: 1 })).toBeVisible();
