@@ -22,3 +22,5 @@ The About template uses one company configuration and explicit host product meta
 Security Diagnostics uses a separate optional UI contract and explicit capability reporting. The engine is an optional runtime outside the web process. Its diagnostic registry, parsers, baselines, evidence, redaction, audit and report logic operate on authorized local inputs. Trusted agent and scheduler integrations depend on a scoped server authorization service and transport. Both real modes must fail closed when their respective services are absent.
 
 The P14 installer is separate from UI and diagnostics. It plans changes before touching a project, detects conflicts, and records restoration data. Central package updates integrate with the release pipeline and product review rather than changing a production service on their own.
+
+The optional local runner in `packages/security-engine` is invoked directly by an authorized Linux operator. The lazy browser module in `packages/security-diagnostics` uses an independent typed adapter and does not load the local engine.
