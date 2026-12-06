@@ -38,3 +38,7 @@ The production build, all 39 Chromium tests and the four diagnostics-runner test
 ## P04 data-table verification
 
 The production build, 44 Chromium tests and four Node engine tests passed. Five table tests cover sort/filter and paging interactions, column layout persistence, virtualized row loading, denials without opt-in demo capabilities, CSV formula escaping, authorized synthetic CSV/JSON downloads and a selected-row bulk action. A live authorization service and additional combinations remain open.
+
+## P05 chart verification
+
+The production build and all 47 Chromium tests passed. Three chart tests exercise all eleven variants, accessible tabular values, clear unavailable/stale/partial states, simulated updates, range changes and RTL labels. The lazy chart bundle is 508.22 kB minified (141.87 kB gzip). Vite issued a chunk-size warning for that route. It remains a performance measurement and optimization item.
