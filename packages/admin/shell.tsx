@@ -1,84 +1,64 @@
-import { useRef, type MouseEvent, type ReactNode } from 'react';
-import { Menu, X } from 'lucide-react';
+import { useRef, type ReactNode } from 'react';
+import { Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { AdminCommand, type CommandLabels } from './command';
+import { AdminNav, allowedNavigation, type AdminGroup } from './navigation';
 
-export type AdminLink = {
-  id: string;
-  label: string;
-  href: string;
-  icon: ReactNode;
+export type { AdminGroup, AdminLink } from './navigation';
+
+export type NavigationAdapter = {
+  active: string;
+  navigate: (id: string) => void;
 };
-
-export type AdminGroup = { label: string; links: readonly AdminLink[] };
 
 type ShellProps = {
   brand: ReactNode;
   groups: readonly AdminGroup[];
-  active: string;
+  navigation: NavigationAdapter;
+  permissions?: ReadonlySet<string>;
   title: string;
   navigationLabel: string;
   closeLabel: string;
   skipLabel: string;
+  collapsible?: { collapsed: boolean; label: string; toggle: () => void };
+  command?: CommandLabels;
   actions?: ReactNode;
   footer?: ReactNode;
   children: ReactNode;
-  onNavigate?: (id: string) => void;
 };
 
-export function AdminNav({ groups, active, label, onNavigate }: {
-  groups: readonly AdminGroup[];
-  active: string;
-  label: string;
-  onNavigate?: (id: string) => void;
-}) {
-  function follow(event: MouseEvent<HTMLAnchorElement>, id: string) {
-    if (!onNavigate || event.button !== 0 || event.metaKey || event.shiftKey || event.ctrlKey || event.altKey) return;
-    event.preventDefault();
-    onNavigate(id);
-  }
-
-  return <nav aria-label={label} className="admin-nav">
-    {groups.map((group) => <div key={group.label} className="nav-group">
-      <p className="nav-group-label">{group.label}</p>
-      {group.links.map((link) => <a
-        className="nav-item"
-        key={link.id}
-        href={link.href}
-        aria-current={active === link.id ? 'page' : undefined}
-        onClick={(event) => follow(event, link.id)}
-      >
-        {link.icon}
-        <span>{link.label}</span>
-      </a>)}
-    </div>)}
-  </nav>;
-}
+const noPermissions = new Set<string>();
 
 export function AdminShell(props: ShellProps) {
   const drawer = useRef<HTMLDialogElement>(null);
   const main = useRef<HTMLElement>(null);
-  const { active, actions, brand, children, closeLabel, footer, groups, navigationLabel, onNavigate, skipLabel, title } = props;
+  const { actions, brand, children, closeLabel, collapsible, command, footer, groups, navigation,
+    navigationLabel, permissions = noPermissions, skipLabel, title } = props;
+  const allowed = allowedNavigation(groups, permissions);
+  const collapsed = collapsible?.collapsed ?? false;
+  const SidebarIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
   function navigate(id: string) {
     drawer.current?.close();
-    onNavigate?.(id);
+    navigation.navigate(id);
     main.current?.focus();
   }
 
-  const nav = () => <AdminNav
-    active={active}
-    groups={groups}
+  const nav = (collapsed = false) => <AdminNav
+    active={navigation.active}
+    groups={allowed}
     label={navigationLabel}
-    onNavigate={onNavigate ? navigate : undefined}
+    collapsed={collapsed}
+    onNavigate={navigate}
   />;
 
-  return <div className="admin-shell">
+  return <div className="admin-shell" data-collapsed={collapsed}>
     <a className="skip-link" href="#main-content" onClick={(event) => {
       event.preventDefault();
       main.current?.focus();
     }}>{skipLabel}</a>
     <aside className="sidebar">
       {brand}
-      {nav()}
+      {nav(collapsed)}
       {footer}
     </aside>
     <dialog ref={drawer} className="nav-drawer" aria-label={navigationLabel}>
@@ -98,9 +78,14 @@ export function AdminShell(props: ShellProps) {
             aria-haspopup="dialog" onClick={() => drawer.current?.showModal()}>
             <Menu aria-hidden="true" size={18} />
           </button>
+          {collapsible && <button type="button" className="icon-button desktop-toggle" aria-label={collapsible.label}
+            aria-pressed={collapsed} onClick={collapsible.toggle}><SidebarIcon aria-hidden="true" size={18} /></button>}
           <span>{title}</span>
         </div>
-        <div className="topbar-actions">{actions}</div>
+        <div className="topbar-actions">
+          {command && <AdminCommand groups={allowed} labels={command} onNavigate={navigate} />}
+          {actions}
+        </div>
       </header>
       <main ref={main} id="main-content" tabIndex={-1} className="main-content">{children}</main>
     </div>

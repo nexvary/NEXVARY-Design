@@ -18,3 +18,7 @@ Local reference checks used Node.js 24.22.3 and Chromium 156.0.8078.79 on Linux.
 ## P01 verification
 
 The production build and all 21 Chromium tests passed locally. Eight appearance tests cover the four themes and sampled text contrast, persisted Arabic preferences, system forced colors and reduced motion, the supplied Signature palette, an external product CSS override and the three layout breakpoints. The 13 P00 browser checks also passed against this revision.
+
+## P02 shell verification
+
+TypeScript compilation and the production build passed. Chromium passed all 26 browser tests including five shell-specific tests. These cover persisted desktop compact mode, nested navigation, keyboard search and focus recovery, mock workspace capability filtering, appearance/profile/notification controls and feedback when fullscreen is refused. The mobile RTL interaction and sampled Axe checks also passed. Fullscreen success and further independent host/router fixture coverage are still open in the acceptance matrix.

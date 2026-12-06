@@ -104,14 +104,14 @@ test('mobile drawer supports keyboard dismiss and RTL navigation', async ({ page
   await expect(page.getByText('Skip to content')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
-  const menu = page.getByRole('button', { name: 'Navigation' });
+  const menu = page.getByRole('button', { name: 'Navigation', exact: true });
   await menu.click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(menu).toBeFocused();
   await page.getByRole('button', { name: 'العربية' }).click();
-  await page.getByRole('button', { name: 'التنقل' }).click();
+  await page.getByRole('button', { name: 'التنقل', exact: true }).click();
   const drawer = page.getByRole('dialog');
   await expect(drawer).toBeVisible();
   expect(await drawer.evaluate((element) => element.getBoundingClientRect().right)).toBe(390);
@@ -130,7 +130,7 @@ test('axe finds no WCAG A/AA violations in sampled flows', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 850 });
   await page.getByRole('button', { name: 'العربية' }).click();
   await check();
-  await page.getByRole('button', { name: 'التنقل' }).click();
+  await page.getByRole('button', { name: 'التنقل', exact: true }).click();
   await check();
   await page.getByRole('dialog').getByRole('link', { name: 'المستخدمون والأدوار' }).click();
   await check();
