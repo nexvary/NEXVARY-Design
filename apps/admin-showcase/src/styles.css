@@ -382,3 +382,7 @@ td:first-of-type { max-inline-size: 29ch; }
 .diagnostic-results li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--nx-space-2); padding-block: var(--nx-space-2); border-block-start: var(--nx-border-width) solid var(--nx-border); }
 .diagnostic-manual { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--nx-space-3); }
 .diagnostic-card pre { inline-size: 100%; max-inline-size: 100%; overflow: auto; margin: 0; padding: var(--nx-space-3); border: var(--nx-border-width) solid var(--nx-border); border-radius: var(--nx-radius-sm); color: var(--nx-silver); background: var(--nx-background); text-align: start; }
+
+.nx-demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: var(--nx-space-4); }
+.nx-demo-card { display: grid; align-content: start; gap: var(--nx-space-3); padding: var(--nx-space-4); min-inline-size: 0; }
+.nx-demo-card output { min-block-size: 1.15em; }

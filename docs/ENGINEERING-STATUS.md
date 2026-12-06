@@ -10,3 +10,5 @@
 The verified starting revision is `79ecac1426f740e66f1d7581e5b66c4b0657f962` (draft PR #3). The continuation covers company identity, background configuration and the clock independently of original application code. The official image and logo asset gates remain BLOCKED pending source files and confirmation of public redistribution. Optional diagnostics, security tooling, agent acceptance, P14 and central updates have their own gates in the matrix.
 
 The supplemental diagnostics draft adds the optional browser module and an initial four-check Linux runner. The local engine is fixture-verified. Connected agents, production authorization, report lifecycle, and other inspection categories remain tracked.
+
+P03 adds a [shared component preview](COMPONENTS.md) using native form controls, Radix and React DayPicker. See the acceptance matrix for checked interactions and open coverage.

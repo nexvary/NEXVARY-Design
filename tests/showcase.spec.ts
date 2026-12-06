@@ -5,7 +5,7 @@ const pageNames = [
   'Overview', 'Security command', 'Security Terminal & Diagnostics', 'Audit log', 'Users & roles', 'Identity security', 'Sessions',
   'Content', 'Languages', 'Redirects', 'Product catalog', 'Contact requests', 'Service settings',
   'Deployments', 'Updates', 'Recovery & rollback', 'Settings', 'Sign-in preview',
-  'Password confirmation', 'MFA challenge', 'About the Developer', 'Passkey preview',
+  'Password confirmation', 'MFA challenge', 'Component preview', 'About the Developer', 'Passkey preview',
 ];
 
 test('renders every owner-console view from the navigation', async ({ page }) => {
