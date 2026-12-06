@@ -29,3 +29,5 @@ Set `NX_CHROMIUM_PATH` to use an existing Chromium executable for the browser te
 - [P00 acceptance](docs/P00-ACCEPTANCE.md)
 
 Authentication, deployment, and other operational actions belong to the consuming product's backend. The showcase previews these surfaces locally.
+
+Default showcase navigation includes **About the Developer**, and the common topbar includes `NxDigitalClock`. Console Controls contains clock, time zone, theme and background-preference settings. A host can supply an approved local graphic for each effective theme and an optional trusted server-clock sample.

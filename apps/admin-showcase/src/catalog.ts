@@ -1,4 +1,5 @@
 import type { AdminIconName } from '../../../packages/icons/admin-icon';
+import { developerLabel } from '../../../packages/identity/company';
 import type { Tone } from '../../../packages/ui/primitives';
 
 export type Locale = 'en' | 'ar';
@@ -14,6 +15,7 @@ export const groups = {
   publishing: l('Publishing', 'النشر'),
   platform: l('Platform', 'المنصة'),
   authentication: l('Authentication previews', 'معاينات المصادقة'),
+  help: l('Help', 'المساعدة'),
 };
 
 type Row = {
@@ -186,6 +188,11 @@ export const pages = {
   passkeys: {
     group: 'authentication', title: l('Passkey preview', 'معاينة مفتاح المرور'),
     description: l('Preview a passkey prompt for the sample workspace.', 'عاين مطالبة مفتاح المرور لمساحة العمل التجريبية.'),
+    rows: [],
+  },
+  developer: {
+    group: 'help', title: developerLabel,
+    description: l('Company information and product details.', 'معلومات الشركة وتفاصيل المنتج.'),
     rows: [],
   },
 } satisfies Record<AdminIconName, Page>;

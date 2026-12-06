@@ -14,3 +14,11 @@ The repository uses a single locked toolchain with application and reusable pack
 A host supplies routes, product context, authorization decisions and service data. The shell takes navigation data and a callback from the host. The reference uses browser hashes and reads only its synthetic data. CSS custom properties provide product theming. A future integration adapter can handle the product's navigation and service payloads without changing component internals.
 
 See [the dependency inventory](DEPENDENCY-INVENTORY.md) and [architecture decision 0001](DECISIONS/0001-standalone-source-packages.md).
+
+## Supplemental boundaries
+
+The About template uses one company configuration and explicit host product metadata. The clock owns its update timer and can consume an optional timestamp sample from a trusted host adapter. Background appearance is a presentation preference and graphic bytes are loaded by the host from approved local assets.
+
+Security Diagnostics uses a separate optional UI contract and explicit capability reporting. The engine is an optional runtime outside the web process. Its diagnostic registry, parsers, baselines, evidence, redaction, audit and report logic operate on authorized local inputs. Trusted agent and scheduler integrations depend on a scoped server authorization service and transport. Both real modes must fail closed when their respective services are absent.
+
+The P14 installer is separate from UI and diagnostics. It plans changes before touching a project, detects conflicts, and records restoration data. Central package updates integrate with the release pipeline and product review rather than changing a production service on their own.

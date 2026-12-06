@@ -1,10 +1,16 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, ChevronRight, CircleHelp, Languages, Search } from 'lucide-react';
+import { NxDigitalClock } from '../../../packages/admin/digital-clock';
 import { AdminShell, type AdminGroup } from '../../../packages/admin/shell';
 import { AdminIcon, type AdminIconName } from '../../../packages/icons/admin-icon';
 import { MetricTile, NxCard, StatusBadge } from '../../../packages/ui/primitives';
 import { groups, l, pageIds, pages, type Locale, type Localized } from './catalog';
 import { Overview } from './overview';
+import { ClockSettings, useClockSettings } from './clock-settings';
+import packageMetadata from '../../../package.json';
+
+const DeveloperAbout = lazy(() => import('../../../packages/identity/developer-about')
+  .then(({ DeveloperAbout }) => ({ default: DeveloperAbout })));
 import { AppearanceSettings, useAppearance } from './appearance';
 import { ToolbarControls, type ConsoleContext } from './toolbar';
 
@@ -61,6 +67,7 @@ export function App() {
   const [locale, setLocale] = useState<Locale>(readLocale);
   const [active, setActive] = useState<AdminIconName>(readPage);
   const { appearance, setAppearance } = useAppearance();
+  const { clock, updateClock } = useClockSettings();
   const [context, setContext] = useState<ConsoleContext>({ org: 'ops', workspace: 'owner' });
   const [collapsed, setCollapsed] = useState(() => {
     try { return window.localStorage.getItem('nx-showcase-sidebar') === 'compact'; }
@@ -130,8 +137,10 @@ export function App() {
     navigationLabel={t(text.navigation)}
     closeLabel={t(text.close)}
     skipLabel={t(text.skip)}
+    clock={clock.visible ? <NxDigitalClock locale={locale} options={clock} /> : undefined}
     actions={<>
-      <ToolbarControls locale={locale} context={context} onContext={setContext} appearance={appearance} onAppearance={setAppearance} />
+      <ToolbarControls locale={locale} context={context} onContext={setContext} appearance={appearance} onAppearance={setAppearance}
+        extraSettings={<ClockSettings locale={locale} value={clock} onChange={updateClock} />} />
       <button type="button" className="locale-button"
         lang={locale === 'en' ? 'ar' : 'en'}
         onClick={() => setLocale(locale === 'en' ? 'ar' : 'en')}>
@@ -149,10 +158,18 @@ export function App() {
         <h1>{t(page.title)}</h1>
         <p className="description">{t(page.description)}</p>
       </div>
-      <StatusBadge>{t(text.simulated)}</StatusBadge>
+      {active !== 'developer' && <StatusBadge>{t(text.simulated)}</StatusBadge>}
     </div>
     {active === 'settings' && <AppearanceSettings locale={locale} value={appearance} onChange={setAppearance} />}
-    {active === 'overview' ? <Overview locale={locale} /> : <PageContent key={active} id={active} locale={locale} />}
+    {active === 'developer' ? <Suspense fallback={null}>
+      <DeveloperAbout locale={locale} product={{
+        name: 'NEXVARY Design',
+        version: packageMetadata.version,
+        designVersion: packageMetadata.version,
+        licenseText: locale === 'ar' ? 'حقوق المواد والأصول محفوظة لأصحابها وفق إشعارات الترخيص المرفقة.' :
+          'Rights remain with the respective owners under the accompanying license notices.',
+      }} />
+    </Suspense> : active === 'overview' ? <Overview locale={locale} /> : <PageContent key={active} id={active} locale={locale} />}
   </AdminShell>;
 }
 

@@ -1,6 +1,6 @@
 import {
   Activity, Archive, ArrowRightLeft, Bell, Box, Command, FileText, Fingerprint,
-  Globe2, KeyRound, LayoutGrid, ScrollText, Settings, Shield, Smartphone,
+  Globe2, Info, KeyRound, LayoutGrid, ScrollText, Settings, Shield, Smartphone,
   SquareTerminal, UploadCloud, Users,
 } from 'lucide-react';
 
@@ -9,7 +9,7 @@ const icons = {
   sessions: Smartphone, audit: ScrollText, content: FileText, languages: Globe2,
   deployments: UploadCloud, updates: Box, rollback: Archive, redirects: ArrowRightLeft,
   settings: Settings, login: KeyRound, mfa: Command, passkeys: Fingerprint,
-  password: KeyRound, support: Bell, work: SquareTerminal, scanning: Activity,
+  password: KeyRound, support: Bell, work: SquareTerminal, scanning: Activity, developer: Info,
 };
 
 export type AdminIconName = keyof typeof icons;

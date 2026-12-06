@@ -22,3 +22,7 @@ The production build and all 21 Chromium tests passed locally. Eight appearance 
 ## P02 shell verification
 
 TypeScript compilation and the production build passed. Chromium passed all 26 browser tests including five shell-specific tests. These cover persisted desktop compact mode, nested navigation, keyboard search and focus recovery, mock workspace capability filtering, appearance/profile/notification controls and feedback when fullscreen is refused. The mobile RTL interaction and sampled Axe checks also passed. Fullscreen success and further independent host/router fixture coverage are still open in the acceptance matrix.
+
+## Supplemental identity and clock
+
+The production build and all 30 Chromium tests passed. Dedicated tests verified the approved links and absence of unsolicited remote requests, clipboard feedback, Arabic direction, ticking and persisted clock preferences, rejection of invalid/stale optional server samples, and automatic theme and graphic-intensity settings. The About page loads in a separate 4.60 kB JavaScript chunk (1.83 kB gzip). Graphic-asset performance is pending the actual approved files. The timestamp sample test uses synthetic inputs.
