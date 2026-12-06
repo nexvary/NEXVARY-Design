@@ -24,3 +24,5 @@ Security Diagnostics uses a separate optional UI contract and explicit capabilit
 The P14 installer is separate from UI and diagnostics. It plans changes before touching a project, detects conflicts, and records restoration data. Central package updates integrate with the release pipeline and product review rather than changing a production service on their own.
 
 The optional local runner in `packages/security-engine` is invoked directly by an authorized Linux operator. The lazy browser module in `packages/security-diagnostics` uses an independent typed adapter and does not load the local engine.
+
+P06 exposes typed flow and account-inventory components in `packages/auth-ui`. Preview and service adapter kinds are separate, and the consuming backend owns actual credential exchange and authorization.

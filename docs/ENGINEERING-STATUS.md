@@ -16,3 +16,5 @@ P03 adds a [shared component preview](COMPONENTS.md) using native form controls,
 P04 adds a [data table reference](DATA-TABLES.md), local and mock server filtering/pagination and adapter contracts for authorized export and bulk actions.
 
 P05 adds a [chart and metric preview](CHARTS.md) with explicit provenance labels and equivalent table data. The stream is synthetic. Live service calibration and additional chart edge cases remain open.
+
+P06 adds optional [identity and access UI contracts](AUTH-INTERFACES.md) backed by synthetic adapter tests. Product-side enrollment, WebAuthn ceremonies, antiforgery and authorization require independent integration verification.
