@@ -26,3 +26,7 @@ TypeScript compilation and the production build passed. Chromium passed all 26 b
 ## Supplemental identity and clock
 
 The production build and all 30 Chromium tests passed. Dedicated tests verified the approved links and absence of unsolicited remote requests, clipboard feedback, Arabic direction, ticking and persisted clock preferences, rejection of invalid/stale optional server samples, and automatic theme and graphic-intensity settings. The About page loads in a separate 4.60 kB JavaScript chunk (1.83 kB gzip). Graphic-asset performance is pending the actual approved files. The timestamp sample test uses synthetic inputs.
+
+## Supplemental diagnostics
+
+The static build, 32 Chromium browser tests and four Node engine tests passed. The browser suite verifies separation of synthetic and disconnected modes, preset listing, and bilingual read-only command clipboard behavior. The engine suite uses fixtures only and covers input rejection, redacted summaries, denied and malformed input, and deadline status. No actual host inspection or agent integration was performed in verification. The browser build produced a separate diagnostics chunk of 11.61 kB (4.38 kB gzip); the local engine has only Node built-in imports.

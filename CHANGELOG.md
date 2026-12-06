@@ -6,3 +6,4 @@
 - P01 added four visual themes, product-level CSS overrides, high contrast, reduced motion and persisted appearance choices.
 - P02 added compact navigation, capability-filtered search, mock workspace and organization controls, notifications and fullscreen feedback.
 - The supplemental identity work adds the bilingual About the Developer view, verified contact links, the configurable NxDigitalClock and automatic theme/background preferences.
+- Added optional diagnostics views, bilingual defensive command documentation and a separate read-only Linux runner for a bounded set of local checks.

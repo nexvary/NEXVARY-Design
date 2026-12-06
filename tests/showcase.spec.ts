@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const pageNames = [
-  'Overview', 'Security command', 'Audit log', 'Users & roles', 'Identity security', 'Sessions',
+  'Overview', 'Security command', 'Security Terminal & Diagnostics', 'Audit log', 'Users & roles', 'Identity security', 'Sessions',
   'Content', 'Languages', 'Redirects', 'Product catalog', 'Contact requests', 'Service settings',
   'Deployments', 'Updates', 'Recovery & rollback', 'Settings', 'Sign-in preview',
   'Password confirmation', 'MFA challenge', 'About the Developer', 'Passkey preview',
@@ -17,7 +17,7 @@ test('renders every owner-console view from the navigation', async ({ page }) =>
     await link.click();
     await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible();
     await expect(link).toHaveAttribute('aria-current', 'page');
-    if (name !== 'About the Developer') await expect(page.getByRole('main').getByText('Simulated data', { exact: true })).toBeVisible();
+    if (!['About the Developer', 'Security Terminal & Diagnostics'].includes(name)) await expect(page.getByRole('main').getByText('Simulated data', { exact: true })).toBeVisible();
   }
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'About the Developer', level: 1 })).toBeVisible();

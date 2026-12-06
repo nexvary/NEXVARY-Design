@@ -190,6 +190,11 @@ export const pages = {
     description: l('Preview a passkey prompt for the sample workspace.', 'عاين مطالبة مفتاح المرور لمساحة العمل التجريبية.'),
     rows: [],
   },
+  diagnostics: {
+    group: 'operations', title: l('Security Terminal & Diagnostics', 'أوامر الطرفية الأمنية'),
+    description: l('Inspect supported defensive checks and approved local diagnostics.', 'راجع الفحوص الدفاعية المدعومة والتشخيصات المحلية المعتمدة.'),
+    rows: [],
+  },
   developer: {
     group: 'help', title: developerLabel,
     description: l('Company information and product details.', 'معلومات الشركة وتفاصيل المنتج.'),
