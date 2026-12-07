@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { realpath, readFile, unlink, writeFile } from 'node:fs/promises';
-import { extname, join, resolve, sep } from 'node:path';
+import { extname, resolve, sep } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
 
 const [statePath, token] = process.argv.slice(2);
