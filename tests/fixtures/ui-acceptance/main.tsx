@@ -6,6 +6,7 @@ import {
   EmptyState, ErrorState, FileUpload, Input, JSONViewer, LoadingState, OTPInput, Popover, Progress, SearchBox, Select,
   Sheet, Skeleton, Slider, Stepper, Tabs, Timeline, Toast,
 } from '../../../packages/ui/index';
+import { UpdateCenter, type UpdateReport } from '../../../packages/admin-updates/center';
 import { SecurityDiagnostics } from '../../../packages/security-diagnostics/diagnostics';
 import { DeveloperAbout } from '../../../packages/identity/developer-about';
 import '../../../packages/tokens/theme.css';
@@ -61,6 +62,21 @@ function Fixture() {
           };
         },
       }]} /></>;
+
+    case 'updates': {
+      const initial: UpdateReport = { installed: '1.0.0', channel: 'stable', maintenance: false, stages: {},
+        history: [{ id: 'stable-prior', version: '1.0.0', action: 'rollback', recordedAt: '2025-06-01T00:00:00.000Z' }] };
+      return <><h1>Release service fixture</h1><UpdateCenter locale={rtl ? 'ar' : 'en'} initial={initial} source={{
+        mode: 'service',
+        async check(channel, signal) {
+          signal.throwIfAborted();
+          return { ...initial, channel, available: '1.1.0',
+            notes: '<strong>Literal release note</strong>',
+            history: [{ id: 'stable-latest', version: '1.1.0', action: 'install', recordedAt: '2025-06-02T00:00:00.000Z' },
+              ...initial.history] };
+        },
+      }} /></>;
+    }
 
     case 'fields':
       return <><h1>Fields and actions</h1><form noValidate onSubmit={(event) => { event.preventDefault(); setCalls(calls + 1); }}>

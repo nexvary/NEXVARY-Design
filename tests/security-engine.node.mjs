@@ -103,6 +103,22 @@ test('network baseline evaluates only local snapshots and public TLS validity wi
     assert.equal(unknown.checks[0].status, 'review');
     assert.equal(unknown.checks[0].evidence.unexpectedTcpPortCount, 1);
     assert.equal(unknown.checks[0].evidence.coverageIncomplete, true);
+    const exportInput = { nftables: [
+      { metainfo: { json_schema_version: 1 } }, { table: { family: 'inet', name: 'fixture' } },
+      { chain: { family: 'inet', table: 'fixture', name: 'input', hook: 'input', policy: 'drop' } },
+      { chain: { family: 'inet', table: 'fixture', name: 'output', hook: 'output', policy: 'accept' } },
+      { rule: { family: 'inet', table: 'fixture', chain: 'input', expr: [{ accept: null }] } },
+      { rule: { family: 'inet', table: 'fixture', name: 'synthetic-ignored', chain: 'output' } },
+    ] };
+    const exported = await inspect({ expectedTcpPorts: [8080], firewallExport: exportInput, tlsCertificates: [cert] });
+    assert.equal(exported.checks[0].status, 'completed');
+    assert.equal(exported.checks[0].evidence.ruleCount, 1);
+    assert.equal(exported.checks[0].evidence.inboundDefault, 'deny');
+    assert.doesNotMatch(JSON.stringify(exported), /fixture|accept|drop/);
+    await assert.rejects(inspect({ ...baseline, firewallExport: exportInput }), /one approved/);
+    const partial = await inspect({ expectedTcpPorts: [8080], tlsCertificates: [cert], firewallExport: { nftables: [] } });
+    assert.equal(partial.checks[0].status, 'review');
+    assert.equal(partial.checks[0].evidence.inboundDefault, 'unknown');
     const config = validateNetworkBaseline(baseline);
     const days = (n) => Date.now() + n * 86_400_000;
     assert.equal(reviewNetworkBaseline(config, new Set([8080]), days(45)).evidence.expiringTlsCertificates, 1);
@@ -133,6 +149,13 @@ test('runtime baseline reports independent aggregate load, memory and self-map i
   assert.equal(changed.evidence.memoryBelowBaseline, true);
   assert.equal(changed.evidence.executableDeleted, 1);
   assert.doesNotMatch(JSON.stringify(changed), /private\/|7a00/);
+  const single = (await inspect({ ...normal, '/proc/loadavg': '2.1 1.8 1.2 1/2 5' })).checks[0];
+  assert.equal(single.status, 'review');
+  assert.equal(single.confidence, 'bounded');
+  assert.equal(single.evidence.loadAboveBaseline, true);
+  assert.equal(single.evidence.memoryBelowBaseline, false);
+  assert.equal(single.evidence.executableDeleted, 0);
+  assert.doesNotMatch(JSON.stringify(single), /malware|compromise/);
   const unavailable = (await inspect({ ...normal, '/proc/meminfo': 'unrecognized' })).checks[0];
   assert.equal(unavailable.status, 'unavailable');
 });

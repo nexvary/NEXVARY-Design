@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { cp, mkdir, mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -13,15 +14,23 @@ function npm(args, cwd, capture = false) {
   return execFileSync('npm', args, capture ? { cwd, encoding: 'utf8' } : { cwd, stdio: 'inherit' });
 }
 
-async function serve(path, callback) {
+async function serve(path, callback, workflow) {
   const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.webp': 'image/webp' };
   const server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url, 'http://localhost');
+      if (workflow && url.pathname === '/example-settings') {
+        await workflow.handle(request, response);
+        return;
+      }
       const target = resolve(path, `.${url.pathname === '/' ? '/index.html' : url.pathname}`);
       if (!target.startsWith(`${path}${sep}`)) throw new Error('Out of scope');
       response.setHeader('Content-Type', types[extname(target)] ?? 'application/octet-stream');
-      response.end(await readFile(target));
+      if (workflow && url.pathname === '/') {
+        const html = await readFile(target, 'utf8');
+        response.setHeader('Set-Cookie', `example=${workflow.session}; HttpOnly; SameSite=Strict; Path=/`);
+        response.end(html.replace(/<script\b/i, `<meta name="example-workflow-csrf" content="${workflow.csrf}"><script`));
+      } else response.end(await readFile(target));
     } catch {
       response.writeHead(404).end();
     }
@@ -29,6 +38,46 @@ async function serve(path, callback) {
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
   try { await callback(`http://127.0.0.1:${server.address().port}/`); }
   finally { await new Promise((done) => server.close(done)); }
+}
+
+function exampleWorkflow() {
+  const session = randomUUID();
+  const csrf = randomUUID();
+  let settings = { id: 'settings', version: 1, name: 'Packaged example', locale: 'en', theme: 'system',
+    momentaryLock: true, integrationLabel: '', notifications: true };
+
+  return { session, csrf, async handle(request, response) {
+    const origin = `http://${request.headers.host}`;
+    if (request.method !== 'POST' || request.headers.origin !== origin ||
+      request.headers.cookie !== `example=${session}` || request.headers['x-csrf-token'] !== csrf ||
+      request.headers['content-type'] !== 'application/json') {
+      response.writeHead(403).end();
+      return;
+    }
+    let body = '';
+    for await (const chunk of request) {
+      body += chunk;
+      if (body.length > 4096) { response.writeHead(413).end(); return; }
+    }
+    const input = JSON.parse(body);
+    if (input.scope?.organization !== 'example-org' || input.scope.workspace !== 'operations') {
+      response.writeHead(403).end();
+      return;
+    }
+    if (input.read === 'settings') {
+      response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(settings));
+      return;
+    }
+    const draft = input.mutation?.value;
+    if (input.mutation?.action !== 'save-settings' || draft?.id !== settings.id ||
+      typeof draft.name !== 'string' || !draft.name.trim() || draft.name.length > 100) {
+      response.writeHead(422).end();
+      return;
+    }
+    if (draft.version !== settings.version) { response.writeHead(409).end(); return; }
+    settings = { ...settings, name: draft.name.trim(), version: settings.version + 1 };
+    response.writeHead(204).end();
+  } };
 }
 
 try {
@@ -100,10 +149,18 @@ try {
     await serve(join(temporary, 'react-rest', 'dist'), async (url) => {
       await page.goto(url);
       await expect(page.getByText('Example service · 24')).toBeVisible();
-    });
+      const settings = page.getByRole('region', { name: 'Manage settings' });
+      const name = settings.getByLabel('Name', { exact: true });
+      await expect(name).toHaveValue('Packaged example');
+      await name.fill('Saved from installed package');
+      await settings.getByRole('button', { name: 'Save', exact: true }).click();
+      await expect(settings.getByText('Changes saved.')).toBeVisible();
+      await page.reload();
+      await expect(name).toHaveValue('Saved from installed package');
+    }, exampleWorkflow());
   } finally { await browser.close(); }
 
-  process.stdout.write('Ten tarballs installed in three independent consumers. React/Vite and REST browser smoke checks passed, including six analytics profiles from the installed ChartCard package.\n');
+  process.stdout.write('Ten tarballs installed in three independent consumers. React/Vite and REST browser smoke checks passed, including six analytics profiles and a scoped settings save from installed packages.\n');
 } finally {
   await rm(temporary, { recursive: true, force: true });
 }

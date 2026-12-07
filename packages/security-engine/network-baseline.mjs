@@ -5,6 +5,33 @@ const MAX_TLS_CERTIFICATES = 16;
 const MAX_CERTIFICATE_LENGTH = 12_000;
 const MAX_RULES = 100_000;
 const DAY = 86_400_000;
+const inputFamilies = new Set(['inet', 'ip', 'ip6']);
+
+// Accept nftables' structured offline export. Ignore addresses, expressions
+// and chain names in output; policies describe defaults only.
+function summarizeNftables(value) {
+  const rows = value?.nftables;
+  if (!Array.isArray(rows) || rows.length > 10_000) throw new Error('Invalid local nftables export.');
+  const chains = new Map();
+  const chainId = ({ family, table, name, chain }) => JSON.stringify([family, table, name ?? chain]);
+  for (const entry of rows) {
+    if (!entry || typeof entry !== 'object') throw new Error('Invalid local nftables entry.');
+    const { chain } = entry;
+    if (!chain || chain.hook !== 'input' || !inputFamilies.has(chain.family)) continue;
+    if (typeof chain.name !== 'string' || typeof chain.table !== 'string' ||
+      !['accept', 'drop'].includes(chain.policy) || chains.has(chainId(chain))) {
+      throw new Error('Invalid input-chain policy in nftables export.');
+    }
+    chains.set(chainId(chain), chain);
+  }
+  const input = [...chains.values()];
+  const families = new Set(input.map((chain) => chain.family));
+  const ruleCount = rows.filter((entry) => entry.rule && chains.has(chainId(entry.rule))).length;
+  const completeAddressCoverage = families.has('inet') || (families.has('ip') && families.has('ip6'));
+  const inboundDefault = input.some((chain) => chain.policy === 'accept') ? 'allow' :
+    completeAddressCoverage ? 'deny' : 'unknown';
+  return { inboundDefault, ruleCount };
+}
 
 function portList(value) {
   return Array.isArray(value) && value.length <= 1024 &&
@@ -13,7 +40,9 @@ function portList(value) {
 
 export function validateNetworkBaseline(value) {
   if (!value || !portList(value.expectedTcpPorts)) throw new Error('Supply approved local TCP ports.');
-  const { firewall, tlsCertificates } = value;
+  const { tlsCertificates } = value;
+  if (value.firewallExport !== undefined && value.firewall !== undefined) throw new Error('Supply one approved firewall input.');
+  const firewall = value.firewallExport === undefined ? value.firewall : summarizeNftables(value.firewallExport);
   if (firewall !== null && (!firewall || !firewallPolicies.includes(firewall.inboundDefault) ||
     !Number.isInteger(firewall.ruleCount) || firewall.ruleCount < 0 || firewall.ruleCount > MAX_RULES)) {
     throw new Error('Invalid local firewall snapshot.');

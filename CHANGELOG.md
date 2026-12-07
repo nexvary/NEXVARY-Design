@@ -30,3 +30,6 @@
 - F08 adds keyboard scrolling for overflowing data tables and runtime chart loading measurements.
 - F09 verifies intentional visual and static gate failures and retains diagnostic evidence.
 - F10 audits passive assets and includes the private installer in engineering candidate checksums.
+- F11 adds scoped role management, system settings and localized CMS workflows. Independent service fixtures verify access controls, mutation audit, failed writes and publication revisions.
+- F12–F14 add opt-in SSH, runtime and network baselines, authorized HTTPS-to-mTLS diagnostics adapters, and an isolated YARA measurement. Open diagnostic coverage remains in the acceptance matrix.
+- The RTL workflow check adds keyboard and automated Axe evidence. The packed REST example exercises a saved setting against a loopback service.

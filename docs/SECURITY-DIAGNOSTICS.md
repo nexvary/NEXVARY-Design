@@ -52,7 +52,7 @@ No candidate is installed by the showcase or local runner.
 
 ### Local network baseline
 
-The optional `network-baseline` preset accepts a bounded JSON file selected by an authorized local operator. Supply `expectedTcpPorts`, an aggregate `firewall` snapshot with `inboundDefault` (`deny`, `allow` or `unknown`) and `ruleCount`, and `tlsCertificates` with local public PEM certificates. A missing firewall snapshot can be expressed as `null`. The runner reads the current Linux TCP tables and compares listener ports with the approved list. It checks public certificate validity dates offline. Output contains only counts, the default-policy category, and whether the supplied inputs leave coverage incomplete. A firewall summary must come from the authorized operator. Certificate results cover dates alone. This preset opens no network connections and runs no shell commands.
+The optional `network-baseline` preset accepts a bounded JSON file selected by an authorized local operator. Supply `expectedTcpPorts`, an aggregate `firewall` snapshot with `inboundDefault` (`deny`, `allow` or `unknown`) and `ruleCount`, and `tlsCertificates` with local public PEM certificates. A missing firewall snapshot can be expressed as `null`. The runner reads the current Linux TCP tables and compares listener ports with the approved list. It checks public certificate validity dates offline. Output contains only counts, the default-policy category, and whether the supplied inputs leave coverage incomplete. Supply either the operator-approved aggregate `firewall` or a native nftables JSON snapshot as `firewallExport`. The offline parser counts direct input-chain rules and checks IPv4 and IPv6 default-policy coverage. It does not interpret rule expressions, jumps or host reachability. Certificate results cover dates alone. This preset opens no network connections and runs no shell commands.
 
 The research inventory for P06A.11 contains eleven candidates. The existing criterion keeps its ID. Qualification still requires isolated measurements and tool-specific licensing review before redistribution.
 
@@ -102,6 +102,6 @@ The `ssh-baseline` preset continues to accept a list of approved public-key fing
 | Persistence indicators | Digest comparison for a fixed set of approved files |
 | Services and scheduled tasks | A fixed scheduler configuration digest. Service and scheduler inventory remain open |
 | Local network posture | Local TCP listener counts and unexpected ports against an approved list |
-| Firewall configuration | Authorized supplied summary. Native collector remains open |
+| Firewall configuration | Approved aggregate or native-format nftables export, evaluated offline. Automatic collection and complete rule interpretation remain open |
 | TLS configuration | Offline validity dates for locally supplied public certificates. Live endpoint and broader policy qualification remain open |
 | Software integrity and malware indicators | Bounded approved-file integrity and a separate synthetic YARA lab measurement. Software inventory and broader classifier coverage remain open |

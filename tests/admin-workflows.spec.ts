@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Browser } from '@playwright/test';
 import { createServer, type ViteDevServer } from 'vite';
 import { workflowFixture } from './fixtures/admin-workflows/backend';
@@ -151,5 +152,25 @@ test('bilingual content uses text preview, draft, publish, unpublish, revisions,
     try {
       expect((await writer.post({ scope, mutation: { action: 'publish', value: { id: article.id, version: 4 } } })).status()).toBe(403);
     } finally { await writer.context.close(); }
+  } finally { await context.close(); }
+});
+
+test('scoped workflows remain keyboard accessible on a narrow Arabic viewport', async ({ browser }) => {
+  const { context, page, open } = await actor(browser);
+  try {
+    await page.setViewportSize({ width: 375, height: 780 });
+    for (const [view, heading] of [['roles', 'إدارة الأدوار'], ['settings', 'إدارة الإعدادات'], ['content', 'إدارة المحتوى']]) {
+      await open(`view=${view}&lang=ar`);
+      await expect(page.getByRole('heading', { name: heading })).toBeVisible();
+      await expect(page.getByRole('group', { busy: false }).first()).toBeVisible();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+      const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).include('main').analyze();
+      expect(audit.violations.map(({ id }) => id)).toEqual([]);
+    }
+
+    const picker = page.getByLabel('اختر سجلًا');
+    await picker.focus();
+    await page.keyboard.press('Tab');
+    await expect(page.getByLabel('لغة المحتوى')).toBeFocused();
   } finally { await context.close(); }
 });

@@ -306,3 +306,17 @@ test('authorized diagnostic report UI separates bounded evidence from denied rea
   await expect(page.getByRole('listitem').filter({ hasText: 'Runtime Security Scan' })).toContainText('Denied');
   await expect(page.getByText('fixture-secret-not-rendered')).toHaveCount(0);
 });
+
+test('release service notes stay plain text and history keeps versions and machine-readable chronology', async ({ page }) => {
+  await page.goto(fixture('updates'));
+  const prior = page.locator('li').filter({ hasText: 'Rollback · 1.0.0' });
+  await expect(prior.locator('time')).toHaveAttribute('datetime', '2025-06-01T00:00:00.000Z');
+  await page.getByRole('button', { name: 'Check for updates' }).click();
+  const notes = page.locator('.nx-update-notes');
+  await expect(notes).toContainText('<strong>Literal release note</strong>');
+  await expect(notes.locator('strong')).toHaveCount(0);
+  const history = page.locator('li').filter({ has: page.locator('time') });
+  await expect(history).toHaveText([/Install · 1\.1\.0/, /Rollback · 1\.0\.0/]);
+  await expect(history.first().locator('time')).toHaveAttribute('datetime', '2025-06-02T00:00:00.000Z');
+  await expect(prior.locator('time')).toHaveAttribute('datetime', '2025-06-01T00:00:00.000Z');
+});
