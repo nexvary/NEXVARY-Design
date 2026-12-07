@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { randomBytes, X509Certificate } from 'node:crypto';
 import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { createServer } from 'node:http';
-import { request } from 'node:https';
+import { createServer, request } from 'node:https';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -112,6 +111,7 @@ test('mTLS accepts configured client scopes only and approvals bind execution an
     req.on('error', fail);
     req.end(value === undefined ? undefined : JSON.stringify(value));
   });
+  await assert.rejects(call({ ...clientA, ca: clientB.cert }, 'POST', '/v1/diagnostics', { preset: 'accounts' }));
   await assert.rejects(call({}, 'POST', '/v1/diagnostics', { preset: 'accounts' }));
   assert.equal((await call(unregistered, 'POST', '/v1/diagnostics', { preset: 'accounts' })).status, 403);
   assert.equal((await call(clientB, 'POST', '/v1/diagnostics', { preset: 'accounts' })).status, 403);
@@ -179,7 +179,7 @@ test('mTLS accepts configured client scopes only and approvals bind execution an
     },
   });
   pause = undefined;
-  const gateway = createServer(async (req, res) => {
+  const gateway = createServer(tls, async (req, res) => {
     if (req.method !== 'POST' || req.url !== '/diagnostics' || req.headers['content-type'] !== 'application/json') {
       res.writeHead(403).end();
       return;
@@ -207,8 +207,17 @@ test('mTLS accepts configured client scopes only and approvals bind execution an
   const { signal } = new AbortController();
   function session(tenant) {
     const { session, csrf } = auth.get(tenant);
-    const transport = (route, init) => fetch(`http://127.0.0.1:${gateway.address().port}${route}`, {
-      ...init, headers: { ...init.headers, Cookie: 'session=' + session },
+    const transport = (route, init) => new Promise((done, fail) => {
+      const req = request({
+        host: '127.0.0.1', port: gateway.address().port, path: route, method: init.method, signal: init.signal, ca,
+        headers: { ...init.headers, Cookie: 'session=' + session },
+      }, (response) => {
+        const chunks = [];
+        response.on('data', (chunk) => chunks.push(chunk));
+        response.on('end', () => done(new Response(Buffer.concat(chunks), { status: response.statusCode, headers: response.headers })));
+      });
+      req.on('error', fail);
+      req.end(init.body);
     });
     return { csrf, transport };
   }

@@ -111,3 +111,28 @@ test('network baseline evaluates only local snapshots and public TLS validity wi
     await assert.rejects(inspect({ ...baseline, tlsCertificates: ['-----BEGIN PRIVATE KEY-----'] }), /public TLS/);
   } finally { await rm(folder, { recursive: true, force: true }); }
 });
+
+test('runtime baseline reports independent aggregate load, memory and self-map indicators', async () => {
+  const normal = {
+    ...fakeHost, '/proc/meminfo': 'MemTotal:       4000 kB\nMemAvailable:   2000 kB\n',
+    '/proc/self/maps': '7a00-7b00 r-xp 00000000 00:00 1 /private/ordinary\n',
+  };
+  const inspect = (snapshots) => runLocalDiagnostics({
+    preset: 'runtime-baseline', authorized: true, baseline: { maxOneMinuteLoad: 1, minAvailableMemoryPercent: 20 },
+    io: fixture({ read: async (file) => { assert.ok(file in snapshots); return snapshots[file]; } }),
+  });
+  const healthy = (await inspect(normal)).checks[0];
+  assert.equal(healthy.status, 'completed');
+  assert.equal(healthy.evidence.availableMemoryPercent, 50);
+  const changed = (await inspect({
+    ...normal, '/proc/loadavg': '2.1 1.8 1.2 1/2 5', '/proc/meminfo': 'MemTotal: 4000 kB\nMemAvailable: 400 kB\n',
+    '/proc/self/maps': '7a00-7b00 r-xp 00000000 00:00 1 /private/example (deleted)\n',
+  })).checks[0];
+  assert.equal(changed.status, 'review');
+  assert.equal(changed.evidence.loadAboveBaseline, true);
+  assert.equal(changed.evidence.memoryBelowBaseline, true);
+  assert.equal(changed.evidence.executableDeleted, 1);
+  assert.doesNotMatch(JSON.stringify(changed), /private\/|7a00/);
+  const unavailable = (await inspect({ ...normal, '/proc/meminfo': 'unrecognized' })).checks[0];
+  assert.equal(unavailable.status, 'unavailable');
+});

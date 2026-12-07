@@ -77,18 +77,25 @@ const reportLabels = {
   notYetValidTlsCertificates: { en: 'Certificates not yet valid', ar: 'شهادات لم تبدأ صلاحيتها' },
   coverageIncomplete: { en: 'Incomplete input coverage', ar: 'تغطية المدخلات غير مكتملة' },
   oneMinuteLoad: { en: 'One-minute load', ar: 'الحمل خلال دقيقة' },
+  availableMemoryPercent: { en: 'Available memory (%)', ar: 'الذاكرة المتاحة (٪)' },
+  loadAboveBaseline: { en: 'Load above baseline', ar: 'الحمل أعلى من خط الأساس' },
+  memoryBelowBaseline: { en: 'Available memory below baseline', ar: 'الذاكرة المتاحة أقل من خط الأساس' },
   uptimeSeconds: { en: 'Uptime in seconds', ar: 'مدة التشغيل بالثواني' },
   compared: { en: 'Compared', ar: 'عدد العناصر المقارنة' },
   added: { en: 'New identifiers', ar: 'معرّفات جديدة' },
   missing: { en: 'Missing identifiers', ar: 'معرّفات مفقودة' },
   unparsed: { en: 'Unparsed entries', ar: 'مدخلات تعذر تفسيرها' },
+  policyChanged: { en: 'Changed SSH controls', ar: 'ضوابط SSH متغيّرة' },
+  policyMissing: { en: 'Missing SSH controls', ar: 'ضوابط SSH غير متاحة' },
+  policyCompared: { en: 'SSH controls compared', ar: 'ضوابط SSH التي قورنت' },
+  accountCoverageIncomplete: { en: 'Incomplete account review', ar: 'مراجعة الحسابات غير مكتملة' },
   changed: { en: 'Changed artifacts', ar: 'عناصر تغيّرت' },
   unavailable: { en: 'Unavailable artifacts', ar: 'عناصر غير متاحة' },
   executableAnonymous: { en: 'Anonymous executable mappings', ar: 'خرائط مجهولة قابلة للتنفيذ' },
   executableDeleted: { en: 'Deleted executable mappings', ar: 'خرائط قابلة للتنفيذ لملفات محذوفة' },
 };
 const relatedPreset: Readonly<Record<string, string>> = {
-  'network-baseline': 'network', 'ssh-baseline': 'ssh', 'persistence-baseline': 'persistence', 'memory-indicators': 'memory',
+  'runtime-baseline': 'runtime', 'network-baseline': 'network', 'ssh-baseline': 'ssh', 'persistence-baseline': 'persistence', 'memory-indicators': 'memory',
 };
 
 const firewallLabels = {
@@ -108,6 +115,14 @@ function Evidence({ evidence, locale }: { evidence: Readonly<Record<string, unkn
   if (!items.length) return null;
   return <dl className="diagnostic-evidence">{items.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
 }
+
+const optionalPresets = [
+  { id: 'ssh-baseline', en: 'SSH baseline', ar: 'خط أساس SSH' },
+  { id: 'runtime-baseline', en: 'Runtime baseline', ar: 'خط أساس وقت التشغيل' },
+  { id: 'network-baseline', en: 'Local network baseline', ar: 'خط أساس الشبكة المحلية' },
+  { id: 'persistence-baseline', en: 'Persistence baseline', ar: 'خط أساس الاستمرارية' },
+  { id: 'memory-indicators', en: 'Local memory mapping indicators', ar: 'مؤشرات خرائط الذاكرة المحلية' },
+] as const;
 
 const modes: Mode[] = ['demo', 'manual', 'local', 'agent'];
 
@@ -194,9 +209,8 @@ export function SecurityDiagnostics({ locale, adapters = [] }: {
         <label className="diagnostic-select">{t.preset}
           <select value={preset} disabled={pending} onChange={(event) => { clear(); setPreset(event.target.value); }}>
             {catalog.presets.map((item) => <option key={item.id} value={item.id}>{item[locale]}</option>)}
-            {adapter?.authorizedPresetIds.includes('network-baseline') && <option value="network-baseline">
-              {locale === 'ar' ? 'خط أساس الشبكة المحلية' : 'Local network baseline'}
-            </option>}
+            {optionalPresets.filter((item) => adapter?.authorizedPresetIds.includes(item.id))
+              .map((item) => <option value={item.id} key={item.id}>{item[locale]}</option>)}
           </select>
         </label>
         {!permitted && <p className="description">{t.unsupported}</p>}

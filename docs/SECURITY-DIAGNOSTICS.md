@@ -79,4 +79,29 @@ Product servers can route same-origin diagnostic requests to `createScopedDiagno
 
 `agentFor` must resolve an authenticated connection for the authorized tenant, kept on the server. Keep certificate verification enabled and store client credentials server-side. Return no handle when the authorized connection is unavailable. The service checks the returned report's tenant and preset before returning a limited report to the browser. Propagate disconnect cancellation to the local runner or mTLS request. Applications define their own timeouts, rate limits, session integration and tenant-to-host access.
 
-Use `connectDiagnostics` in `packages/security-diagnostics/service-client.ts` to discover authorized capabilities and obtain adapters for `SecurityDiagnostics`. The loopback test exercises real local execution over synthetic host inputs and a real mTLS hop. It checks organization, workspace, CSRF, preset and certificate denial. The underlying mTLS fixture separately checks cancellation, concurrency and tenant-isolated report retrieval. The public showcase defaults to disconnected modes.
+Use `connectDiagnostics` in `packages/security-diagnostics/service-client.ts` to discover authorized capabilities and obtain adapters for `SecurityDiagnostics`. The loopback HTTPS test exercises real local execution over synthetic host inputs and a real mTLS hop. It checks organization, workspace, CSRF, preset and certificate denial. The underlying mTLS fixture separately checks cancellation, concurrency and tenant-isolated report retrieval. The public showcase defaults to disconnected modes.
+
+### Runtime baseline
+
+The optional `runtime-baseline` preset accepts approved `maxOneMinuteLoad` and `minAvailableMemoryPercent` thresholds. It compares aggregate Linux load and available memory, and counts anonymous or deleted executable mappings of the diagnostic process itself. The output contains no filenames, addresses or memory contents. Observations outside the baseline require review. Process-wide behavior, scheduled services and broader host baselines remain outside this preset's coverage.
+
+### Effective SSH settings
+
+The `ssh-baseline` preset continues to accept a list of approved public-key fingerprints. It also accepts an object with `fingerprints`, an expected `policy` object and a bounded text `snapshot` of the effective SSH configuration supplied by the authorized host operator. The effective snapshot must correspond to the connection context being reviewed. The supported settings are `permitrootlogin`, `passwordauthentication`, `pubkeyauthentication`, `permitemptypasswords`, `kbdinteractiveauthentication` and `strictmodes`. The runner never runs SSH commands itself. Extended mode compares those controls, checks current-account public-key permissions and comparisons, and counts local UID-zero accounts. It reports differences and missing input in aggregate. Host-account ownership, privilege sources outside the local account file, and deployment-specific conditional configuration still require host qualification.
+
+### Defensive category coverage
+
+| Approved category | Current library evidence |
+| --- | --- |
+| System health | Uptime, system load and available memory from bounded local reads |
+| SSH security | Current-account public-key fingerprints, file mode and approved effective settings snapshot |
+| User and privilege review | Aggregate local UID-zero count. Directory, role and sudo sources remain open |
+| File permissions | SSH authorization paths. Other application and host files remain open |
+| Process and runtime indicators | Aggregate load and memory, plus indicators from the diagnostic process. Broader process baselines remain open |
+| Memory mapping indicators | Anonymous and deleted executable mapping counts for the diagnostic process |
+| Persistence indicators | Digest comparison for a fixed set of approved files |
+| Services and scheduled tasks | A fixed scheduler configuration digest. Service and scheduler inventory remain open |
+| Local network posture | Local TCP listener counts and unexpected ports against an approved list |
+| Firewall configuration | Authorized supplied summary. Native collector remains open |
+| TLS configuration | Offline validity dates for locally supplied public certificates. Live endpoint and broader policy qualification remain open |
+| Software integrity and malware indicators | Bounded approved-file integrity and a separate synthetic YARA lab measurement. Software inventory and broader classifier coverage remain open |

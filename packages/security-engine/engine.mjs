@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { checkPersistence, memoryIndicators, parsePublicKeyFingerprints, validateBaseline } from './baselines.mjs';
 
 import { reviewNetworkBaseline, validateNetworkBaseline } from './network-baseline.mjs';
+import { inspectRuntimeBaseline, validateRuntimeBaseline } from './runtime-baseline.mjs';
 
 const MAX_BYTES = 256 * 1024;
 const TIMEOUT_MS = 1500;
@@ -20,6 +21,7 @@ const runPreset = new Map([
   ['network', ['network']], ['ssh', ['ssh']],
   ['ssh-baseline', ['ssh-baseline']], ['persistence-baseline', ['persistence-baseline']],
   ['memory-indicators', ['memory-indicators']], ['network-baseline', ['network-baseline']],
+  ['runtime-baseline', ['runtime-baseline']],
 
 ]);
 
@@ -58,6 +60,11 @@ async function inspect(id, io, signal, baseline) {
     const review = evidence.changed || evidence.unavailable;
     return outcome(id, review ? 'review' : 'completed', review ? 'Medium' : 'Informational', evidence);
   }
+  if (id === 'runtime-baseline') {
+    const result = await inspectRuntimeBaseline(baseline, io.read, signal);
+    if (!result) return outcome(id, 'unavailable', 'Unknown', {});
+    return outcome(id, result.review ? 'review' : 'completed', result.review ? 'Low' : 'Informational', result.evidence);
+  }
   if (id === 'memory-indicators') {
     const evidence = memoryIndicators(await io.read('/proc/self/maps', signal));
     if (!evidence) return outcome(id, 'unavailable', 'Unknown', {});
@@ -77,10 +84,17 @@ async function inspect(id, io, signal, baseline) {
     if (id === 'ssh-baseline') {
       const keys = await io.read(join(base, 'authorized_keys'), signal);
       const { fingerprints, unparsed } = parsePublicKeyFingerprints(keys);
-      const added = [...fingerprints].filter((fingerprint) => !baseline.has(fingerprint)).length;
-      const missing = [...baseline].filter((fingerprint) => !fingerprints.has(fingerprint)).length;
+      const added = [...fingerprints].filter((fingerprint) => !baseline.fingerprints.has(fingerprint)).length;
+      const missing = [...baseline.fingerprints].filter((fingerprint) => !fingerprints.has(fingerprint)).length;
       Object.assign(evidence, { compared: fingerprints.size, added, missing, unparsed });
       review ||= Boolean(added || missing || unparsed);
+      if (baseline.configuration) {
+        const accounts = await inspect('accounts', io, signal);
+        const { policyChanged, policyMissing } = baseline.configuration;
+        const accountCoverageIncomplete = accounts.status === 'unavailable';
+        Object.assign(evidence, baseline.configuration, accounts.evidence, { accountCoverageIncomplete });
+        review ||= Boolean(policyChanged || policyMissing || accountCoverageIncomplete || accounts.status === 'review');
+      }
     }
     return outcome(id, review ? 'review' : 'completed', review ? 'Medium' : 'Informational', evidence);
   }
@@ -144,9 +158,10 @@ export const localPresetIds = Object.freeze([...runPreset.keys()]);
 export async function runLocalDiagnostics({ preset, authorized, io = localInputs, signal, baseline: configuredBaseline }) {
   if (authorized !== true) throw new Error('Local scope authorization required.');
   if (!runPreset.has(preset)) throw new Error('Operation is not available in this local runner.');
-  const baseline = preset === 'network-baseline'
-    ? validateNetworkBaseline(configuredBaseline)
-    : validateBaseline(preset, configuredBaseline);
+  const validate = preset === 'network-baseline' ? validateNetworkBaseline
+    : preset === 'runtime-baseline' ? validateRuntimeBaseline
+      : (value) => validateBaseline(preset, value);
+  const baseline = validate(configuredBaseline);
   const startedAtMs = Date.now();
   const validatedIds = runPreset.get(preset);
   const checks = [];
