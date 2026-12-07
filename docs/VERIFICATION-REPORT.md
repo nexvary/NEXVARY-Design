@@ -64,3 +64,7 @@ The translation gate inspected 16 bilingual maps and 516 translation value pairs
 Ten scoped ESM packages built with declarations, were packed with integrity metadata and installed into three independent example directories. React/Vite navigation and the REST fixture passed Chromium smoke tests. The Laravel/Inertia frontend built from the same local packages and a PHP 8.5/Composer 2.9 container verified the Inertia report response. The destination built from a clean frozen install without prebuilt packages. All 57 showcase Chromium tests passed and npm/Composer reported zero vulnerabilities at verification time.
 
 The approved official-site seal decodes from a local 256×256 WebP, has alternative text in both languages, and does not cause a remote request. The four supplemental identity/clock tests passed after the change. The two exact graphical backgrounds are pending their downloadable originals.
+
+## P11 documentation verification
+
+All 59 Chromium tests passed during the documentation milestone. The two targeted documentation checks passed again after the live-token observer refinement. They cover preview width and direction, theme and token values, icon filtering, install instructions, copy feedback and independent integration links.

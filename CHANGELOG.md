@@ -15,3 +15,4 @@
 - P08 adds release channel selection, version/check status, verification, backup, maintenance, staged installation and rollback presentation through a typed release adapter.
 - P09 centralizes locale, direction, Arabic search normalization, validation messages and formatters, and adds an executable translation-parity check.
 - P10 builds ten scoped local packages and includes independent React/Vite, REST and Laravel/Inertia integration examples.
+- P11 adds bilingual documentation with responsive preview controls, live token values, an icon gallery and copyable integration commands.

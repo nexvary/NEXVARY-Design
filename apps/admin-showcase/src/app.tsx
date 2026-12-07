@@ -11,6 +11,9 @@ import { Overview } from './overview';
 import { ClockSettings, useClockSettings } from './clock-settings';
 import packageMetadata from '../../../package.json';
 
+const DocumentationPreview = lazy(() => import('../../documentation/src/reference')
+  .then(({ DocumentationPreview }) => ({ default: DocumentationPreview })));
+
 const UpdatePreview = lazy(() => import('./update-preview')
   .then(({ UpdatePreview }) => ({ default: UpdatePreview })));
 
@@ -181,10 +184,13 @@ export function App() {
         <h1>{t(page.title)}</h1>
         <p className="description">{t(page.description)}</p>
       </div>
-      {!['developer', 'diagnostics', 'charts', 'identity-preview', 'templates', 'update-preview'].includes(active) && <StatusBadge>{t(text.simulated)}</StatusBadge>}
+      {!['developer', 'diagnostics', 'charts', 'identity-preview', 'templates', 'update-preview', 'documentation'].includes(active) && <StatusBadge>{t(text.simulated)}</StatusBadge>}
     </div>
     {active === 'settings' && <AppearanceSettings locale={locale} value={appearance} onChange={setAppearance} />}
-    {active === 'update-preview' ? <Suspense fallback={null}><UpdatePreview locale={locale} /></Suspense>
+    {active === 'documentation' ? <Suspense fallback={null}>
+      <DocumentationPreview locale={locale} theme={appearance.theme} onTheme={(theme) => setAppearance({ ...appearance, theme })} />
+    </Suspense>
+      : active === 'update-preview' ? <Suspense fallback={null}><UpdatePreview locale={locale} /></Suspense>
       : active === 'templates' ? <Suspense fallback={null}><TemplatePreview locale={locale} /></Suspense>
       : active === 'identity-preview' ? <Suspense fallback={null}><IdentityPreview locale={locale} /></Suspense>
       : active === 'charts' ? <Suspense fallback={null}><ChartPreview locale={locale} /></Suspense>
