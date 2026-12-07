@@ -1,0 +1,148 @@
+import assert from "node:assert/strict";
+import { chromium, expect } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+import { mkdir, mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { extname, join, resolve, sep } from "node:path";
+
+const artifacts = resolve(process.argv[2] ?? "package-artifacts");
+const root = await mkdtemp(join(tmpdir(), "nexvary-installer-consumers-"));
+const exec = (path, args, cwd = process.cwd()) =>
+  execFileSync(path, args, { cwd, stdio: "inherit" });
+
+async function verifyBrowser(browser, backend, directory) {
+  const dist = join(directory, "dist");
+  const types = {
+    ".css": "text/css",
+    ".js": "text/javascript",
+    ".html": "text/html",
+    ".webp": "image/webp",
+    ".json": "application/json",
+  };
+  const server = createServer(async (req, res) => {
+    const pathname = new URL(req.url, "http://localhost").pathname;
+    const file = resolve(
+      dist,
+      pathname === "/" ? "index.html" : pathname.slice(1),
+    );
+    try {
+      if (!file.startsWith(dist + sep))
+        throw new Error("Outside sample directory.");
+      res.setHeader(
+        "Content-Type",
+        types[extname(file)] ?? "application/octet-stream",
+      );
+      res.end(await readFile(file));
+    } catch {
+      res.statusCode = 404;
+      res.end();
+    }
+  });
+  await new Promise((done) => server.listen(0, "127.0.0.1", done));
+  const page = await browser.newPage();
+  try {
+    await page.goto("http://127.0.0.1:" + server.address().port);
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(
+      page.getByRole("heading", { name: "مساحة العمل", exact: true }),
+    ).toBeVisible();
+    if (backend === "react-rest")
+      await expect(page.getByRole("status")).toContainText(/٢٤|24/);
+    await page.getByRole("link", { name: "عن المطور", exact: true }).click();
+    const seal = page.getByRole("img", { name: "ختم شركة NEXVARY" });
+    await expect(seal).toBeVisible();
+    await expect.poll(() => seal.evaluate((img) => img.naturalWidth)).toBe(256);
+    await page
+      .getByRole("link", { name: "التشخيص الأمني", exact: true })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "التشخيص الأمني", exact: true }),
+    ).toBeVisible();
+  } finally {
+    await page.close();
+    await new Promise((done) => server.close(done));
+  }
+}
+
+try {
+  const { version } = JSON.parse(
+    await readFile("tools/create-admin/package.json", "utf8"),
+  );
+  const archive = `nexvary-create-admin-${version}.tgz`;
+  const consumer = join(root, "bin");
+  await mkdir(consumer);
+  exec("npm", ["pack", "--pack-destination", consumer, "./tools/create-admin"]);
+  exec(
+    "npm",
+    ["install", "--ignore-scripts", "--no-fund", "--no-audit", "./" + archive],
+    consumer,
+  );
+  const installer = join(consumer, "node_modules/.bin/create-admin");
+  const browser = await chromium.launch({
+    executablePath: process.env.NX_CHROMIUM_PATH,
+  });
+  try {
+    for (const backend of ["react-vite", "react-rest", "laravel-inertia"]) {
+      const target = join(root, backend);
+      exec(process.execPath, [
+        installer,
+        "--target",
+        target,
+        "--backend",
+        backend,
+        "--locale",
+        "ar",
+        "--modules",
+        "authentication,charts,clock,diagnostics,updates",
+        "--artifacts",
+        artifacts,
+        "--apply",
+      ]);
+      exec(
+        "npm",
+        ["install", "--ignore-scripts", "--no-audit", "--no-fund"],
+        target,
+      );
+      exec("npm", ["run", "build"], target);
+      const hostFile = join(target, "package.json");
+      const hostManifest = await readFile(hostFile);
+      exec(process.execPath, [
+        installer,
+        "--target",
+        target,
+        "--mode",
+        "integrate",
+        "--backend",
+        backend,
+        "--artifacts",
+        artifacts,
+        "--apply",
+      ]);
+      const sidecar = join(target, "nexvary-admin");
+      await stat(join(sidecar, "main.tsx"));
+      exec(process.execPath, [
+        installer,
+        "--target",
+        sidecar,
+        "--rollback",
+        "--apply",
+      ]);
+      await assert.rejects(stat(sidecar), { code: "ENOENT" });
+      assert.deepEqual(await readFile(hostFile), hostManifest);
+      if (backend === "laravel-inertia") {
+        await stat(join(target, "public/build/app.js"));
+        await stat(join(target, "public/build/app.css"));
+      } else {
+        await verifyBrowser(browser, backend, target);
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+  process.stdout.write(
+    "The packed installer generated three buildable applications. Chromium validated Arabic React and REST flows, and integrations were rolled back without editing host manifests.\n",
+  );
+} finally {
+  await rm(root, { recursive: true, force: true });
+}

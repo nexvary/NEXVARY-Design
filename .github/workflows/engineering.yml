@@ -29,6 +29,8 @@ jobs:
       - run: npm run build
       - run: npm run check:budgets
       - run: npm run test:engine
+      - run: npm run build:installer
+      - run: npm run test:installer
       - run: npm run check:licenses
       - run: npm audit --audit-level=high
       - name: Scan destination history
@@ -60,6 +62,7 @@ jobs:
       - run: npm run build:packages
       - run: npm run verify:consumers
       - run: npm run build:candidate
+      - run: npm run verify:installer
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: nexvary-candidate-${{ github.sha }}
