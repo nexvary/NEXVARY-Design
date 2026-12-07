@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Badge, Card } from '@nexvary/ui';
-import { AdministrativeWorkflow, createAdministrativeWorkflowClient } from '@nexvary/admin';
+import { AdministrativeWorkflow, AdminTemplate, createAdministrativeWorkflowClient, type TemplateService } from '@nexvary/admin';
 import { numberFormat } from '@nexvary/i18n';
 import '@nexvary/tokens/theme.css';
 import '@nexvary/ui/styles.css';
+import '@nexvary/admin/templates.css';
 
 type Snapshot = { label: string; count: number };
 
@@ -14,6 +15,18 @@ function isSnapshot(value: unknown): value is Snapshot {
 }
 
 const scope = { organization: 'example-org', workspace: 'operations' };
+
+const statusService: TemplateService = {
+  mode: 'example',
+  scopeKey: 'example-workspace',
+  async fetch(_template, signal) {
+    const response = await fetch('/sample-status.json', { credentials: 'same-origin', signal });
+    const payload: unknown = await response.json();
+    if (!response.ok || !isSnapshot(payload)) throw new Error('Invalid response');
+    return { records: [{ id: 'example-worker', label: payload.label, context: 'Isolated REST fixture', status: 'ready',
+      facts: { endpoint: payload.count > 0 ? 'degraded' : 'active' } }] };
+  },
+};
 
 function SettingsExample({ token }: { token: string }) {
   const [client] = useState(() => createAdministrativeWorkflowClient('/example-settings', () => token));
@@ -38,7 +51,7 @@ function Demo() {
     <Badge>Simulated data</Badge>
     {failed ? <p role="alert">Status unavailable</p> : snapshot ? <p>{snapshot.label} · {numberFormat('en').format(snapshot.count)}</p> :
       <p role="status">Loading status</p>}
-  </Card>{token && <SettingsExample token={token} />}</main>;
+  </Card><AdminTemplate template="service-status" locale="en" service={statusService} />{token && <SettingsExample token={token} />}</main>;
 }
 
 createRoot(document.getElementById('root')!).render(<Demo />);

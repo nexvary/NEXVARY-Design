@@ -346,3 +346,16 @@ test('connected diagnostics renders all twelve bilingual categories and distingu
       .toContainText(locale === 'ar' ? 'مرفوض' : 'Denied');
   }
 });
+
+
+test('API key listings render only explicit metadata and leave storage free of key material', async ({ page }) => {
+  await page.goto(fixture('api-key-metadata'));
+  await expect(page.getByRole('cell', { name: 'reports:read' })).toBeVisible();
+  await expect(page.locator('time')).toHaveAttribute('datetime', '2026-01-03T10:42:00.000Z');
+  await page.getByRole('button', { name: 'Details', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Details' })).toContainText('reports:read');
+  await expect(page.getByText('synthetic-raw-material')).toHaveCount(0);
+  const result = await page.evaluate(() => ({ html: document.body.innerHTML, local: Object.values(localStorage),
+    session: Object.values(sessionStorage) }));
+  expect(JSON.stringify(result)).not.toContain('synthetic-raw-material');
+});

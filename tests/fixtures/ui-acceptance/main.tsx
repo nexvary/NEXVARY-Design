@@ -7,6 +7,7 @@ import {
   Sheet, Skeleton, Slider, Stepper, Tabs, Timeline, Toast,
 } from '../../../packages/ui/index';
 import { UpdateCenter, type UpdateReport } from '../../../packages/admin-updates/center';
+import { AdminTemplate } from '../../../packages/admin/templates/template';
 import { SecurityDiagnostics } from '../../../packages/security-diagnostics/diagnostics';
 import diagnosticsCatalog from '../../../packages/security-diagnostics/catalog.json';
 import { DeveloperAbout } from '../../../packages/identity/developer-about';
@@ -48,6 +49,13 @@ function Fixture() {
   const twoSteps = [{ id: 'find', label: 'Find record' }, { id: 'review', label: 'Review record' }];
 
   switch (params.get('fixture')) {
+    case 'api-key-metadata': {
+      const facts = { scope: 'reports:read', expiresAt: '2026-01-03T10:42:00.000Z', rawKey: 'synthetic-raw-material' };
+      return <AdminTemplate template="api-keys" locale="en" service={{ mode: 'service', scopeKey: 'test-scope',
+        fetch: async () => ({ records: [{ id: 'opaque-key-id', label: 'Report viewer', context: 'Workspace A',
+          status: 'ready', facts }] }) }} />;
+    }
+
     case 'diagnostic-categories':
       return <SecurityDiagnostics locale={rtl ? 'ar' : 'en'} adapters={[
         { mode: 'local', authorizedPresetIds: diagnosticsCatalog.categories.map(({ id }) => id),

@@ -13,7 +13,8 @@
       "types": "./dist/types/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./styles.css": "./dist/styles.css"
+    "./styles.css": "./dist/styles.css",
+    "./templates.css": "./dist/templates.css"
   },
   "sideEffects": [
     "**/*.css"

@@ -1,0 +1,9 @@
+.nx-template-card, .nx-template-item, .nx-template-actions { display: grid; gap: var(--nx-space-3); min-inline-size: 0; }
+.nx-template-card, .nx-template-item { padding: var(--nx-space-4); }
+.nx-template-card .table-wrap { overflow: auto; }
+.nx-template-card table { border-collapse: collapse; inline-size: 100%; }
+.nx-template-card th, .nx-template-card td { text-align: start; padding: var(--nx-space-2); }
+.nx-template-records { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--nx-space-3); }
+.nx-template-facts { display: grid; gap: var(--nx-space-2); }
+.nx-template-facts > div { display: grid; gap: var(--nx-space-1); }
+.nx-template-facts dd { margin: 0; overflow-wrap: anywhere; }

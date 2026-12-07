@@ -149,6 +149,8 @@ try {
     await serve(join(temporary, 'react-rest', 'dist'), async (url) => {
       await page.goto(url);
       await expect(page.getByText('Example service · 24')).toBeVisible();
+      const status = page.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'Example service' }) });
+      await expect(status.getByRole('cell', { name: 'Degraded' })).toBeVisible();
       const settings = page.getByRole('region', { name: 'Manage settings' });
       const name = settings.getByLabel('Name', { exact: true });
       await expect(name).toHaveValue('Packaged example');
