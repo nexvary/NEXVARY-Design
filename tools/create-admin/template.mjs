@@ -1,7 +1,8 @@
 const widgets = {
   authentication: {
-    imports: "import { AuthFlowCard } from '@nexvary/auth-ui';",
-    view: "<AuthFlowCard flow='login' locale={locale} />",
+    imports:
+      "import { AuthFlowCard, createSameOriginAuthAdapter } from '@nexvary/auth-ui';",
+    view: "<AuthFlowCard flow='login' locale={locale} adapter={authAdapter} />",
   },
   charts: {
     imports: "import { ChartCard } from '@nexvary/charts';",
@@ -9,7 +10,7 @@ const widgets = {
   },
   clock: {
     imports: "import { NxDigitalClock, defaultClock } from '@nexvary/admin';",
-    view: "<NxDigitalClock locale={locale} options={defaultClock} />",
+    view: "<NxDigitalClock locale={locale} options={{ ...defaultClock, ...settings.clock }} />",
   },
   updates: {
     imports: "import { UpdateCenter } from './update-center';",
@@ -46,6 +47,7 @@ ${inertia ? "import { createInertiaApp } from '@inertiajs/react'; import { creat
 ${selected.map((name) => widgets[name].imports).join("\n")}
 
 const { locale, productName, theme, designVersion } = settings;
+const configuredTheme: string = theme;
 const copy = {
   en: { home: 'Workspace', reports: 'Reports', close: 'Close', skip: 'Skip to content', authentication: 'Authentication', charts: 'Analytics', clock: 'Digital clock', diagnostics: 'Security diagnostics', updates: 'Update center', loading: 'Loading status', unavailable: 'Status unavailable', sample: 'Simulated data', rights: 'All rights reserved' },
   ar: { home: 'مساحة العمل', reports: 'التقارير', close: 'إغلاق', skip: 'انتقل إلى المحتوى', authentication: 'المصادقة', charts: 'التحليلات', clock: 'الساعة الرقمية', diagnostics: 'التشخيص الأمني', updates: 'مركز التحديثات', loading: 'جارٍ تحميل الحالة', unavailable: 'الحالة غير متاحة', sample: 'بيانات محاكية', rights: 'جميع الحقوق محفوظة' },
@@ -53,7 +55,19 @@ const copy = {
 const words = copy[locale];
 document.documentElement.lang = locale;
 document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
-document.documentElement.dataset.theme = theme;
+function applyTheme() {
+  document.documentElement.dataset.theme = configuredTheme === 'system' ? (scheme.matches ? 'dark' : 'light') : theme;
+}
+const scheme = matchMedia('(prefers-color-scheme: dark)');
+applyTheme();
+if (configuredTheme === 'system') scheme.addEventListener('change', applyTheme);
+${
+  selected.includes("authentication")
+    ? `const authPath: string | null = settings.authPath;
+const csrf = () => document.querySelector('meta[name="nx-csrf-token"]')?.getAttribute('content') ?? '';
+const authAdapter = authPath && csrf() ? createSameOriginAuthAdapter({ path: authPath, csrf }) : undefined;`
+    : ""
+}
 document.title = productName;
 const seal = new URL('./nexvary-corporate-seal.webp', import.meta.url).href;
 ${logo ? `const productLogo = new URL('./${logo}', import.meta.url).href;` : ""}

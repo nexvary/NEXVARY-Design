@@ -147,3 +147,84 @@ test("rejects modified and symlinked dependency archives before installation", a
     /Symbolic links/,
   );
 });
+
+test("installer profiles and clock defaults are validated before writing", async (t) => {
+  const root = await fixture(t);
+  const target = join(root, "panel");
+  const operations = run(
+    "--target",
+    target,
+    "--template",
+    "operations",
+    "--clock-zone",
+    "Africa/Cairo",
+    "--clock-format",
+    "h12",
+    "--auth-path",
+    "/api/account/session",
+  );
+  assert.equal(operations.template, "operations");
+  assert(operations.modules.includes("clock"));
+  assert(operations.modules.includes("updates"));
+  assert(operations.modules.includes("authentication"));
+  assert(!operations.modules.includes("diagnostics"));
+  assert.throws(
+    () => run("--target", target, "--clock-zone", "Invalid/Zone"),
+    /time zone/i,
+  );
+  assert.throws(
+    () =>
+      run(
+        "--target",
+        target,
+        "--template",
+        "operations",
+        "--auth-path",
+        "//wrong.invalid",
+      ),
+    /root-relative/,
+  );
+  assert.deepEqual(await readdir(root), []);
+});
+
+test("interrupted-install recovery preserves live installers and refuses edits before removing journaled files", async (t) => {
+  const host = await fixture(t);
+  const root = join(host, "nexvary-admin");
+  await mkdir(root);
+  await mkdir(join(root, "assets"));
+  const progress = join(root, ".nexvary-install-progress.json");
+  const pending = join(root, ".nexvary-install-pending");
+  const installed = join(root, "main.tsx");
+  const plan = {
+    version: 1,
+    pid: process.pid,
+    files: {
+      "main.tsx": hash("generated"),
+      [join("assets", "data")]: hash("later"),
+    },
+  };
+  await writeFile(progress, JSON.stringify(plan));
+  await writeFile(installed, "generated");
+  await writeFile(pending, "partially written fixture");
+  await writeFile(join(host, "keep.txt"), "host original");
+  assert.throws(
+    () => run("--target", root, "--recover"),
+    /may still be running/,
+  );
+  await writeFile(progress, JSON.stringify({ ...plan, pid: 2147483647 }));
+  assert.throws(
+    () => run("--target", root, "--rollback"),
+    /requires --recover/,
+  );
+  assert.deepEqual(run("--target", root, "--recover").files, ["main.tsx"]);
+  await writeFile(installed, "user edited");
+  assert.throws(
+    () => run("--target", root, "--recover", "--apply"),
+    /edited file prevents/,
+  );
+  assert.equal(await readFile(installed, "utf8"), "user edited");
+  await writeFile(installed, "generated");
+  assert.equal(run("--target", root, "--recover", "--apply").applied, true);
+  assert.deepEqual(await readdir(host), ["keep.txt"]);
+  assert.equal(await readFile(join(host, "keep.txt"), "utf8"), "host original");
+});

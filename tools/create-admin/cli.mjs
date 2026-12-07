@@ -15,19 +15,25 @@ import {
   stat,
 } from "./project.mjs";
 import { mainSource } from "./template.mjs";
-import { install, rollback } from "./transaction.mjs";
+import { install, recover, rollback } from "./transaction.mjs";
 
 const directory = dirname(fileURLToPath(import.meta.url));
 const dist = join(directory, "dist");
 const enums = {
   mode: ["create", "integrate"],
+  template: ["essential", "operations", "analytics"],
   backend: ["react-vite", "react-rest", "laravel-inertia"],
   locale: ["en", "ar"],
-  theme: ["signature", "light", "dark", "command"],
+  theme: ["signature", "light", "dark", "command", "system"],
   channel: ["stable", "beta", "development", "enterprise"],
 };
 const string = { type: "string" };
 const boolean = { type: "boolean" };
+const templateModules = {
+  essential: [],
+  operations: ["authentication", "updates", "clock"],
+  analytics: ["charts", "clock"],
+};
 
 function htmlPreferences({ locale, theme }) {
   return `lang="${locale}" dir="${locale === "ar" ? "rtl" : "ltr"}" data-theme="${theme}"`;
@@ -43,6 +49,10 @@ async function main() {
       modules: string,
       artifacts: string,
       mode: string,
+      template: string,
+      "clock-zone": string,
+      "auth-path": string,
+      "clock-format": string,
       backend: string,
       locale: string,
       theme: string,
@@ -50,16 +60,19 @@ async function main() {
       apply: boolean,
       "dry-run": boolean,
       rollback: boolean,
+      recover: boolean,
       help: boolean,
     },
   });
   if (values.help || !process.argv.slice(2).length) {
     process.stdout
       .write(`create-admin --target PATH [--mode create|integrate] [--backend react-vite|react-rest|laravel-inertia]
-  [--name PRODUCT] [--slug PACKAGE] [--logo PATH] [--locale en|ar] [--theme signature|light|dark|command]
+  [--name PRODUCT] [--slug PACKAGE] [--logo PATH] [--locale en|ar] [--theme signature|light|dark|command|system]
+  [--template essential|operations|analytics] [--clock-zone IANA_ZONE] [--clock-format h12|h23] [--auth-path /LOCAL/PATH]
   [--modules authentication,charts,clock,diagnostics,updates] [--channel stable|beta|development|enterprise]
   [--dry-run | --apply --artifacts CANDIDATE_DIRECTORY]
 create-admin --target GENERATED_PATH --rollback [--apply]
+create-admin --target INTERRUPTED_PATH --recover [--apply]
 Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin in the host.
 `);
     return;
@@ -68,10 +81,16 @@ Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin 
     throw new Error("Supply a target and choose either dry run or apply.");
   const target = resolve(values.target);
   await safePath(target);
-  if (values.rollback) {
-    const files = await rollback(target, values.apply);
+  if (values.rollback && values.recover)
+    throw new Error("Choose either rollback or recovery.");
+  if (values.rollback || values.recover) {
+    const action = values.recover ? "recover" : "rollback";
+    const files = await (values.recover ? recover : rollback)(
+      target,
+      values.apply,
+    );
     process.stdout.write(
-      json({ action: "rollback", applied: !!values.apply, target, files }),
+      json({ action, applied: !!values.apply, target, files }),
     );
     return;
   }
@@ -87,7 +106,27 @@ Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin 
       throw new Error(`Unsupported ${key}: ${value}`);
     settings[key] = value;
   }
-  const selected = [...new Set(values.modules?.split(",") ?? [])];
+  const selected = [
+    ...new Set(
+      values.modules?.split(",") ?? templateModules[settings.template],
+    ),
+  ];
+  const timeZone = values["clock-zone"] ?? "";
+  const hourCycle = values["clock-format"] ?? "h23";
+  if (values["clock-zone"]) new Intl.DateTimeFormat("en", { timeZone });
+  if (!["h12", "h23"].includes(hourCycle))
+    throw new Error("Clock format must be h12 or h23.");
+  if (
+    values["auth-path"] &&
+    (!selected.includes("authentication") ||
+      !/^\/[a-z0-9_-]+(?:\/[a-z0-9_-]+)*$/i.test(values["auth-path"]))
+  ) {
+    throw new Error(
+      "Use a root-relative auth path with the authentication module.",
+    );
+  }
+  settings.clock = { timeZone, hourCycle };
+  settings.authPath = values["auth-path"] ?? null;
   for (const name of selected)
     if (!Object.hasOwn(optionalPackages, name))
       throw new Error(`Unsupported module: ${name}`);
@@ -194,7 +233,7 @@ Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin 
         ? "Run `composer install --no-scripts` and then `php -S 127.0.0.1:8000 -t public public/router.php`. The example routes live in routes/web.php."
         : "Run `npm run dev` to start the local Vite development server.",
       "",
-      "settings.ts records the locale, theme, modules and preferred candidate channel. Authentication requires an application-owned adapter. The update channel is a preference for consumer tooling.",
+      "settings.ts records the locale, theme, template, modules, clock and preferred candidate channel. When an authentication path is configured, provide a current value in the nx-csrf-token meta element from the application server.",
       "In integration mode this starter lives in a sidecar directory. Connect its frontend, routes and adapters to the host application as needed.",
     ].join("\n") + "\n",
   );
@@ -212,6 +251,7 @@ Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin 
       destination,
       packages,
       modules: settings.modules,
+      template: settings.template,
       files: [...files.keys()].sort(),
     }),
   );
