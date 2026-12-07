@@ -29,4 +29,4 @@ P06 exposes typed flow and account-inventory components in `packages/auth-ui`. P
 
 The P07 `packages/admin/templates` configurations are shared across the 34 registered presentation screens. Connected service mode requires a scope key so a change of tenant clears existing local view state. Record authorization remains a responsibility of the data service.
 
-P08 provides a typed release center in `packages/admin-updates`. A host release adapter determines capabilities and authoritative statuses. Installation and rollback live behind that service boundary and the showcase uses a local fixture implementation.
+P08 provides a typed release center in `packages/admin/updates`. A host release adapter determines capabilities and authoritative statuses. Installation and rollback live behind that service boundary and the showcase uses a local fixture implementation.

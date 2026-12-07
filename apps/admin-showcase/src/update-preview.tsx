@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import '../../../packages/ui/components.css';
-import { UpdateCenter, type ReleaseChannel, type UpdateReport, type UpdateSource, type UpdateStep } from '../../../packages/admin-updates/center';
+import { UpdateCenter, type ReleaseChannel, type UpdateReport, type UpdateSource, type UpdateStep } from '../../../packages/admin/updates/center';
 import type { Locale } from './catalog';
 
 const initial: UpdateReport = {
@@ -27,6 +27,7 @@ export function UpdatePreview({ locale }: { locale: Locale }) {
   const previous = useRef(initial.installed);
   const source: UpdateSource = {
     mode: 'example',
+    cancellableDownload: true,
     permittedActions: grant ? new Set(['install', 'rollback']) : undefined,
     async check(channel, signal) {
       signal.throwIfAborted();
@@ -42,7 +43,8 @@ export function UpdatePreview({ locale }: { locale: Locale }) {
       signal.throwIfAborted();
       if (!grant || (action === 'install' && !release.available) || (action === 'rollback' && !lastReport.current.rollbackAvailable)) throw new Error('Example denied');
       const current = lastReport.current;
-      let report = { ...current, maintenance: true };
+      let report: UpdateReport = { ...current, maintenance: true,
+        stages: action === 'install' ? {} : { ...current.stages, rollback: { status: 'pending' } } };
       const steps: UpdateStep[] = action === 'install' ? ['download', 'verification', 'backup', 'installation', 'health'] : ['rollback', 'health'];
       for (const step of steps) {
         report = { ...report, stages: { ...report.stages, [step]: { status: 'running', progress: 40 } } };
@@ -50,7 +52,8 @@ export function UpdatePreview({ locale }: { locale: Locale }) {
         await new Promise<void>((resolve) => window.setTimeout(resolve, 60));
         signal.throwIfAborted();
         if (fail) {
-          lastReport.current = { ...report, maintenance: false, stages: { ...report.stages, [step]: { status: 'failed' } } };
+          lastReport.current = { ...report, maintenance: false, stages: { ...report.stages,
+            [step]: { status: 'failed', reason: step === 'download' ? 'transport' : 'permission' } } };
           onReport(lastReport.current);
           throw new Error('Example operation failed');
         }

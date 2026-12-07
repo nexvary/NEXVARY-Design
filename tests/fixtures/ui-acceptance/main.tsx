@@ -6,11 +6,13 @@ import {
   EmptyState, ErrorState, FileUpload, Input, JSONViewer, LoadingState, OTPInput, Popover, Progress, SearchBox, Select,
   Sheet, Skeleton, Slider, Stepper, Tabs, Timeline, Toast,
 } from '../../../packages/ui/index';
-import { UpdateCenter, type UpdateReport } from '../../../packages/admin-updates/center';
+import { UpdateCenter, type UpdateReport } from '../../../packages/admin/updates/center';
 import { AdminTemplate } from '../../../packages/admin/templates/template';
 import { SecurityDiagnostics } from '../../../packages/security-diagnostics/diagnostics';
 import diagnosticsCatalog from '../../../packages/security-diagnostics/catalog.json';
+import { AuthEvidence } from './auth-evidence';
 import { ChartEvidence } from './chart-evidence';
+import { UpdateEvidence } from './update-evidence';
 import { TableEvidence } from './table-evidence';
 import { DeveloperAbout } from '../../../packages/identity/developer-about';
 import '../../../packages/tokens/theme.css';
@@ -51,7 +53,9 @@ function Fixture() {
   const twoSteps = [{ id: 'find', label: 'Find record' }, { id: 'review', label: 'Review record' }];
 
   switch (params.get('fixture')) {
+    case 'auth': return <AuthEvidence locale={rtl ? 'ar' : 'en'} />;
     case 'charts': return <ChartEvidence />;
+    case 'update-evidence': return <UpdateEvidence />;
     case 'tables': return <TableEvidence />;
     case 'api-key-metadata': {
       const facts = { scope: 'reports:read', expiresAt: '2026-01-03T10:42:00.000Z', rawKey: 'synthetic-raw-material' };

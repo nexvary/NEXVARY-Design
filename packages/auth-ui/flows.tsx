@@ -10,7 +10,7 @@ export const authFlows = [
 export type AuthFlow = typeof authFlows[number];
 export type AuthLocale = 'en' | 'ar';
 export type AuthResult =
-  | { state: 'accepted' | 'denied' | 'retry' | 'challenge' | 'expired' }
+  | { state: 'accepted' | 'denied' | 'retry' | 'challenge' | 'expired' | 'invalid' | 'pending-verification' | 'verified' | 'canceled' }
   | { state: 'locked'; until?: string };
 
 export type AuthRequest = {
@@ -19,6 +19,11 @@ export type AuthRequest = {
 export type AuthAdapter = {
   kind: 'demonstration' | 'service';
   submit: (request: AuthRequest, signal: AbortSignal) => Promise<AuthResult>;
+};
+
+export type PasskeyCeremony = {
+  kind: AuthAdapter['kind'];
+  authenticate: (signal: AbortSignal) => Promise<AuthResult>;
 };
 
 const messages = {
@@ -31,7 +36,9 @@ const messages = {
     missing: 'This action requires a connected account service.', pending: 'Processing request', accepted: 'Request accepted.',
     denied: 'The account service declined this request.', retry: 'The request could not be completed. Try again.',
     challenge: 'Additional verification is required.', expired: 'This request has expired.',
-    until: 'Try again after', preview: 'Simulated data',
+    until: 'Try again after', preview: 'Simulated data', cancel: 'Cancel passkey request', canceled: 'Passkey request canceled.',
+    invalid: 'Check the values and try again.', 'pending-verification': 'Email verification is pending.', verified: 'Email verified.',
+    passwordRule: 'Choose a different password with at least', characters: 'characters',
   },
   ar: {
     login: 'تسجيل الدخول', logout: 'تسجيل الخروج', forgot: 'اطلب إعادة تعيين كلمة المرور', reset: 'أعد تعيين كلمة المرور',
@@ -42,7 +49,9 @@ const messages = {
     missing: 'يتطلب هذا الإجراء خدمة حسابات متصلة.', pending: 'جارٍ معالجة الطلب', accepted: 'تم قبول الطلب.',
     denied: 'رفضت خدمة الحسابات الطلب.', retry: 'تعذر إكمال الطلب. أعد المحاولة.',
     challenge: 'يلزم تحقق إضافي.', expired: 'انتهت صلاحية هذا الطلب.',
-    until: 'أعد المحاولة بعد', preview: 'بيانات محاكية',
+    until: 'أعد المحاولة بعد', preview: 'بيانات محاكية', cancel: 'ألغِ طلب مفتاح المرور', canceled: 'أُلغي طلب مفتاح المرور.',
+    invalid: 'تحقق من القيم وحاول مرة أخرى.', 'pending-verification': 'التحقق من البريد الإلكتروني قيد الانتظار.', verified: 'تم التحقق من البريد الإلكتروني.',
+    passwordRule: 'اختر كلمة مرور مختلفة بطول لا يقل عن', characters: 'أحرف',
   },
 } as const;
 
@@ -57,19 +66,23 @@ const fieldsByFlow: Record<AuthFlow, readonly (keyof typeof demo)[]> = {
   'verify-email': [], 'enroll-mfa': ['code'], 'challenge-mfa': ['code'], passkeys: [], recovery: ['recoveryCode'], 'access-denied': [], locked: [],
 };
 
-export function AuthFlowCard(props: {
+type FlowProps = {
   flow: AuthFlow; locale: AuthLocale; preview?: boolean; adapter?: AuthAdapter;
-  enrollmentInformation?: ReactNode; passkeyHint?: ReactNode; onResult?: (result: AuthResult) => void;
-}) {
+  enrollmentInformation?: ReactNode; passkeyHint?: ReactNode; passkeyCeremony?: PasskeyCeremony;
+  passwordMinimum?: number; onResult?: (result: AuthResult) => void;
+};
+
+export function AuthFlowCard(props: FlowProps) {
   return <ActiveAuthFlow key={props.flow} {...props} />;
 }
 
-function ActiveAuthFlow({ flow, locale, preview = false, adapter, enrollmentInformation, passkeyHint, onResult }: {
-  flow: AuthFlow; locale: AuthLocale; preview?: boolean; adapter?: AuthAdapter;
-  enrollmentInformation?: ReactNode; passkeyHint?: ReactNode; onResult?: (result: AuthResult) => void;
-}) {
+function ActiveAuthFlow({ flow, locale, preview = false, adapter, enrollmentInformation, passkeyHint, passkeyCeremony,
+  passwordMinimum = 8, onResult }: FlowProps) {
   const t = messages[locale];
-  const connected = adapter?.kind === (preview ? 'demonstration' : 'service');
+  const kind = preview ? 'demonstration' : 'service';
+  const passkey = flow === 'passkeys' && passkeyCeremony?.kind === kind ? passkeyCeremony : undefined;
+  const connected = Boolean(passkey || adapter?.kind === kind);
+  const minimum = Number.isInteger(passwordMinimum) && passwordMinimum >= 1 && passwordMinimum <= 128 ? passwordMinimum : 8;
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<AuthResult>();
   const active = useRef<AbortController | null>(null);
@@ -77,16 +90,22 @@ function ActiveAuthFlow({ flow, locale, preview = false, adapter, enrollmentInfo
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!adapter || !connected || active.current) return;
+    if (!connected || active.current) return;
     const form = event.currentTarget;
     const values = new FormData(form);
     const fields = Object.fromEntries(fieldsByFlow[flow].map((key) => [key, String(values.get(key) ?? '')]));
+    if (flow === 'change' && !preview && ((values.get('newPassword')?.toString().length ?? 0) < minimum ||
+      values.get('password') === values.get('newPassword'))) {
+      setResult({ state: 'invalid' });
+      return;
+    }
     const controller = new AbortController();
     active.current = controller;
     setPending(true);
     setResult(undefined);
     try {
-      const response = await adapter.submit({ flow, ...fields }, controller.signal);
+      const response = passkey ? await passkey.authenticate(controller.signal) :
+        await adapter!.submit({ flow, ...fields }, controller.signal);
       if (!controller.signal.aborted) {
         setResult(response);
         onResult?.(response);
@@ -111,6 +130,7 @@ function ActiveAuthFlow({ flow, locale, preview = false, adapter, enrollmentInfo
     {!connected && <p className="description">{t.missing}</p>}
     {flow === 'enroll-mfa' && enrollmentInformation}
     {flow === 'passkeys' && passkeyHint}
+    {flow === 'change' && !preview && <p>{t.passwordRule} {minimum} {t.characters}.</p>}
     <form onSubmit={(event) => void submit(event)}>
       {fieldsByFlow[flow].map((key) => {
         const common = { label: t[key], name: key, required: true, disabled: pending || !connected,
@@ -126,6 +146,14 @@ function ActiveAuthFlow({ flow, locale, preview = false, adapter, enrollmentInfo
         }
       })}
       <Button type="submit" variant="primary" loading={pending} loadingLabel={t.pending} disabled={!connected}>{t[flow]}</Button>
+      {flow === 'passkeys' && pending && <Button type="button" onClick={() => {
+        active.current?.abort();
+        active.current = null;
+        setPending(false);
+        const result: AuthResult = { state: 'canceled' };
+        setResult(result);
+        onResult?.(result);
+      }}>{t.cancel}</Button>}
     </form>
     <p role="status">{result ? t[result.state] : ''}{timestamp && Number.isFinite(timestamp.valueOf()) && <>
       {' '}{t.until} <time dateTime={timestamp.toISOString()}>{new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(timestamp)}</time>

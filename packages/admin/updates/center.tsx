@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, ConfirmAction, Progress } from '../ui/index';
-import { NxCard, StatusBadge } from '../ui/primitives';
+import { Button, ConfirmAction, NxCard, Progress, StatusBadge } from '@nexvary/ui';
 
 export const releaseChannels = ['stable', 'beta', 'development', 'enterprise'] as const;
 export type ReleaseChannel = typeof releaseChannels[number];
 export type UpdateLocale = 'en' | 'ar';
 export type UpdateAction = 'install' | 'rollback';
 export type UpdateStep = 'download' | 'verification' | 'backup' | 'installation' | 'health' | 'rollback';
-type Status = 'pending' | 'running' | 'passed' | 'failed' | 'unavailable';
+export type UpdateStatus = 'pending' | 'running' | 'passed' | 'failed' | 'unavailable' | 'canceled';
+export type UpdateFailure = 'transport' | 'integrity' | 'storage' | 'permission';
 export type UpdateReport = {
   installed: string;
   available?: string;
@@ -15,12 +15,13 @@ export type UpdateReport = {
   notes?: string;
   maintenance: boolean;
   rollbackAvailable?: boolean;
-  stages: Readonly<Partial<Record<UpdateStep, { status: Status; progress?: number }>>>;
+  stages: Readonly<Partial<Record<UpdateStep, { status: UpdateStatus; progress?: number; reason?: UpdateFailure }>>>;
   history: readonly { id: string; version: string; action: UpdateAction; recordedAt: string }[];
 };
 export type UpdateSource = {
   mode: 'example' | 'service';
   check: (channel: ReleaseChannel, signal: AbortSignal) => Promise<UpdateReport>;
+  cancellableDownload?: boolean;
   permittedActions?: ReadonlySet<UpdateAction>;
   run?: (action: UpdateAction, release: { channel: ReleaseChannel; installed: string; available?: string },
     signal: AbortSignal, onReport: (report: UpdateReport) => void) => Promise<UpdateReport>;
@@ -35,6 +36,8 @@ const en = {
   maintenance: 'Maintenance status', enabled: 'Enabled', disabled: 'Inactive', stages: 'Update stages',
   download: 'Download', verification: 'Package verification', backup: 'Backup', installation: 'Installation',
   health: 'Health checks', pending: 'Pending', running: 'Running', passed: 'Passed', failed: 'Failed', unavailable: 'Unavailable',
+  canceled: 'Canceled', cancelDownload: 'Cancel download', transport: 'Download interrupted', integrity: 'Integrity check failed',
+  storage: 'Storage unavailable', permission: 'Access denied',
   history: 'Update history', unknown: 'Unknown', error: 'The release service could not complete the request.',
 };
 const ar: Record<keyof typeof en, string> = {
@@ -46,9 +49,12 @@ const ar: Record<keyof typeof en, string> = {
   maintenance: 'حالة الصيانة', enabled: 'مفعّلة', disabled: 'غير نشطة', stages: 'مراحل التحديث',
   download: 'التنزيل', verification: 'التحقق من الحزمة', backup: 'النسخة الاحتياطية', installation: 'التثبيت',
   health: 'فحوص السلامة', pending: 'قيد الانتظار', running: 'جارٍ التنفيذ', passed: 'ناجح', failed: 'فشل', unavailable: 'غير متاح',
+  canceled: 'أُلغي', cancelDownload: 'ألغِ التنزيل', transport: 'انقطع التنزيل', integrity: 'فشل فحص السلامة',
+  storage: 'التخزين غير متاح', permission: 'الوصول مرفوض',
   history: 'سجل التحديثات', unknown: 'غير معروف', error: 'تعذر على خدمة الإصدارات إكمال الطلب.',
 };
 
+const failureCodes: readonly UpdateFailure[] = ['transport', 'integrity', 'storage', 'permission'];
 const stepIds: UpdateStep[] = ['download', 'verification', 'backup', 'installation', 'health', 'rollback'];
 
 export function UpdateCenter({ locale, initial, source }: { locale: UpdateLocale; initial: UpdateReport; source?: UpdateSource }) {
@@ -59,6 +65,8 @@ export function UpdateCenter({ locale, initial, source }: { locale: UpdateLocale
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState(false);
   const current = useRef<AbortController | null>(null);
+  const download = useRef<{ before: UpdateReport; progress?: number }>(null);
+  const [canCancel, setCanCancel] = useState(false);
   useEffect(() => () => current.current?.abort(), []);
   const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -85,18 +93,41 @@ export function UpdateCenter({ locale, initial, source }: { locale: UpdateLocale
     current.current = controller;
     setBusy(true);
     setError(false);
+    const prior = report;
     try {
       const intent = { channel: report.channel, installed: report.installed, available: report.available };
       const next = await source.run(action, intent, controller.signal, (progress) => {
-        if (!controller.signal.aborted) setReport(progress);
+        if (controller.signal.aborted) return;
+        const stage = progress.stages.download;
+        const cancellable = action === 'install' && source.cancellableDownload && stage?.status === 'running' &&
+          stepIds.slice(1).every((step) => ['pending', 'unavailable'].includes(progress.stages[step]?.status ?? 'unavailable'));
+        download.current = cancellable ? { before: prior, progress: stage?.progress } : null;
+        setCanCancel(Boolean(cancellable));
+        setReport({ ...progress, installed: intent.installed });
       });
       if (!controller.signal.aborted) { setReport(next); setChannel(next.channel); }
-    } catch (error) {
+    } catch {
       if (!controller.signal.aborted) setError(true);
-      throw error;
     } finally {
-      if (!controller.signal.aborted) { current.current = null; setBusy(false); }
+      if (!controller.signal.aborted) {
+        current.current = null;
+        download.current = null;
+        setCanCancel(false);
+        setBusy(false);
+      }
     }
+  }
+
+  function cancelDownload() {
+    const operation = download.current;
+    if (!operation || !current.current) return;
+    current.current.abort();
+    current.current = null;
+    download.current = null;
+    setReport({ ...operation.before, stages: { ...operation.before.stages,
+      download: { status: 'canceled', progress: operation.progress } } });
+    setCanCancel(false);
+    setBusy(false);
   }
 
   return <div className="nx-update-center">
@@ -118,6 +149,7 @@ export function UpdateCenter({ locale, initial, source }: { locale: UpdateLocale
           cancel={t.cancel} confirm={t[action]} disabled={busy || channel !== report.channel || !source?.run ||
             !source.permittedActions?.has(action) || (action === 'install' && !report.available) || (action === 'rollback' && !report.rollbackAvailable)}
           onConfirm={() => { void run(action).catch(() => setError(true)); }} />)}
+        {canCancel && <Button onClick={cancelDownload}>{t.cancelDownload}</Button>}
       </div>
       {error && <p role="alert">{t.error}</p>}
       {report.notes && <section className="nx-update-notes"><h3>{t.notes}</h3><p>{report.notes}</p></section>}
@@ -128,9 +160,11 @@ export function UpdateCenter({ locale, initial, source }: { locale: UpdateLocale
         const stage = report.stages[id];
         const { status = 'unavailable', progress } = stage ?? {};
         const percentage = typeof progress === 'number' && Number.isFinite(progress) ? Math.max(0, Math.min(100, progress)) : undefined;
-        return <li key={id}><strong>{t[id]}</strong>
+        const reason = stage?.reason && failureCodes.includes(stage.reason) ? stage.reason : undefined;
+        return <li key={id} aria-label={t[id]}><strong>{t[id]}</strong>
           {percentage !== undefined && <Progress label={t[id]} value={percentage} />}
-          <StatusBadge tone={status === 'passed' ? 'good' : status === 'failed' ? 'critical' : 'neutral'}>{t[status]}</StatusBadge>
+          <StatusBadge tone={status === 'passed' ? 'good' : status === 'failed' ? 'critical' : 'neutral'}>{t[status] ?? t.unavailable}</StatusBadge>
+          {status === 'failed' && reason && <span>{t[reason]}</span>}
         </li>;
       })}</ul>
     </NxCard>

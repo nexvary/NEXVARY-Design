@@ -534,3 +534,166 @@ test('server tables pass query settings and ignore stale pages while preserving 
   await search.fill('missing');
   await expect(page.getByText('Dataset is empty.')).toBeVisible();
 });
+
+
+test('identity flows validate changes and keep email, MFA and passkey ceremonies distinct', async ({ page }) => {
+  await page.goto(fixture('auth'));
+  const flow = page.getByRole('combobox', { name: 'Fixture flow' });
+  const card = page.locator('.nx-auth-card').first();
+  const submit = (name: string) => card.getByRole('button', { name, exact: true }).click();
+
+  await card.getByLabel('Password', { exact: true }).fill('approved-fixture');
+  await card.getByLabel('New password', { exact: true }).fill('short');
+  await submit('Change password');
+  await expect(card.getByRole('status')).toHaveText('Check the values and try again.');
+  await expect(page.getByTestId('auth-calls')).toHaveText('0');
+  await card.getByLabel('Password', { exact: true }).fill('wrong');
+  await card.getByLabel('New password', { exact: true }).fill('another-fixture');
+  await submit('Change password');
+  await expect(page.getByTestId('auth-calls')).toHaveText('1');
+  await expect(card.getByRole('status')).toHaveText('Check the values and try again.');
+  await card.getByLabel('Password', { exact: true }).fill('approved-fixture');
+  await card.getByLabel('New password', { exact: true }).fill('different-fixture');
+  await submit('Change password');
+  await expect(card.getByText('Processing request')).toBeVisible();
+  await page.getByRole('button', { name: 'Resolve account operation' }).click();
+  await expect(card.getByRole('status')).toHaveText('Request accepted.');
+  await expect(card.getByLabel('New password', { exact: true })).toHaveValue('');
+
+  await flow.selectOption('verify-email');
+  await submit('Verify email');
+  await expect(card.getByRole('status')).toHaveText('Email verification is pending.');
+  await submit('Verify email');
+  await expect(card.getByRole('status')).toHaveText('Email verified.');
+
+  await flow.selectOption('enroll-mfa');
+  await expect(card.getByText('Fixture enrollment instructions')).toBeVisible();
+  await card.getByLabel('Authentication code').fill('246810');
+  await submit('Enable multifactor authentication');
+  await expect(card.getByRole('status')).toHaveText('Request accepted.');
+  await flow.selectOption('challenge-mfa');
+  await card.getByLabel('Authentication code').fill('123456');
+  await submit('Verify authentication code');
+  await expect(card.getByRole('status')).toHaveText('The account service declined this request.');
+  await card.getByLabel('Authentication code').fill('246810');
+  await submit('Verify authentication code');
+  await expect(card.getByRole('status')).toHaveText('Request accepted.');
+
+  const submits = await page.getByTestId('auth-calls').textContent();
+  await flow.selectOption('passkeys');
+  await submit('Use a passkey');
+  await submit('Cancel passkey request');
+  await expect(page.getByText('Passkey adapter observed cancellation')).toBeVisible();
+  await page.getByRole('button', { name: 'Resolve account operation' }).click();
+  await expect(card.getByRole('status')).toHaveText('Passkey request canceled.');
+  await expect(page.getByTestId('auth-calls')).toHaveText(submits!);
+  await submit('Use a passkey');
+  await page.getByRole('button', { name: 'Resolve account operation' }).click();
+  await expect(card.getByRole('status')).toHaveText('Request accepted.');
+});
+
+test('account inventory renders device trust, enrollment, authorized audit order and localized notification details', async ({ page }) => {
+  await page.goto(fixture('auth'));
+  const laptop = page.getByRole('listitem').filter({ hasText: 'Fixture laptop' });
+  const phone = page.getByRole('listitem').filter({ hasText: 'Fixture phone' });
+  await expect(laptop.getByText('Trusted', { exact: true })).toBeVisible();
+  await expect(phone.getByText('Untrusted', { exact: true })).toBeVisible();
+  const enrollment = page.getByRole('region', { name: 'Enrollment summary' });
+  for (const label of ['Registered', 'Unverified', 'Unavailable']) await expect(enrollment.getByText(label, { exact: true })).toBeVisible();
+  const trail = page.getByRole('region', { name: 'Audit trail' });
+  await expect(trail.getByRole('listitem').first()).toContainText('Latest authorized audit event');
+  await expect(trail.getByRole('listitem').first().locator('time')).toHaveAttribute('datetime', '2026-01-03T10:00:00.000Z');
+
+  await page.goto(fixture('auth', 'rtl'));
+  const notice = page.getByRole('listitem').filter({ hasText: 'New sign-in' });
+  await expect(notice.getByText('غير مقروء', { exact: true })).toBeVisible();
+  await notice.getByRole('button', { name: 'افتح تفاصيل الإشعار' }).click();
+  const details = page.getByRole('region', { name: 'إشعار أمني' });
+  await expect(details.getByText('Fixture account service', { exact: true })).toBeVisible();
+  await expect(details.locator('time')).toHaveAttribute('datetime', '2026-01-02T10:00:00.000Z');
+  await details.getByRole('button', { name: 'عيّن كمقروء' }).click();
+  await expect(page.getByTestId('read-count')).toHaveText('1');
+  await expect(notice.getByText('مقروء', { exact: true })).toBeVisible();
+});
+
+async function confirmRelease(page: import('@playwright/test').Page, action: 'Install' | 'Rollback') {
+  await page.getByRole('button', { name: action, exact: true }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: action, exact: true }).click();
+}
+
+test('release download can cancel safely and privileged operations require service permission and confirmation', async ({ page }) => {
+  await page.goto(fixture('update-evidence'));
+  const install = page.getByRole('button', { name: 'Install', exact: true });
+  const rollback = page.getByRole('button', { name: 'Rollback', exact: true });
+  await expect(install).toBeDisabled();
+  await expect(rollback).toBeDisabled();
+  await page.getByLabel('Grant release changes').check();
+  await page.getByLabel('Connect release fixture').uncheck();
+  await expect(install).toBeDisabled();
+  await expect(rollback).toBeDisabled();
+  await page.getByLabel('Connect release fixture').check();
+  await rollback.click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByTestId('release-requests')).toHaveText('0');
+
+  const scenario = page.getByRole('combobox', { name: 'Release fixture scenario' });
+  await scenario.selectOption('denied');
+  for (const operation of ['Install', 'Rollback'] as const) {
+    await confirmRelease(page, operation);
+    await expect(page.getByRole('alert')).toHaveText('The release service could not complete the request.');
+  }
+  await expect(page.getByTestId('release-requests')).toHaveText('2');
+  await expect(page.getByText('1.0.0', { exact: true })).toBeVisible();
+  await expect(page.getByText(/private fixture/)).toHaveCount(0);
+
+  await scenario.selectOption('success');
+  await confirmRelease(page, 'Install');
+  const stage = page.getByRole('listitem', { name: 'Download', exact: true });
+  await expect(stage.getByRole('progressbar')).toHaveAttribute('value', '40');
+  await page.getByRole('button', { name: 'Cancel download' }).click();
+  await expect(page.getByText('Release adapter observed cancellation')).toBeVisible();
+  await expect(stage).toContainText('Canceled');
+  await page.getByRole('button', { name: 'Advance release operation' }).click();
+  await expect(stage).toContainText('Canceled');
+  await expect(page.getByText('9.9.9', { exact: true })).toHaveCount(0);
+  await expect(install).toBeEnabled();
+});
+
+test('release verification, backup, install and rollback preserve typed independent results', async ({ page }) => {
+  await page.goto(fixture('update-evidence'));
+  await page.getByLabel('Grant release changes').check();
+  const scenario = page.getByRole('combobox', { name: 'Release fixture scenario' });
+  const advance = () => page.getByRole('button', { name: 'Advance release operation' }).click();
+  const stage = (name: string) => page.getByRole('listitem', { name, exact: true });
+  for (const [failure, count, reason] of [
+    ['verification', 2, 'Integrity check failed'], ['backup', 3, 'Storage unavailable'], ['installation', 4, 'Storage unavailable'],
+  ] as const) {
+    await scenario.selectOption(failure);
+    await confirmRelease(page, 'Install');
+    const sequence = ['Download', 'Package verification', 'Backup', 'Installation'];
+    for (const name of sequence.slice(0, count)) {
+      await expect(stage(name!)).toContainText('Running');
+      if (name !== 'Download') await expect(page.getByRole('button', { name: 'Cancel download' })).toHaveCount(0);
+      await advance();
+    }
+    await expect(stage(sequence[count - 1]!)).toContainText('Failed');
+    await expect(stage(sequence[count - 1]!)).toContainText(reason);
+    await expect(page.getByText(/private fixture/)).toHaveCount(0);
+  }
+  await scenario.selectOption('success');
+  await confirmRelease(page, 'Install');
+  await expect(stage('Installation')).toContainText('Pending');
+  for (const name of ['Download', 'Package verification', 'Backup', 'Installation']) {
+    await expect(stage(name)).toContainText('Running');
+    await advance();
+    await expect(stage(name)).toContainText('Passed');
+  }
+  await expect(page.getByText('1.1.0', { exact: true })).toBeVisible();
+  await confirmRelease(page, 'Rollback');
+  await expect(stage('Rollback')).toContainText('Running');
+  await expect(stage('Installation')).toContainText('Passed');
+  await advance();
+  await expect(stage('Rollback')).toContainText('Passed');
+  await expect(stage('Installation')).toContainText('Passed');
+  await expect(page.getByText('1.0.0', { exact: true })).toBeVisible();
+});

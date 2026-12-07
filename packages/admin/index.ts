@@ -9,3 +9,5 @@ export * from './templates/template';
 export type { TemplateAction, TemplateActionRequest, TemplateFacts } from './templates/domain';
 export { TemplateActionError } from './templates/domain-view';
 export type { TemplateActionResult } from './templates/domain-view';
+export * from './updates/center';
+export * from './updates/http';
