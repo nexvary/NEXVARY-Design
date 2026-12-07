@@ -60,7 +60,22 @@ export function DataTable<T>({ locale, labels, columns, getId, records, loadPage
   const [printing, setPrinting] = useState(false);
   const useVirtualRows = Boolean(virtual) && !printing;
   const [feedback, setFeedback] = useState('');
+  const [keyboardScroll, setKeyboardScroll] = useState(false);
   const parent = useRef<HTMLDivElement>(null);
+  const tableElement = useRef<HTMLTableElement>(null);
+
+  useEffect(() => {
+    const container = parent.current;
+    const element = tableElement.current;
+    if (!container || !element) return;
+    const refresh = () => setKeyboardScroll(container.scrollWidth > container.clientWidth + 1 ||
+      container.scrollHeight > container.clientHeight + 1);
+    refresh();
+    const resize = new ResizeObserver(refresh);
+    resize.observe(container);
+    resize.observe(element);
+    return () => resize.disconnect();
+  }, []);
   const detailsRegion = useRef<HTMLElement>(null);
   const detailsTrigger = useRef<HTMLButtonElement>(null);
   const number = numberFormat(locale);
@@ -228,8 +243,10 @@ export function DataTable<T>({ locale, labels, columns, getId, records, loadPage
     </div>
     {fetchState === 'loading' && <p role="status">{labels.loading}</p>}
     {fetchState === 'error' && <div role="alert">{labels.error} <button type="button" onClick={() => setReload((n) => n + 1)}>{labels.retry}</button></div>}
-    <div ref={parent} className="nx-table-scroll" data-virtual={useVirtualRows}>
-      <table>
+    <div ref={parent} className="nx-table-scroll" data-virtual={useVirtualRows}
+      tabIndex={keyboardScroll ? 0 : undefined} role={keyboardScroll ? 'region' : undefined}
+      aria-label={keyboardScroll ? labels.caption : undefined}>
+      <table ref={tableElement}>
         <caption className="sr-only">{labels.caption}</caption>
         <thead>{table.getHeaderGroups().map((group) => <tr key={group.id}>
           <th scope="col"><Checkbox label={labels.selectPage} mixed={table.getIsSomePageRowsSelected()}

@@ -199,7 +199,7 @@ Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin 
       files.set(name, await readFile(join(dist, name)));
   }
   if (settings.backend === "laravel-inertia") {
-    const view = "resources/views/app.blade.php";
+    const view = join("resources", "views", "app.blade.php");
     files.set(
       view,
       files
