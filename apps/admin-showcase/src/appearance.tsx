@@ -37,11 +37,15 @@ export function readAppearance(): Appearance {
   return theme === 'light' || theme === 'dark' ? { ...stored, theme } : stored;
 }
 
-export function applyAppearance(appearance: Appearance, prefersDark = matchMedia('(prefers-color-scheme: dark)').matches) {
+export function applyAppearance(
+  appearance: Appearance,
+  prefersDark = matchMedia('(prefers-color-scheme: dark)').matches,
+  prefersContrast = matchMedia('(prefers-contrast: more)').matches,
+) {
   const { dataset } = document.documentElement;
   dataset.theme = appearance.theme === 'system' ? (prefersDark ? 'dark' : 'light') : appearance.theme;
   dataset.background = appearance.background;
-  dataset.contrast = appearance.highContrast ? 'high' : 'default';
+  dataset.contrast = appearance.highContrast || prefersContrast ? 'high' : 'default';
   dataset.motion = appearance.reducedMotion ? 'reduced' : 'default';
 }
 
@@ -50,9 +54,11 @@ export function useAppearance() {
 
   useEffect(() => {
     const preference = matchMedia('(prefers-color-scheme: dark)');
-    const apply = () => applyAppearance(appearance, preference.matches);
+    const contrast = matchMedia('(prefers-contrast: more)');
+    const apply = () => applyAppearance(appearance, preference.matches, contrast.matches);
     apply();
     if (appearance.theme === 'system') preference.addEventListener('change', apply);
+    contrast.addEventListener('change', apply);
     try {
       if (appearance !== defaultAppearance) localStorage.setItem(appearanceStorageKey, JSON.stringify(appearance));
       const url = new URL(location.href);
@@ -63,7 +69,10 @@ export function useAppearance() {
     } catch {
       // The selected appearance remains active when storage is unavailable.
     }
-    return () => preference.removeEventListener('change', apply);
+    return () => {
+      preference.removeEventListener('change', apply);
+      contrast.removeEventListener('change', apply);
+    };
   }, [appearance]);
 
   return { appearance, setAppearance };

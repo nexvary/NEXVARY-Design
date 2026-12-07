@@ -61,9 +61,8 @@ test('Arabic system theme follows media, protects contrast and keeps graphics st
   await expect(workspace).toHaveCSS('background-image', /night-background/);
   await page.emulateMedia({ contrast: 'more' });
   if (await page.evaluate(() => matchMedia('(prefers-contrast: more)').matches)) {
+    await page.reload();
     await expect(workspace).toHaveCSS('background-image', 'none');
-  } else {
-    test.info().annotations.push({ type: 'browser', description: 'This engine does not expose Playwright contrast emulation to CSS. The explicit high-contrast setting was verified.' });
   }
 });
 
