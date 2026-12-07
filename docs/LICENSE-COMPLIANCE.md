@@ -15,6 +15,8 @@ The original repository's Composer manifest declares a proprietary license. No s
 
 ## Supplemental brand assets
 
-Two official background proposals were displayed in the conversation. The owner approved use of the three submitted assets in the public destination. The attachments are displayed inline and the original downloadable files are unavailable in the workspace. The official website publishes a differently lettered seal. Each submitted asset remains BLOCKED pending the corresponding downloadable file. Do not use visually similar substitutes or source-repository artwork.
+The owner approved public use of the proposed backgrounds and directed use of the corporate seal currently published on the official site. The available WebP is kept byte-for-byte at `public/brand/nexvary-corporate-seal.webp` (SHA-256 `e3c304e44b52e12bb832305890fcf6abc4c3b3d959a4abcbc66de7fb25697959`). It is the published NEXVARY COMPANY variant. [Official asset](https://nexvary.com/assets/corporate/seal-nav.webp)
+
+The exact background files remain BLOCKED pending the downloadable originals. The owner indicated they will send these later.
 
 The listed company contact destinations were supplied for external links. The UI may use package-provided generic platform glyphs under their shipped notice. Those glyphs do not grant rights to the company logo.

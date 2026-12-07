@@ -2,6 +2,7 @@ export const nexvaryCompany = {
   name: 'NEXVARY Inc.',
   website: 'https://nexvary.com/',
   email: 'info@nexvary.com',
+  seal: { path: 'brand/nexvary-corporate-seal.webp', alt: { en: 'NEXVARY corporate seal', ar: 'ختم شركة NEXVARY' } },
   links: [
     { platform: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/share/14p9krEn5ij/' },
     { platform: 'youtube', label: 'YouTube', url: 'https://www.youtube.com/@NexvaryInc' },

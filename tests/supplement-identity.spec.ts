@@ -14,6 +14,12 @@ test('the bilingual developer page uses only the approved destinations and copie
   await page.goto('/');
   await page.getByRole('link', { name: 'About the Developer' }).click();
   const content = page.getByRole('main');
+  const seal = content.getByRole('img', { name: 'NEXVARY corporate seal' });
+  await expect(seal).toBeVisible();
+  const image = await seal.evaluate((element: HTMLImageElement) => element.decode().then(() => ({
+    width: element.naturalWidth, source: new URL(element.currentSrc).pathname,
+  })));
+  expect(image).toEqual({ width: 256, source: '/brand/nexvary-corporate-seal.webp' });
   const official = {
     'Visit official website': 'https://nexvary.com/',
     Facebook: 'https://www.facebook.com/share/14p9krEn5ij/',
@@ -36,6 +42,7 @@ test('the bilingual developer page uses only the approved destinations and copie
   await page.getByRole('button', { name: 'العربية' }).click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(content.getByRole('heading', { name: 'عن المطور', level: 1 })).toBeVisible();
+  await expect(content.getByRole('img', { name: 'ختم شركة NEXVARY' })).toBeVisible();
   expect(remote).toEqual([]);
 });
 
