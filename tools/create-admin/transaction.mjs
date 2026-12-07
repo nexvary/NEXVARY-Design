@@ -1,11 +1,17 @@
-import { link, mkdir, open, readFile, rmdir, unlink } from "node:fs/promises";
-import { dirname, isAbsolute, join, relative, sep } from "node:path";
+import { link, mkdir, open, readFile, rename, rmdir, unlink } from "node:fs/promises";
+import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
 import { fileTree, hash, json, readJson, safePath, stat } from "./project.mjs";
 
 const receipt = ".nexvary-install.json";
 const progress = ".nexvary-install-progress.json";
 const pending = ".nexvary-install-pending";
 const recoveryLock = ".nexvary-install-recovery";
+const replacementOwner = "owner.json";
+const replacementOriginal = "previous";
+const replacementComplete = "complete";
+
+export const replacementBackup = (root) =>
+  join(dirname(root), `.${basename(root)}.nexvary-backup`);
 
 function expectedPath(root, name) {
   const rel = relative(root, join(root, name));
@@ -114,7 +120,7 @@ function stillRunning(pid) {
   }
 }
 
-export async function recover(root, apply) {
+async function recoverNewInstall(root, apply) {
   await safePath(root);
   const journalPath = join(root, progress);
   if (!(await stat(journalPath))?.isFile())
@@ -169,6 +175,73 @@ export async function recover(root, apply) {
     await rmdir(root);
   }
   return paths;
+}
+
+async function restoreReplacement(root, backup) {
+  await safePath(root);
+  if (await stat(root))
+    throw new Error("A file or directory occupies the replacement target.");
+  const original = join(backup, replacementOriginal);
+  await rollback(original, false);
+  await rename(original, root);
+  await unlink(join(backup, replacementOwner));
+  await rmdir(backup);
+}
+
+export async function recover(root, apply) {
+  const backup = replacementBackup(root);
+  await safePath(backup);
+  if (!(await stat(backup))?.isDirectory()) return recoverNewInstall(root, apply);
+  if (await stat(join(backup, replacementComplete)))
+    throw new Error("No interrupted replacement. The previous generated project remains in its backup.");
+  const ownerFile = join(backup, replacementOwner);
+  await safePath(ownerFile);
+  const owner = await readJson(ownerFile);
+  if (owner.version !== 1 || !Number.isSafeInteger(owner.pid) || owner.pid < 1 || owner.target !== basename(root))
+    throw new Error("Invalid replacement backup record.");
+  if (stillRunning(owner.pid))
+    throw new Error("The replacement installer process may still be running.");
+  const original = join(backup, replacementOriginal);
+  const paths = await rollback(original, false);
+  if (await stat(root)) {
+    if (!(await stat(join(root, progress))))
+      throw new Error("No interrupted replacement. The previous generated project remains in its backup.");
+    await recoverNewInstall(root, apply);
+  }
+  if (apply) await restoreReplacement(root, backup);
+  return paths;
+}
+
+export async function replaceManaged(root, files) {
+  const backup = replacementBackup(root);
+  const original = join(backup, replacementOriginal);
+  const owner = join(backup, replacementOwner);
+  await safePath(backup);
+  await rollback(root, false);
+  await mkdir(backup, { mode: 0o700 });
+  let moved = false;
+  let recorded = false;
+  try {
+    await writeDurable(owner, json({ version: 1, pid: process.pid, target: basename(root) }), () => { recorded = true; });
+    await rollback(root, false);
+    await rename(root, original);
+    moved = true;
+    await install(root, files);
+    await writeDurable(join(backup, replacementComplete), "", () => {});
+    return original;
+  } catch (installationError) {
+    if (moved) {
+      try { await restoreReplacement(root, backup); }
+      catch (restoreError) {
+        throw new Error("Managed installation failed and its previous files remain in the backup for recovery.",
+          { cause: new AggregateError([installationError, restoreError]) });
+      }
+    } else {
+      if (recorded) await unlink(owner);
+      await rmdir(backup);
+    }
+    throw installationError;
+  }
 }
 
 export async function rollback(root, apply) {

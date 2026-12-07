@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Completed all twelve defensive diagnostic categories and added independent evidence for the public admin template, chart, table, identity and signed update workflows.
+- Added custom shell routing and breadcrumbs, timestamp provenance and installer-managed backup and restoration. Expanded the bilingual live reference and its consumer migration recipe.
 - P00 added the standalone owner-console reference, source inventory, licensed assets and Arabic and English preview views.
 - P01 added four visual themes, product-level CSS overrides, high contrast, reduced motion and persisted appearance choices.
 - P02 added compact navigation, capability-filtered search, mock workspace and organization controls, notifications and fullscreen feedback.

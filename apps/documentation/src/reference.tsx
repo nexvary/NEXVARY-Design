@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AdminIcon, adminIconNames } from '../../../packages/icons/admin-icon';
 import { CodeViewer, CopyButton, Tabs } from '../../../packages/ui/index';
+import { AdminTemplate, type TemplateService } from '../../../packages/admin/templates/template';
 import { NxCard } from '../../../packages/ui/primitives';
 import { direction, type Locale } from '../../../packages/i18n/index';
 import { themes, type Theme } from '../../../packages/tokens/preferences';
@@ -19,6 +20,10 @@ const words = {
     usage: 'Use source packages or verified local tarballs. React 19 and Node.js 22.12 or newer.',
     access: 'Use visible labels, restore focus after dialogs, and test keyboard and assistive technology in both directions.',
     migration: 'Choose a single screen, map host capabilities and routes, compare both locales, and keep the previous deployment artifact available.',
+    families: 'Component families', forms: 'Form fields and validation', overlays: 'Dialogs and menus', feedback: 'Feedback and status',
+    navigation: 'Navigation and shell', diagnostics: 'Security diagnostics', dashboard: 'Dashboard scenario',
+    operations: 'Operations workspace', supportDesk: 'Support workspace', accessLimits: 'Keyboard, RTL, and automated contrast checks cover sampled flows. A manual screen-reader review is still required.',
+    migrationChecks: 'Rehearse the signed 0.0.0 to 0.0.1 package migration, reject the failed 0.0.2 fixture, then verify the previous active version.',
     version: 'Design system version', directionLtr: 'Left to right', directionRtl: 'Right to left',
   },
   ar: {
@@ -32,6 +37,10 @@ const words = {
     usage: 'استخدم الحزم المصدرية أو ملفات الحزم المحلية المتحقق منها. React 19 وNode.js 22.12 أو أحدث.',
     access: 'استخدم تسميات مرئية واستعد التركيز بعد النوافذ، واختبر لوحة المفاتيح والتقنيات المساعدة في الاتجاهين.',
     migration: 'ابدأ بشاشة واحدة وعيّن الصلاحيات والمسارات في التطبيق المضيف. قارن اللغتين واحتفظ بنسخة النشر السابقة للاستعادة.',
+    families: 'عائلات المكونات', forms: 'حقول النماذج والتحقق', overlays: 'النوافذ والقوائم', feedback: 'الملاحظات والحالات',
+    navigation: 'التنقل وهيكل اللوحة', diagnostics: 'التشخيص الأمني', dashboard: 'سيناريو لوحة المعلومات',
+    operations: 'مساحة العمليات', supportDesk: 'مساحة الدعم', accessLimits: 'تغطي اختبارات لوحة المفاتيح والاتجاه والتباين الآلي تدفقات مختارة. ما زالت المراجعة اليدوية بقارئ الشاشة مطلوبة.',
+    migrationChecks: 'جرّب الانتقال الموقّع من 0.0.0 إلى 0.0.1، وارفض حالة الفشل 0.0.2، ثم تحقّق من عودة الإصدار النشط السابق.',
     version: 'إصدار نظام التصميم', directionLtr: 'من اليسار إلى اليمين', directionRtl: 'من اليمين إلى اليسار',
   },
 };
@@ -46,16 +55,29 @@ const tokens = ['--nx-background', '--nx-panel', '--nx-text', '--nx-muted', '--n
   '--nx-warning', '--nx-critical', '--nx-radius', '--nx-space-4', '--nx-motion-fast', '--nx-focus'];
 const widthChoices = { phone: 360, tablet: 768, desktop: 1120 } as const;
 const commands = 'npm ci\nnpm run build:packages\nnpm run verify:consumers';
+const migrationCommands = 'npm run build:packages\nnpm run verify:updates';
 
 export function DocumentationPreview({ locale, theme, onTheme }: { locale: Locale; theme: Theme; onTheme: (theme: Theme) => void }) {
   const t = words[locale];
   const [width, setWidth] = useState<keyof typeof widthChoices>('desktop');
   const [previewDir, setPreviewDir] = useState(direction(locale));
   const [filter, setFilter] = useState('');
+  const [scenario, setScenario] = useState<'operations' | 'supportDesk'>('operations');
+  const project = t[scenario];
+  const dashboard = useMemo<TemplateService>(() => ({
+    mode: 'example', scopeKey: scenario,
+    async fetch(_template, signal) {
+      signal.throwIfAborted();
+      return { sourceLabel: project, records: [{ id: scenario, label: project, context: project, status: 'ready',
+        facts: { project, health: scenario === 'operations' ? 'active' : 'degraded' } }] };
+    },
+  }), [project, scenario]);
   const [values, setValues] = useState<Record<string, string>>({});
-  const examples = [
-    ['#components', t.components], ['#tables', t.tables], ['#charts', t.charts], ['#templates', t.templates],
-    ['#identity-preview', t.identity], ['#update-preview', t.updates],
+  const families = [
+    { href: '#components', label: t.forms }, { href: '#components', label: t.overlays }, { href: '#components', label: t.feedback },
+    { href: '#overview', label: t.navigation }, { href: '#tables', label: t.tables }, { href: '#charts', label: t.charts },
+    { href: '#templates', label: t.templates }, { href: '#identity-preview', label: t.identity },
+    { href: '#update-preview', label: t.updates }, { href: '#diagnostics', label: t.diagnostics },
   ];
 
   useEffect(() => {
@@ -87,7 +109,12 @@ export function DocumentationPreview({ locale, theme, onTheme }: { locale: Local
         <NxCard className="nx-template-card"><h2>{t.sample}</h2><p className="description">{t.compact}</p>
           <a className="text-link" href="#settings">{t.action}</a></NxCard>
       </div>
-      <ul className="nx-docs-links">{examples.map(([href, label]) => <li key={href}><a className="icon-button" href={href}>{label}</a></li>)}</ul>
+      <nav aria-label={t.families}><ul className="nx-docs-links">{families.map(({ href, label }) =>
+        <li key={label}><a className="icon-button" href={href}>{label}</a></li>)}</ul></nav>
+      <label>{t.dashboard} <select value={scenario} onChange={(event) => setScenario(event.target.value as typeof scenario)}>
+        <option value="operations">{t.operations}</option><option value="supportDesk">{t.supportDesk}</option>
+      </select></label>
+      <AdminTemplate template="dashboard" locale={locale} service={dashboard} />
     </div> },
     { id: 'design', label: t.design, content: <div className="nx-docs">
       <NxCard className="nx-template-card">
@@ -112,7 +139,8 @@ export function DocumentationPreview({ locale, theme, onTheme }: { locale: Local
       </NxCard>
     </div> },
     { id: 'guide', label: t.guide, content: <NxCard className="nx-template-card">
-      <h2>{t.guide}</h2><p>{t.access}</p><p>{t.migration}</p><p>{t.version} <bdi>{packageMetadata.version}</bdi></p>
+      <h2>{t.guide}</h2><p>{t.access}</p><p>{t.accessLimits}</p><p>{t.migration}</p><p>{t.migrationChecks}</p>
+      <CodeViewer code={migrationCommands} label={t.guide} /><p>{t.version} <bdi>{packageMetadata.version}</bdi></p>
     </NxCard> },
   ]} />;
 }

@@ -13,6 +13,7 @@ import diagnosticsCatalog from '../../../packages/security-diagnostics/catalog.j
 import { AuthEvidence } from './auth-evidence';
 import { ChartEvidence } from './chart-evidence';
 import { UpdateEvidence } from './update-evidence';
+import { ClockEvidence, ShellEvidence } from './shell-evidence';
 import { TableEvidence } from './table-evidence';
 import { DeveloperAbout } from '../../../packages/identity/developer-about';
 import '../../../packages/tokens/theme.css';
@@ -56,6 +57,8 @@ function Fixture() {
     case 'auth': return <AuthEvidence locale={rtl ? 'ar' : 'en'} />;
     case 'charts': return <ChartEvidence />;
     case 'update-evidence': return <UpdateEvidence />;
+    case 'clock': return <ClockEvidence />;
+    case 'shell': return <ShellEvidence />;
     case 'tables': return <TableEvidence />;
     case 'api-key-metadata': {
       const facts = { scope: 'reports:read', expiresAt: '2026-01-03T10:42:00.000Z', rawKey: 'synthetic-raw-material' };

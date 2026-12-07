@@ -15,7 +15,7 @@ import {
   stat,
 } from "./project.mjs";
 import { mainSource } from "./template.mjs";
-import { install, recover, rollback } from "./transaction.mjs";
+import { install, recover, replaceManaged, replacementBackup, rollback } from "./transaction.mjs";
 
 const directory = dirname(fileURLToPath(import.meta.url));
 const dist = join(directory, "dist");
@@ -62,6 +62,7 @@ async function main() {
       "dry-run": boolean,
       rollback: boolean,
       recover: boolean,
+      "replace-managed": boolean,
       help: boolean,
     },
   });
@@ -71,7 +72,7 @@ async function main() {
   [--name PRODUCT] [--slug PACKAGE] [--logo PATH] [--locale en|ar] [--theme signature|light|dark|command|system]
   [--template essential|operations|analytics] [--clock-zone IANA_ZONE] [--clock-format h12|h23] [--auth-path /LOCAL/PATH] [--update-path /LOCAL/PATH]
   [--modules authentication,charts,clock,diagnostics,updates] [--channel stable|beta|development|enterprise]
-  [--dry-run | --apply --artifacts CANDIDATE_DIRECTORY]
+  [--replace-managed] [--dry-run | --apply --artifacts CANDIDATE_DIRECTORY]
 create-admin --target GENERATED_PATH --rollback [--apply]
 create-admin --target INTERRUPTED_PATH --recover [--apply]
 Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin in the host.
@@ -82,8 +83,8 @@ Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin 
     throw new Error("Supply a target and choose either dry run or apply.");
   const target = resolve(values.target);
   await safePath(target);
-  if (values.rollback && values.recover)
-    throw new Error("Choose either rollback or recovery.");
+  if ([values.rollback, values.recover, values["replace-managed"]].filter(Boolean).length > 1)
+    throw new Error("Choose rollback, recovery or managed replacement.");
   if (values.rollback || values.recover) {
     const action = values.recover ? "recover" : "rollback";
     const files = await (values.recover ? recover : rollback)(
@@ -144,8 +145,14 @@ Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin 
     settings.mode === "integrate" ? join(target, "nexvary-admin") : target;
   if (settings.mode === "integrate") await checkHost(target, settings.backend);
   await safePath(destination);
-  if (await stat(destination))
-    throw new Error(`Destination already exists: ${destination}`);
+  const replacing = values["replace-managed"] === true;
+  const backup = replacementBackup(destination);
+  await safePath(backup);
+  const existing = await stat(destination);
+  if (await stat(backup) && (replacing || !existing))
+    throw new Error("A managed backup already exists for the destination.");
+  if (replacing) await rollback(destination, false);
+  else if (existing) throw new Error(`Destination already exists: ${destination}`);
   if (!(await stat(dirname(destination)))?.isDirectory())
     throw new Error("Destination parent must exist.");
 
@@ -245,18 +252,21 @@ Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin 
       "In integration mode this starter lives in a sidecar directory. Connect its frontend, routes and adapters to the host application as needed.",
     ].join("\n") + "\n",
   );
+  let previous;
   if (values.apply) {
     if (!archives)
       throw new Error(
         "Applying a private candidate requires --artifacts and its SHA256SUMS.",
       );
-    await install(destination, files);
+    if (replacing) previous = await replaceManaged(destination, files);
+    else await install(destination, files);
   }
   process.stdout.write(
     json({
       action: settings.mode,
       applied: !!values.apply,
       destination,
+      ...(replacing && { backup: previous ?? join(backup, "previous") }),
       packages,
       modules: settings.modules,
       template: settings.template,

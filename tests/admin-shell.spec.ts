@@ -87,3 +87,54 @@ test('a refused fullscreen request produces recoverable feedback', async ({ page
   await tools.getByRole('button', { name: 'Close' }).click();
   await expect(tools).toHaveCount(0);
 });
+
+test('fullscreen control handles supported enter and exit and discloses unavailable support', async ({ page }) => {
+  await page.addInitScript(() => {
+    let active: HTMLElement | null = null;
+    Object.defineProperty(document, 'fullscreenEnabled', { value: !location.search.includes('unsupported') });
+    Object.defineProperty(document, 'fullscreenElement', { get: () => active });
+    Element.prototype.requestFullscreen = async function () {
+      active = this as HTMLElement;
+      document.dispatchEvent(new Event('fullscreenchange'));
+    };
+    document.exitFullscreen = async () => {
+      active = null;
+      document.dispatchEvent(new Event('fullscreenchange'));
+    };
+  });
+  await page.goto('/');
+  const trigger = page.getByRole('button', { name: 'Console controls' });
+  const controls = page.getByRole('dialog', { name: 'Console controls' });
+  await trigger.click();
+  await controls.getByRole('button', { name: 'Enter fullscreen' }).click();
+  await controls.getByRole('button', { name: 'Exit fullscreen' }).click();
+  await expect(controls.getByRole('button', { name: 'Enter fullscreen' })).toBeEnabled();
+  await page.goto('/?unsupported');
+  await trigger.click();
+  await expect(controls.getByRole('button', { name: 'Enter fullscreen' })).toBeDisabled();
+  await expect(controls.getByRole('status')).toHaveText('Fullscreen is unavailable.');
+});
+
+test('only selected presentation preferences survive account control interactions', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Compact sidebar' }).click();
+  await page.getByRole('button', { name: 'Console controls' }).click();
+  const controls = page.getByRole('dialog', { name: 'Console controls' });
+  await controls.getByRole('combobox', { name: 'Theme' }).selectOption('light');
+  await controls.getByRole('combobox', { name: 'Organization' }).selectOption('research');
+  await controls.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: 'Notifications' }).click();
+  await page.getByRole('button', { name: 'Mark as read' }).click();
+  await page.keyboard.press('Escape');
+  const storage = await page.evaluate(() => ({ persistent: { ...localStorage }, temporary: { ...sessionStorage } }));
+  expect(Object.keys(storage.persistent).sort()).toEqual([
+    'nx-showcase-appearance', 'nx-showcase-locale', 'nx-showcase-sidebar',
+  ]);
+  expect(storage.temporary).toEqual({});
+  expect(JSON.stringify(storage)).not.toMatch(/owner@example|research|observation/i);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Compact sidebar' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.getByRole('button', { name: 'Notifications' }).click();
+  await expect(page.getByRole('button', { name: 'Mark as read' })).toBeEnabled();
+});

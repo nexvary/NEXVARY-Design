@@ -174,6 +174,27 @@ try {
       ]);
       const sidecar = join(target, "nexvary-admin");
       await stat(join(sidecar, "main.tsx"));
+      if (backend === "react-rest") {
+        const originalEntry = await readFile(join(sidecar, "main.tsx"));
+        exec(process.execPath, [
+          installer,
+          "--target",
+          target,
+          "--mode",
+          "integrate",
+          "--backend",
+          backend,
+          "--name",
+          "Replacement fixture",
+          "--artifacts",
+          artifacts,
+          "--replace-managed",
+          "--apply",
+        ]);
+        const backup = join(target, ".nexvary-admin.nexvary-backup", "previous");
+        assert.deepEqual(await readFile(join(backup, "main.tsx")), originalEntry);
+        assert.deepEqual(await readFile(hostFile), hostManifest);
+      }
       exec(process.execPath, [
         installer,
         "--target",

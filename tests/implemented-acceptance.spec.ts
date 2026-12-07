@@ -10,7 +10,17 @@ let cache: string;
 
 test.beforeAll(async () => {
   cache = await mkdtemp(join(tmpdir(), 'nx-acceptance-vite-'));
-  server = await createServer({ cacheDir: cache, optimizeDeps: { entries: ['tests/fixtures/ui-acceptance/index.html'] }, server: { host: '127.0.0.1', port: 0, watch: null }, logLevel: 'error' });
+  server = await createServer({
+    cacheDir: cache, optimizeDeps: { entries: ['tests/fixtures/ui-acceptance/index.html'] },
+    server: { host: '127.0.0.1', port: 0, watch: null }, logLevel: 'error',
+    plugins: [{ name: 'authorized-clock-fixture', configureServer(vite) {
+      vite.middlewares.use('/fixture-clock', (request, response) => {
+        if (request.method !== 'GET') { response.writeHead(405).end(); return; }
+        response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+          .end(JSON.stringify({ timestampMs: Date.UTC(2026, 0, 1, 11), timeZone: 'UTC', source: 'Fixture time service' }));
+      });
+    } }],
+  });
   await server.listen();
   origin = server.resolvedUrls!.local[0]!;
 });
@@ -425,7 +435,7 @@ test('chart legends expose proportions, donut total and heatmap strength in text
 });
 
 test('live charts reject older readings and show stale state by time and forced colors', async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-01-01T10:00:00.000Z') });
+  await page.clock.install({ time: new Date('2026-01-01T09:59:50.000Z') });
   await page.clock.pauseAt(new Date('2026-01-01T10:00:00.000Z'));
   await page.goto(fixture('charts'));
   await page.emulateMedia({ forcedColors: 'active' });
@@ -665,6 +675,7 @@ test('release verification, backup, install and rollback preserve typed independ
   const scenario = page.getByRole('combobox', { name: 'Release fixture scenario' });
   const advance = () => page.getByRole('button', { name: 'Advance release operation' }).click();
   const stage = (name: string) => page.getByRole('listitem', { name, exact: true });
+  await expect(stage('Package verification')).toContainText('Unavailable');
   for (const [failure, count, reason] of [
     ['verification', 2, 'Integrity check failed'], ['backup', 3, 'Storage unavailable'], ['installation', 4, 'Storage unavailable'],
   ] as const) {
@@ -696,4 +707,86 @@ test('release verification, backup, install and rollback preserve typed independ
   await expect(stage('Rollback')).toContainText('Passed');
   await expect(stage('Installation')).toContainText('Passed');
   await expect(page.getByText('1.0.0', { exact: true })).toBeVisible();
+});
+
+
+test('mobile admin drawer follows reading direction and wraps keyboard focus', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 830 });
+  for (const direction of ['ltr', 'rtl']) {
+    await page.goto(fixture('shell', direction));
+    const trigger = page.getByRole('button', { name: 'Fixture navigation' });
+    await trigger.click();
+    const drawer = page.getByRole('dialog', { name: 'Fixture navigation' });
+    const bounds = await drawer.boundingBox();
+    expect(bounds).toBeTruthy();
+    if (direction === 'ltr') expect(bounds!.x).toBeCloseTo(0, 0);
+    else expect(bounds!.x + bounds!.width).toBeCloseTo(390, 0);
+    const close = drawer.getByRole('button', { name: 'Close drawer' });
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(drawer.getByRole('link', { name: 'Fixture records' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(drawer).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  }
+});
+
+test('admin shell applies custom anchors, history, breadcrumbs, context actions and product identity', async ({ page }) => {
+  await page.goto(fixture('shell'));
+  const navigation = page.getByRole('navigation', { name: 'Fixture navigation' });
+  const records = navigation.getByRole('link', { name: 'Fixture records' });
+  await expect(records).toHaveAttribute('href', /route=records/);
+  const prevented = await records.evaluate((link) => {
+    let intercepted = true;
+    document.addEventListener('click', (event) => {
+      intercepted = event.defaultPrevented;
+      event.preventDefault();
+    }, { once: true });
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ctrlKey: true }));
+    return intercepted;
+  });
+  expect(prevented).toBe(false);
+  await records.click();
+  await expect(page).toHaveURL(/route=records/);
+  await expect(records).toHaveAttribute('aria-current', 'page');
+  const breadcrumbs = page.getByRole('navigation', { name: 'Fixture breadcrumb' });
+  await expect(breadcrumbs.getByRole('link', { name: 'Home folder' })).toHaveAttribute('href', /route=home/);
+  await expect(breadcrumbs.locator('[aria-current="page"]')).toHaveText('Records folder');
+  await page.getByRole('button', { name: 'Review fixture' }).click();
+  await expect(page.getByRole('status')).toHaveText('Fixture reviewed');
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Fixture home page' })).toBeVisible();
+  await page.goForward();
+  await expect(page.getByRole('heading', { name: 'Fixture record page' })).toBeVisible();
+  await breadcrumbs.getByRole('link', { name: 'Home folder' }).click();
+  await expect(page.getByRole('heading', { name: 'Fixture home page' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Fixture product mark' })).toBeVisible();
+  await page.getByRole('button', { name: 'Change example brand' }).click();
+  await expect(page.getByRole('img', { name: 'Alternate product mark' })).toBeVisible();
+  await expect(page.getByRole('complementary').getByText('Alternate product', { exact: true })).toBeVisible();
+  await expect(page.getByText('Organization South')).toBeVisible();
+});
+
+test('clock ticks update only the clock and display an authorized time sample with its source', async ({ page }) => {
+  const initial = new Date('2026-01-01T10:00:00.000Z');
+  await page.clock.install({ time: initial.getTime() - 10000 });
+  await page.clock.pauseAt(initial);
+  await page.goto(fixture('clock'));
+  const renderCount = page.getByTestId('shell-renders');
+  const localTime = page.locator('.nx-clock time').first();
+  await expect(localTime).toHaveAttribute('datetime', initial.toISOString());
+  const before = await renderCount.textContent();
+  await page.clock.fastForward(1000);
+  await expect(localTime).toHaveAttribute('datetime', '2026-01-01T10:00:01.000Z');
+  await expect(renderCount).toHaveText(before!);
+  await page.getByRole('button', { name: 'Read authorized time sample' }).click();
+  const server = page.locator('.nx-clock-server');
+  await expect(server).toContainText('Server clock');
+  await expect(server).toContainText('Fixture time service');
+  await expect(server.locator('time')).toHaveAttribute('datetime', '2026-01-01T11:00:00.000Z');
+  await expect(page.locator('.nx-clock')).toContainText('Local clock');
+  await page.clock.fastForward(3100);
+  await expect(server).toHaveCount(0);
 });

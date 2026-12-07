@@ -13,7 +13,7 @@ import { join, resolve } from "node:path";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { hash, loadArchives } from "../tools/create-admin/project.mjs";
-import { install, rollback } from "../tools/create-admin/transaction.mjs";
+import { install, recover, replaceManaged, replacementBackup, rollback } from "../tools/create-admin/transaction.mjs";
 
 const cli = resolve("tools/create-admin/cli.mjs");
 const testFlags = { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] };
@@ -232,4 +232,53 @@ test("interrupted-install recovery preserves live installers and refuses edits b
   assert.equal(run("--target", root, "--recover", "--apply").applied, true);
   assert.deepEqual(await readdir(host), ["keep.txt"]);
   assert.equal(await readFile(join(host, "keep.txt"), "utf8"), "host original");
+});
+
+test("managed replacement restores the exact approved starter after a partial failure", async (t) => {
+  const host = await fixture(t);
+  const output = join(host, "nexvary-admin");
+  const original = new Map([["original.txt", "original bytes"], [join("nested", "state.txt"), "old state"]]);
+  await writeFile(join(host, "host.config"), "host owned");
+  await install(output, original);
+  const originalReceipt = await readFile(join(output, ".nexvary-install.json"));
+  const planned = run("--target", output, "--replace-managed", "--dry-run");
+  assert.equal(planned.applied, false);
+  assert.equal(planned.backup, join(replacementBackup(output), "previous"));
+  await assert.rejects(replaceManaged(output, new Map([
+    ["temporary.txt", "wrote this before failing"], [join("sub", "one.txt"), "nested"], ["sub", "collision"],
+  ])));
+  for (const [name, contents] of original) assert.equal(await readFile(join(output, name), "utf8"), contents);
+  assert.deepEqual(await readFile(join(output, ".nexvary-install.json")), originalReceipt);
+  assert.deepEqual((await readdir(host)).sort(), ["host.config", "nexvary-admin"]);
+  assert.equal(await readFile(join(host, "host.config"), "utf8"), "host owned");
+});
+
+test("managed replacement retains a previous version and refuses to overwrite unrecognized files", async (t) => {
+  const host = await fixture(t);
+  const output = join(host, "nexvary-admin");
+  await install(output, new Map([["state.txt", "original"]]));
+  await writeFile(join(output, "state.txt"), "user edit");
+  await assert.rejects(replaceManaged(output, new Map([["state.txt", "replacement"]])), /changed/);
+  assert.equal(await readFile(join(output, "state.txt"), "utf8"), "user edit");
+  await writeFile(join(output, "state.txt"), "original");
+  const backup = await replaceManaged(output, new Map([["state.txt", "replacement"]]));
+  assert.equal(await readFile(join(backup, "state.txt"), "utf8"), "original");
+  assert.equal(await readFile(join(output, "state.txt"), "utf8"), "replacement");
+  assert.deepEqual(await rollback(backup, false), ["state.txt"]);
+  await assert.rejects(replaceManaged(output, new Map([["state.txt", "again"]])), /exist/i);
+});
+
+test("interrupted managed recovery previews and restores a retained starter when its target is absent", async (t) => {
+  const host = await fixture(t);
+  const output = join(host, "nexvary-admin");
+  const backup = replacementBackup(output);
+  await mkdir(backup);
+  const old = join(backup, "previous");
+  await install(old, new Map([["state.txt", "previous version"]]));
+  await writeFile(join(backup, "owner.json"), JSON.stringify({ version: 1, pid: 2147483647, target: "nexvary-admin" }));
+  assert.deepEqual(await recover(output, false), ["state.txt"]);
+  assert.deepEqual(await readdir(host), [".nexvary-admin.nexvary-backup"]);
+  assert.deepEqual(await recover(output, true), ["state.txt"]);
+  assert.equal(await readFile(join(output, "state.txt"), "utf8"), "previous version");
+  assert.deepEqual(await readdir(host), ["nexvary-admin"]);
 });

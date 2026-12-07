@@ -11,3 +11,4 @@ export { TemplateActionError } from './templates/domain-view';
 export type { TemplateActionResult } from './templates/domain-view';
 export * from './updates/center';
 export * from './updates/http';
+export * from './fullscreen';

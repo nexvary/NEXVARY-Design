@@ -74,3 +74,19 @@ test('English day and Arabic night About screens pass sampled accessibility chec
     expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
   }
 });
+
+for (const language of ['en', 'ar'] as const) {
+  test(`About has no horizontal overflow or sampled contrast failures across the viewport matrix in ${language}`, async ({ page }) => {
+    test.setTimeout(75_000);
+    await page.goto('/?theme=light#developer');
+    if (language === 'ar') await page.getByRole('button', { name: 'العربية' }).click();
+    const heading = page.getByRole('main').getByRole('heading', { level: 1 });
+    for (const width of [360, 390, 768, 1024, 1440, 1920, 3840]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(heading).toBeVisible();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      const audit = await new AxeBuilder({ page }).include('main').withRules(['color-contrast']).analyze();
+      expect(audit.violations.map(({ id, nodes }) => ({ width, id, nodes: nodes.map((node) => node.target) }))).toEqual([]);
+    }
+  });
+}

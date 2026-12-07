@@ -26,6 +26,8 @@ Supported optional modules are authentication UI, charts, clock, defensive diagn
 
 ## Rollback
 
+Use `--replace-managed` to replace an intact installer-owned project or sidecar. Preview the command without `--apply` to see the backup location. Applying requires verified archives and moves the previous installation to `.<target-name>.nexvary-backup/previous` beside the target. A partial write restores the previous files and receipt. A successful replacement retains the previous version and future replacements stop while that backup is present. Archive the backup separately before applying another replacement. An interrupted replacement can be inspected with `--recover` before applying recovery. Completed backups are retained separately from ordinary generated-file rollback.
+
 If writing fails during generation, the installer removes files and directories it successfully created. After a successful generation, run `--target ./admin --rollback` to preview the operation and add `--apply` to remove the generated project. For integrations point the rollback at the sidecar. The receipt tracks generated file hashes. Modified files or extra entries cause rollback to stop so that user work can be retained. Package installation is a separate step. Installed dependencies and build outputs must be preserved elsewhere or removed before using the generated-file rollback.
 
 Use a target directory under your control. A forcibly terminated process can leave an incomplete destination that requires inspection.

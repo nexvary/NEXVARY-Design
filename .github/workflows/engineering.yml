@@ -25,6 +25,15 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run lint
       - run: npm run format:check
+      - name: Check source formatting changes
+        shell: bash
+        env:
+          NX_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ ! "$NX_BASE_SHA" =~ ^[0-9a-f]{40}$ ]] || [[ "$NX_BASE_SHA" =~ ^0+$ ]]; then
+            NX_BASE_SHA="$(git rev-parse HEAD^)"
+          fi
+          git diff --check "$NX_BASE_SHA" HEAD
       - run: npm run check:translations
       - run: npm run build
       - run: npm run check:budgets
