@@ -32,6 +32,7 @@ jobs:
       - run: npm run build:installer
       - run: npm run test:installer
       - run: npm run check:licenses
+      - run: python3 scripts/audit-static-assets.py
       - run: npm audit --audit-level=high
       - name: Scan destination history
         shell: bash

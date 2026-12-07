@@ -40,6 +40,40 @@ for (const workspace of project.workspaces) {
   });
 }
 
+execFileSync(process.execPath, ["scripts/build-installer.mjs"]);
+const installerPath = resolve("tools/create-admin");
+const installerManifest = JSON.parse(
+  await readFile(join(installerPath, "package.json"), "utf8"),
+);
+if (
+  installerManifest.version !== project.version ||
+  installerManifest.private !== true
+) {
+  throw new Error(
+    "The local installer must be private and match the candidate version.",
+  );
+}
+const [installerArchive] = JSON.parse(
+  execFileSync("npm", ["pack", "--json", "--pack-destination", output], {
+    cwd: installerPath,
+    encoding: "utf8",
+  }),
+);
+for (const required of [
+  "cli.mjs",
+  "dist/packages.json",
+  "dist/NEXVARY-BRAND.txt",
+]) {
+  if (!installerArchive.files.some(({ path }) => path === required))
+    throw new Error(`Installer missing ${required}`);
+}
+const installer = {
+  name: installerManifest.name,
+  version: installerManifest.version,
+  archive: installerArchive.filename,
+  integrity: installerArchive.integrity,
+};
+
 const sbom = execFileSync(
   "npm",
   [
@@ -62,8 +96,11 @@ await writeFile(
 );
 await writeFile(
   join(output, "candidate.json"),
-  JSON.stringify({ version: project.version, commit, packages }, null, 2) +
-    "\n",
+  JSON.stringify(
+    { version: project.version, commit, packages, installer },
+    null,
+    2,
+  ) + "\n",
   { flag: "wx" },
 );
 await writeFile(
@@ -82,5 +119,5 @@ await writeFile(join(output, "SHA256SUMS"), checksums.join("\n") + "\n", {
   flag: "wx",
 });
 process.stdout.write(
-  `Built ${packages.length} candidates and ${parsed.components.length} SBOM components.\n`,
+  `Built ${packages.length} library candidates, the local installer and ${parsed.components.length} SBOM components.\n`,
 );

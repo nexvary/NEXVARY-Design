@@ -11,6 +11,7 @@ type Severity = 'Critical' | 'High' | 'Medium' | 'Low' | 'Informational' | 'Unkn
 type Report = {
   scope: ConnectedMode | 'demo';
   durationMs: number;
+  freshness?: 'current' | 'stale';
   checks: readonly {
     id: string;
     status: ResultStatus;
@@ -35,7 +36,8 @@ const words = {
     run: 'Run diagnostics', cancel: 'Cancel diagnostics', canceled: 'Diagnostics canceled.',
     executionError: 'Diagnostics could not be completed.', results: 'Results', scope: 'Scope',
     duration: 'Duration', success: 'Completed', review: 'Needs review', inaccessible: 'Unavailable or denied',
-    confidence: 'Confidence', bounded: 'Bounded evidence', unknown: 'Unknown',
+    confidence: 'Confidence', bounded: 'Bounded evidence', unknown: 'Unknown', stale: 'Stale report',
+    reviewAdvice: 'Compare flagged results with the approved baseline before deciding on a response.',
     status: { completed: 'Completed', review: 'Needs review', denied: 'Denied', unavailable: 'Unavailable', 'timed-out': 'Timed out', canceled: 'Canceled' },
     severity: { Critical: 'Critical', High: 'High', Medium: 'Medium', Low: 'Low', Informational: 'Informational', Unknown: 'Unknown' },
     reviewLimit: 'A completed check describes the evidence it could read. It does not establish that a host is free of compromise.',
@@ -50,7 +52,8 @@ const words = {
     run: 'شغّل الفحص', cancel: 'ألغِ الفحص', canceled: 'تم إلغاء الفحص.',
     executionError: 'تعذر إكمال الفحص.', results: 'النتائج', scope: 'النطاق',
     duration: 'المدة', success: 'مكتملة', review: 'تتطلب مراجعة', inaccessible: 'متعذرة أو مرفوضة',
-    confidence: 'مستوى الثقة', bounded: 'أدلة محدودة', unknown: 'غير معروف',
+    confidence: 'مستوى الثقة', bounded: 'أدلة محدودة', unknown: 'غير معروف', stale: 'تقرير قديم',
+    reviewAdvice: 'قارن النتائج المعلّمة بخط الأساس المعتمد قبل اتخاذ إجراء.',
     status: { completed: 'مكتمل', review: 'يتطلب مراجعة', denied: 'مرفوض', unavailable: 'غير متاح', 'timed-out': 'انتهت المهلة', canceled: 'أُلغي' },
     severity: { Critical: 'حرج', High: 'عالٍ', Medium: 'متوسط', Low: 'منخفض', Informational: 'معلوماتي', Unknown: 'غير معروف' },
     reviewLimit: 'يصف الفحص المكتمل الأدلة التي أمكن قراءتها. اكتماله لا يثبت خلو الجهاز من الاختراق.',
@@ -202,6 +205,7 @@ export function SecurityDiagnostics({ locale, adapters = [] }: {
     {report && <NxCard className="diagnostic-card">
       <div className="diagnostic-summary"><ShieldCheck aria-hidden="true" size={18} /><h2>{t.results}</h2>
         <StatusBadge>{report.scope === 'demo' ? t.synthetic : t[report.scope]}</StatusBadge>
+        {report.freshness === 'stale' && <StatusBadge tone="attention">{t.stale}</StatusBadge>}
       </div>
       <p>{t.scope} · {t[report.scope]} · {t.duration} · {number.format(report.durationMs)}</p>
       <p>{t.success} {report.checks.filter((check) => check.status === 'completed').length} · {t.review} {report.checks.filter((check) => check.status === 'review').length} · {t.inaccessible} {report.checks.filter((check) => !['completed', 'review'].includes(check.status)).length}</p>
@@ -211,6 +215,7 @@ export function SecurityDiagnostics({ locale, adapters = [] }: {
         {check.evidence && <Evidence evidence={check.evidence} locale={locale} />}
       </li>)}</ul>
       <p className="description">{t.reviewLimit}</p>
+      {report.checks.some((check) => check.status === 'review') && <p className="description">{t.reviewAdvice}</p>}
     </NxCard>}
   </div>;
 }

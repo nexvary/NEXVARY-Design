@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium, expect } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { extname, join, resolve, sep } from "node:path";
@@ -102,7 +102,18 @@ try {
   const archive = `nexvary-create-admin-${version}.tgz`;
   const consumer = join(root, "bin");
   await mkdir(consumer);
-  exec("npm", ["pack", "--pack-destination", consumer, "./tools/create-admin"]);
+  const packedCandidate = join(artifacts, archive);
+  try {
+    await copyFile(packedCandidate, join(consumer, archive));
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    exec("npm", [
+      "pack",
+      "--pack-destination",
+      consumer,
+      "./tools/create-admin",
+    ]);
+  }
   exec(
     "npm",
     ["install", "--ignore-scripts", "--no-fund", "--no-audit", "./" + archive],

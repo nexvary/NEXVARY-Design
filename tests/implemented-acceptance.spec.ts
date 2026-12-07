@@ -290,3 +290,19 @@ test('native Chromium clipboard paste fills and bounds an OTP field', async ({ p
   await page.keyboard.press('Control+v');
   await expect(input).toHaveValue('784231');
 });
+
+test('authorized diagnostic report UI separates bounded evidence from denied readings', async ({ page }) => {
+  await page.goto(fixture('diagnostics'));
+  await page.getByRole('button', { name: 'Agent-Based Inspection' }).click();
+  await expect(page.getByText('Authorized adapter connected')).toBeVisible();
+  await page.getByRole('button', { name: 'Run diagnostics' }).click();
+  await expect(page.getByText(/Duration.*297/)).toBeVisible();
+  await expect(page.getByText('Stale report', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Compare flagged results with the approved baseline/)).toBeVisible();
+  const evidence = page.getByRole('listitem').filter({ hasText: 'UID-zero accounts' });
+  await expect(evidence).toContainText('Medium');
+  await expect(evidence).toContainText('Bounded evidence');
+  await expect(evidence.getByText('2', { exact: true })).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Runtime Security Scan' })).toContainText('Denied');
+  await expect(page.getByText('fixture-secret-not-rendered')).toHaveCount(0);
+});
