@@ -52,6 +52,7 @@
   },
   "include": [
     "apps",
-    "packages"
+    "packages",
+    "tests/fixtures/ui-acceptance/main.tsx"
   ]
 }

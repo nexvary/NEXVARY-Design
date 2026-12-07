@@ -24,13 +24,23 @@ export function Avatar({ name, initials, image }: { name: string; initials: stri
   </RadixAvatar.Root>;
 }
 
-export function Stepper({ steps, active }: { steps: readonly { id: string; label: string }[]; active: string }) {
-  return <ol className="nx-stepper">{steps.map((step) => <li key={step.id}
-    aria-current={step.id === active ? 'step' : undefined}>{step.label}</li>)}</ol>;
+export function Stepper({ steps, active, completeLabel }: {
+  steps: readonly { id: string; label: string }[]; active: string; completeLabel?: string;
+}) {
+  const activeIndex = steps.findIndex((step) => step.id === active);
+  return <ol className="nx-stepper">{steps.map((step, index) => <li key={step.id}
+    aria-current={index === activeIndex ? 'step' : undefined} data-complete={index < activeIndex || undefined}>
+    {step.label}{completeLabel && index < activeIndex && <span className="nx-visually-hidden">, {completeLabel}</span>}
+  </li>)}</ol>;
 }
 
 export function Timeline({ events }: { events: readonly { id: string; title: string; dateTime: string; dateLabel: string; tone?: Tone }[] }) {
-  return <ol className="nx-timeline">{events.map((event) => <li key={event.id}>
+  const order = (dateTime: string) => {
+    const timestamp = Date.parse(dateTime);
+    return Number.isFinite(timestamp) ? timestamp : Infinity;
+  };
+  const chronological = [...events].sort((a, b) => order(a.dateTime) - order(b.dateTime));
+  return <ol className="nx-timeline">{chronological.map((event) => <li key={event.id}>
     <StatusBadge tone={event.tone}><time dateTime={event.dateTime}>{event.dateLabel}</time></StatusBadge>
     <span>{event.title}</span>
   </li>)}</ol>;

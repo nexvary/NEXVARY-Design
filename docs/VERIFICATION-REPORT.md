@@ -92,3 +92,7 @@ Eight Node tests verify installer and release proposal behavior. They cover dry 
 The receipt identified three owner-supplied WebP images with the requested dimensions. The original and distribution hashes are in the asset manifest. The three pinned Chromium screenshot comparisons were regenerated, inspected and passed in a separate run. The browser checks cover same-origin rendition selection and About rendering at seven widths, screen layout, day/night and system switching, contrast, persistence and sampled Axe. The app applies the system contrast preference alongside the explicit preference before shell insertion. The checks cover the explicit setting and system high contrast on a fresh document.
 
 Three independent package consumers built with all ten tarballs. The installed React/Vite consumer rendered both same-origin product overrides. See the [visual verification](BRAND-VISUAL-VERIFICATION.md) for bytes, decode time, CPU and renderer memory observations.
+
+## F01 implemented criteria
+
+The acceptance fixture mounts the exported primitives in isolation. Six Chromium checks passed locally. The pinned three-engine run passed 16 checks, with two intentional skips for native clipboard permission automation on Firefox/WebKit. The checks exercise semantic tokens, forms, accessible constraints, Arabic and English calendars, overlays, feedback, appearance and product identity. Native touch picker operation and keyboard editing of the native date widget remain partial.

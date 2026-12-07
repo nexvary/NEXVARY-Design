@@ -86,8 +86,16 @@ export function Slider(props: FieldLabel & Omit<ComponentProps<'input'>, 'type' 
   return <Input {...props} type="range" />;
 }
 
-export function SearchBox(props: FieldLabel & Omit<ComponentProps<'input'>, 'type' | 'id'>) {
-  return <Input {...props} type="search" />;
+type SearchProps = FieldLabel & Omit<ComponentProps<'input'>, 'type' | 'id'>;
+type SearchClear = { clearLabel: string; onClear: () => void; value: string };
+
+export function SearchBox(props: SearchProps | (SearchProps & SearchClear)) {
+  if (!('clearLabel' in props)) return <Input {...props} type="search" />;
+  const { clearLabel, onClear, ...input } = props;
+  return <div className="nx-search-clear">
+    <Input {...input} type="search" className={['nx-search-input', input.className].filter(Boolean).join(' ')} />
+    <Button disabled={!input.value || input.disabled} onClick={onClear}>{clearLabel}</Button>
+  </div>;
 }
 
 export function DatePicker(props: FieldLabel & Omit<ComponentProps<'input'>, 'type' | 'id'>) {

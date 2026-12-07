@@ -38,3 +38,5 @@ P14 adds the [Universal Admin Installer](INSTALLER.md), isolated integrations an
 **Release decision: NO-GO for stable.** Complete production service integrations, expanded diagnostics with authorized agents, central distribution and consumer migrations, manual accessibility and remaining acceptance cases before reconsidering stable.
 
 F00 closes the six official-background criteria and re-verifies the corporate seal. The original archive, optimized assets and lab measurements are documented with the [brand manifest](BRAND-ASSET-MANIFEST.md), [visual evidence](BRAND-VISUAL-VERIFICATION.md) and [draft PR #19](https://github.com/nexvary/NEXVARY-Design/pull/19).
+
+F01 reviewed the 39 remaining IMPLEMENTED entries after F00. It verified 37 and retained two partial native-control criteria in the [acceptance matrix](ACCEPTANCE-MATRIX.md).
