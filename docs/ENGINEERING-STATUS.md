@@ -30,3 +30,9 @@ P10 builds ten local packages and includes independent React/Vite, REST and Lara
 P11 adds [interactive documentation](SHOWCASE.md) in the showcase, covering the component examples, design tokens, icon filters and integration guidance.
 
 P12 uses three browser engines, screenshot baselines and payload budgets. See [quality checks](QUALITY.md) and the verification report for exact coverage and outstanding accessibility work.
+
+P13 adds [release engineering](RELEASE-ENGINEERING.md), a GitHub Actions verification workflow, review tarballs, a CycloneDX SBOM and SHA-256 checksums. The code milestone is [draft PR #17](https://github.com/nexvary/NEXVARY-Design/pull/17) at `96a9c27fb0359ba3dffa1f99834d374a098bcb5c`. Results are available from the [workflow runs](https://github.com/nexvary/NEXVARY-Design/actions?query=branch%3Aengineering%2Fp13-ci-release).
+
+P14 adds the [Universal Admin Installer](INSTALLER.md), isolated integrations and a signed release verifier. The implementation is [draft PR #18](https://github.com/nexvary/NEXVARY-Design/pull/18) at `3d865d402398bba705a253f2a80b170fe349797f`. See the [workflow runs](https://github.com/nexvary/NEXVARY-Design/actions?query=branch%3Aengineering%2Fp14-installer).
+
+**Release decision: NO-GO for stable.** The two background assets are deferred by the owner. Complete production service integrations, expanded diagnostics with authorized agents, central distribution and consumer migrations, manual accessibility and remaining acceptance cases before reconsidering stable.
