@@ -72,3 +72,11 @@ The experiment used `yara-python==4.5.4` in a disposable Python 3.12 environment
 | Rule outcome | All 20 expected and all 20 benign near-matches matched in each run. The clean control matched zero times. |
 
 The broad marker produced a deliberate false positive. A match therefore warrants review against an approved source and rule provenance. These measurements cover warm-cache file scans on one Linux workspace. Cold storage, other platforms, representative rule sets and resource profiles for other tools remain unqualified.
+
+### Scoped diagnostics transport
+
+Product servers can route same-origin diagnostic requests to `createScopedDiagnosticsService` in `packages/security-engine/service.mjs`. The gateway first verifies the session, origin and CSRF token, enforces a small JSON body limit, and supplies the authenticated context to the service. Expose only `capabilities` and `run`. Both operations validate the requested organization and workspace with the supplied authorization function. The service intersects the explicitly granted presets with the local operation registry on every request.
+
+`agentFor` must resolve an authenticated connection for the authorized tenant, kept on the server. Keep certificate verification enabled and store client credentials server-side. Return no handle when the authorized connection is unavailable. The service checks the returned report's tenant and preset before returning a limited report to the browser. Propagate disconnect cancellation to the local runner or mTLS request. Applications define their own timeouts, rate limits, session integration and tenant-to-host access.
+
+Use `connectDiagnostics` in `packages/security-diagnostics/service-client.ts` to discover authorized capabilities and obtain adapters for `SecurityDiagnostics`. The loopback test exercises real local execution over synthetic host inputs and a real mTLS hop. It checks organization, workspace, CSRF, preset and certificate denial. The underlying mTLS fixture separately checks cancellation, concurrency and tenant-isolated report retrieval. The public showcase defaults to disconnected modes.

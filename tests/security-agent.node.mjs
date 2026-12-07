@@ -2,12 +2,15 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { randomBytes, X509Certificate } from 'node:crypto';
 import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
 import { request } from 'node:https';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { createDiagnosticAgent } from '../packages/security-engine/agent.mjs';
 import { createDiagnosticReportStore } from '../packages/security-engine/report-store.mjs';
+import { createScopedDiagnosticsService } from '../packages/security-engine/service.mjs';
+import { connectDiagnostics } from '../packages/security-diagnostics/service-client.ts';
 
 async function fixture(t) {
   const path = await mkdtemp(join(tmpdir(), 'nx-defensive-agent-'));
@@ -149,4 +152,87 @@ test('mTLS accepts configured client scopes only and approvals bind execution an
     { tenant: 'north', preset: 'accounts', result: 'reported' },
     { tenant: 'north', preset: 'network-baseline', result: 'reported' },
   ]);
+
+  const auth = new Map(['north', 'south'].map((tenant) => {
+    const session = randomBytes(16).toString('hex');
+    return [tenant, { session, csrf: randomBytes(16).toString('hex') }];
+  }));
+  const service = createScopedDiagnosticsService({
+    authorize: ({ session, csrf }, input) => {
+      const credentials = auth.get(input.organization);
+      if (!credentials || credentials.session !== session || credentials.csrf !== csrf || input.workspace !== 'operations') return undefined;
+      return { ...input, tenant: input.organization, local: ['accounts'], agent: input.organization === 'north' ? ['accounts'] : [] };
+    },
+    io: { read: async (file) => {
+      assert.equal(file, '/etc/passwd');
+      return 'root:x:0:0::/root:/bin/bash';
+    } },
+    async agentFor(tenant, signal) {
+      if (tenant !== 'north' || (await call(clientA, 'GET', '/v1/reports', undefined, signal)).status !== 200) return undefined;
+      return {
+        async run(preset, cancellation) {
+          const result = await call(clientA, 'POST', '/v1/diagnostics', { preset }, cancellation);
+          if (result.status !== 200) throw new Error('Agent unavailable');
+          return result.body;
+        },
+      };
+    },
+  });
+  pause = undefined;
+  const gateway = createServer(async (req, res) => {
+    if (req.method !== 'POST' || req.url !== '/diagnostics' || req.headers['content-type'] !== 'application/json') {
+      res.writeHead(403).end();
+      return;
+    }
+    const cancellation = new AbortController();
+    res.once('close', () => cancellation.abort());
+    try {
+      let body = '';
+      for await (const chunk of req) {
+        body += chunk;
+        if (body.length > 4096) { res.writeHead(413).end(); return; }
+      }
+      const input = JSON.parse(body);
+      const context = { session: req.headers.cookie?.replace(/^session=/, ''), csrf: req.headers['x-csrf-token'] };
+      const operation = input.operation === 'capabilities' ? service.capabilities : input.operation === 'run' ? service.run : undefined;
+      if (!operation) { res.writeHead(403).end(); return; }
+      const result = await operation(context, input, cancellation.signal);
+      res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(result));
+    } catch (error) {
+      if (!res.destroyed) res.writeHead(error.status ?? 400).end();
+    }
+  });
+  await new Promise((done) => gateway.listen(0, '127.0.0.1', done));
+  t.after(() => new Promise((done) => gateway.close(done)));
+  const { signal } = new AbortController();
+  function session(tenant) {
+    const { session, csrf } = auth.get(tenant);
+    const transport = (route, init) => fetch(`http://127.0.0.1:${gateway.address().port}${route}`, {
+      ...init, headers: { ...init.headers, Cookie: 'session=' + session },
+    });
+    return { csrf, transport };
+  }
+  const north = session('north');
+  const south = session('south');
+  const scope = { organization: 'north', workspace: 'operations' };
+  const adapters = await connectDiagnostics('/diagnostics', scope, () => north.csrf, signal, north.transport);
+  assert.deepEqual(adapters.map((entry) => entry.mode), ['local', 'agent']);
+  for (const adapter of adapters) {
+    const report = await adapter.run('accounts', signal);
+    assert.equal(report.scope, adapter.mode);
+    assert.equal(report.checks[0].evidence.uidZeroCount, 1);
+    assert.equal(Object.hasOwn(report, 'tenant'), false);
+    await assert.rejects(adapter.run('network-baseline', signal), /preset unavailable/);
+  }
+  await assert.rejects(connectDiagnostics('/diagnostics', scope, () => south.csrf, signal, south.transport), /unavailable/);
+  await assert.rejects(connectDiagnostics('/diagnostics', { ...scope, workspace: 'foreign' }, () => north.csrf, signal, north.transport), /unavailable/);
+  await assert.rejects(connectDiagnostics('/diagnostics', scope, () => 'wrong', signal, north.transport), /unavailable/);
+  const limited = await connectDiagnostics('/diagnostics', { ...scope, organization: 'south' }, () => south.csrf, signal, south.transport);
+  assert.deepEqual(limited.map((entry) => entry.mode), ['local']);
+
+  const direct = (transport, csrf, input) => transport('/diagnostics', { method: 'POST', body: JSON.stringify(input),
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf } });
+  const runInput = { ...scope, operation: 'run', mode: 'agent', preset: 'accounts' };
+  assert.equal((await direct(south.transport, south.csrf, { ...runInput, organization: 'south' })).status, 403);
+  assert.equal((await direct(north.transport, north.csrf, { ...runInput, preset: 'network-baseline' })).status, 403);
 });

@@ -8,7 +8,7 @@ type ConnectedMode = 'local' | 'agent';
 type Mode = 'demo' | 'manual' | ConnectedMode;
 type ResultStatus = 'completed' | 'review' | 'denied' | 'unavailable' | 'timed-out' | 'canceled';
 type Severity = 'Critical' | 'High' | 'Medium' | 'Low' | 'Informational' | 'Unknown';
-type Report = {
+export type DiagnosticsReport = {
   scope: ConnectedMode | 'demo';
   durationMs: number;
   freshness?: 'current' | 'stale';
@@ -24,7 +24,7 @@ type Report = {
 export type DiagnosticsAdapter = {
   mode: ConnectedMode;
   authorizedPresetIds: readonly string[];
-  run: (id: string, signal: AbortSignal) => Promise<Report>;
+  run: (id: string, signal: AbortSignal) => Promise<DiagnosticsReport>;
 };
 
 const words = {
@@ -111,7 +111,7 @@ function Evidence({ evidence, locale }: { evidence: Readonly<Record<string, unkn
 
 const modes: Mode[] = ['demo', 'manual', 'local', 'agent'];
 
-const illustration: Report = {
+const illustration: DiagnosticsReport = {
   scope: 'demo',
   durationMs: 180,
   checks: [
@@ -127,7 +127,7 @@ export function SecurityDiagnostics({ locale, adapters = [] }: {
 }) {
   const [mode, setMode] = useState<Mode>('demo');
   const [preset, setPreset] = useState('quick');
-  const [report, setReport] = useState<Report>();
+  const [report, setReport] = useState<DiagnosticsReport>();
   const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState('');
   const request = useRef<AbortController | null>(null);
