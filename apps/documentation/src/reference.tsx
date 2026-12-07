@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AdminIcon, adminIconNames } from '../../../packages/icons/admin-icon';
+import { AdminIcon, Icon, adminIconNames, iconNames } from '@nexvary/icons';
 import { CodeViewer, CopyButton, Tabs } from '../../../packages/ui/index';
 import { AdminTemplate, type TemplateService } from '../../../packages/admin/templates/template';
 import { NxCard } from '../../../packages/ui/primitives';
@@ -124,8 +124,12 @@ export function DocumentationPreview({ locale, theme, onTheme }: { locale: Local
       <NxCard className="nx-template-card">
         <h2>{t.icons}</h2>
         <input aria-label={t.search} type="search" value={filter} onChange={(event) => setFilter(event.target.value)} />
-        <ul className="nx-icon-gallery">{adminIconNames.filter((name) => name.includes(filter.trim().toLowerCase())).map((name) =>
-          <li key={name}><AdminIcon name={name} size={22} /><bdi>{name}</bdi></li>)}</ul>
+        <ul className="nx-icon-gallery">{iconNames.filter((name) => name.includes(filter.trim().toLowerCase())).map((name) =>
+          <li key={name}><Icon name={name} size={26} /><bdi>{name}</bdi></li>)}
+          {filter.trim() && adminIconNames.filter((name) => name.includes(filter.trim().toLowerCase()) &&
+            !iconNames.some((icon) => icon === name)).map((name) =>
+            <li key={name}><AdminIcon name={name} size={26} /><bdi>{name}</bdi></li>)}
+        </ul>
       </NxCard>
     </div> },
     { id: 'examples', label: t.examples, content: <div className="nx-docs">

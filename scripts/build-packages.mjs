@@ -1,7 +1,10 @@
-import { copyFile, cp, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { copyFile, cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { build } from 'vite';
 
 const root = JSON.parse(await readFile('package.json', 'utf8'));
@@ -34,8 +37,14 @@ try {
     }
     if (workspace === 'packages/icons') {
       await cp(join(path, 'assets'), join(out, 'assets'), { recursive: true });
+      const vectorDirectory = join(out, 'assets', 'icons');
+      await mkdir(vectorDirectory, { recursive: true });
+      const { Icon, iconNames } = await import(pathToFileURL(join(out, 'index.js')).href);
+      await Promise.all(iconNames.map((name) => writeFile(join(vectorDirectory, `${name}.svg`),
+        renderToStaticMarkup(createElement(Icon, { name, size: 24 })) + '\n')));
       await mkdir(join(out, 'licenses'), { recursive: true });
       await copyFile('public/licenses/LICENSE-REDIRECT-ICONS.txt', join(out, 'licenses/LICENSE-REDIRECT-ICONS.txt'));
+      await copyFile('public/licenses/FONT-AWESOME-BRANDS.txt', join(out, 'licenses/FONT-AWESOME-BRANDS.txt'));
     }
     if (workspace === 'packages/charts' || workspace === 'packages/tables') await copyFile(join(path, 'styles.css'), join(out, 'styles.css'));
     if (workspace === 'packages/ui') await copyFile(join(path, 'components.css'), join(out, 'styles.css'));

@@ -158,3 +158,12 @@
     --nx-focus: 3px solid var(--nx-accent-foreground);
   }
 }
+
+.nx-icon { flex: none; vertical-align: -.15em; }
+.nx-icon-directional:dir(rtl) { scale: -1 1; }
+@media (forced-colors: active) {
+  .nx-icon [data-icon-layer="housing"] { fill: Canvas; stroke: CanvasText; }
+  .nx-icon [data-icon-layer="face"] { fill: CanvasText; stroke: Canvas; }
+  .nx-icon [data-icon-layer="detail"] { stroke: Highlight; }
+  .nx-icon[data-icon^="brand-"] path { fill: CanvasText; }
+}

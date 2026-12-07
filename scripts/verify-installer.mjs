@@ -11,7 +11,7 @@ const root = await mkdtemp(join(tmpdir(), "nexvary-installer-consumers-"));
 const exec = (path, args, cwd = process.cwd()) =>
   execFileSync(path, args, { cwd, stdio: "inherit" });
 
-async function verifyBrowser(browser, backend, directory) {
+async function verifyBrowser(browser, backend, directory, locale) {
   const dist = join(directory, "dist");
   const types = {
     ".css": "text/css",
@@ -58,12 +58,19 @@ async function verifyBrowser(browser, backend, directory) {
   const page = await browser.newPage();
   try {
     await page.goto("http://127.0.0.1:" + server.address().port);
-    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
     await page.emulateMedia({ colorScheme: "light" });
     await expect(page.locator(".admin-workspace")).toHaveCSS(
       "background-image",
       /day-background/,
     );
+    const navigation = page.getByRole("navigation").filter({ visible: true });
+    await expect(navigation.locator('svg[data-icon="shield"] linearGradient')).toHaveCount(2);
+    await expect(navigation.locator('svg[data-icon="clock"]')).toBeVisible();
+    if (locale === "en") {
+      await expect(page.getByRole("heading", { name: "Workspace", exact: true })).toBeVisible();
+      return;
+    }
     await expect(
       page.getByRole("heading", { name: "مساحة العمل", exact: true }),
     ).toBeVisible();
@@ -124,8 +131,8 @@ try {
     executablePath: process.env.NX_CHROMIUM_PATH,
   });
   try {
-    for (const backend of ["react-vite", "react-rest", "laravel-inertia"]) {
-      const target = join(root, backend);
+    for (const [backend, locale] of [["react-vite", "ar"], ["react-rest", "ar"], ["laravel-inertia", "ar"], ["react-vite", "en"]]) {
+      const target = join(root, `${backend}-${locale}`);
       exec(process.execPath, [
         installer,
         "--target",
@@ -133,7 +140,7 @@ try {
         "--backend",
         backend,
         "--locale",
-        "ar",
+        locale,
         "--theme",
         "system",
         "--template",
@@ -208,14 +215,14 @@ try {
         await stat(join(target, "public/build/app.js"));
         await stat(join(target, "public/build/app.css"));
       } else {
-        await verifyBrowser(browser, backend, target);
+        await verifyBrowser(browser, backend, target, locale);
       }
     }
   } finally {
     await browser.close();
   }
   process.stdout.write(
-    "The packed installer generated three buildable applications. Chromium validated Arabic React and REST flows, and integrations were rolled back without editing host manifests.\n",
+    "The packed installer generated four buildable applications. Chromium validated the English and Arabic roots, navigation icons and Arabic React and REST flows. Integrations rolled back with unchanged host manifests.\n",
   );
 } finally {
   await rm(root, { recursive: true, force: true });

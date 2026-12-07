@@ -36,7 +36,7 @@ export function mainSource(backend, selected, logo) {
 import { useState${rest ? ", useEffect" : ""} } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AdminShell } from '@nexvary/admin';
-import { AdminIcon } from '@nexvary/icons';
+import { Icon, type IconName } from '@nexvary/icons';
 import { DeveloperAbout } from './developer-about';
 import { nexvaryCompany, developerLabel } from './company';
 import { settings } from './settings';
@@ -55,7 +55,7 @@ const copy = {
 };
 const words = copy[locale];
 document.documentElement.lang = locale;
-document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
+document.documentElement.dir = { ar: 'rtl', en: 'ltr' }[locale];
 function applyTheme() {
   document.documentElement.dataset.theme = configuredTheme === 'system' ? (scheme.matches ? 'dark' : 'light') : theme;
 }
@@ -109,9 +109,11 @@ function Console(${inertia ? "{ section }: { section?: string }" : ""}) {
     {id:'about', label:developerLabel[locale], href:'#about'},
     ${sections}
   ];
+  const icons: Readonly<Record<string, IconName>> = { workspace: 'dashboard', reports: 'analytics', about: 'info',
+    authentication: 'key', charts: 'analytics', clock: 'clock', diagnostics: 'shield', updates: 'package' };
   const label = links.find((link) => link.id === active)?.label ?? words.home;
   return <AdminShell brand={<strong className="generated-brand">${logo ? '<img src={productLogo} alt="" /> ' : ""}{productName}</strong>}
-    groups={[{label:words.home,links:links.map((link) => ({...link,icon:<AdminIcon name={link.id === 'workspace' ? 'overview' : 'settings'} />}))}]} title={label}
+    groups={[{label:words.home,links:links.map((link) => ({...link,icon:<Icon name={icons[link.id] ?? 'settings'} />}))}]} title={label}
     navigation={{active,navigate(id) {
       ${inertia ? "if (id === 'workspace' || id === 'reports') { setTab(undefined); pages.navigate(id); return; }" : ""}
       setTab(id);

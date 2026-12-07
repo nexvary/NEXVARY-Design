@@ -1,10 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { ArrowDownRight, ArrowUpRight, ChevronRight, CircleHelp, Languages, Search } from 'lucide-react';
 import { nexvaryCompany } from '../../../packages/identity/company';
 import { asLocale, direction, normalizeSearch } from '../../../packages/i18n/index';
 import { NxDigitalClock } from '../../../packages/admin/digital-clock';
 import { AdminShell, type AdminGroup } from '../../../packages/admin/shell';
-import { AdminIcon, type AdminIconName } from '../../../packages/icons/admin-icon';
+import { AdminIcon, Icon, type AdminIconName } from '@nexvary/icons';
 import { MetricTile, NxCard, StatusBadge } from '../../../packages/ui/primitives';
 import { groups, l, pageIds, pages, type Locale, type Localized } from './catalog';
 import { Overview } from './overview';
@@ -170,7 +169,7 @@ export function App() {
       <button type="button" className="locale-button"
         lang={locale === 'en' ? 'ar' : 'en'}
         onClick={() => setLocale(locale === 'en' ? 'ar' : 'en')}>
-        <Languages size={17} aria-hidden="true" />
+        <Icon name="language" size={17} />
         {locale === 'en' ? 'العربية' : 'English'}
       </button>
     </>}
@@ -180,7 +179,7 @@ export function App() {
   >
     <div className="page-heading">
       <div>
-        <nav className="page-location" aria-label={t(text.breadcrumb)}><span>{t(groups[page.group])}</span><ChevronRight size={14} aria-hidden="true" /><span aria-current="page">{t(page.title)}</span></nav>
+        <nav className="page-location" aria-label={t(text.breadcrumb)}><span>{t(groups[page.group])}</span><Icon name="chevron-right" size={14} /><span aria-current="page">{t(page.title)}</span></nav>
         <h1>{t(page.title)}</h1>
         <p className="description">{t(page.description)}</p>
       </div>
@@ -241,7 +240,7 @@ function PageContent({ id, locale }: { id: Exclude<AdminIconName, 'overview'>; l
   const number = new Intl.NumberFormat(locale);
   return <div className="detail-stack">
     {id === 'command' && <div className="detail-metrics">
-      <MetricTile label={t(text.sources)} value={number.format(3)} detail={t(text.monitored)} icon={<CircleHelp size={17} aria-hidden="true" />} />
+      <MetricTile label={t(text.sources)} value={number.format(3)} detail={t(text.monitored)} icon={<Icon name="help" size={17} />} />
       <MetricTile label={t(text.sample)} value={number.format(page.rows.length)} detail={t(text.monitored)} icon={<AdminIcon name="command" />} />
     </div>}
     {id === 'settings' && <NxCard className="language-summary">
@@ -252,7 +251,7 @@ function PageContent({ id, locale }: { id: Exclude<AdminIconName, 'overview'>; l
       <div className="card-heading">
         <div><h2>{t(text.sample)}</h2><p role="status">{number.format(results.length)}</p></div>
         <label className="search-field">
-          <Search size={17} aria-hidden="true" />
+          <Icon name="search" size={17} />
           <span className="sr-only">{t(text.filter)}</span>
           <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t(text.filter)} />
         </label>
@@ -276,8 +275,8 @@ function PageContent({ id, locale }: { id: Exclude<AdminIconName, 'overview'>; l
       />)}</div>
     </NxCard>}
     {id === 'updates' && <NxCard className="related-actions">
-      <a href="#deployments"><ArrowUpRight size={18} aria-hidden="true" />{t(pages.deployments.title)}</a>
-      <a href="#rollback"><ArrowDownRight size={18} aria-hidden="true" />{t(pages.rollback.title)}</a>
+      <a href="#deployments"><Icon name="deploy" size={18} />{t(pages.deployments.title)}</a>
+      <a href="#rollback"><Icon name="restore" size={18} />{t(pages.rollback.title)}</a>
     </NxCard>}
   </div>;
 }

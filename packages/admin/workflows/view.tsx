@@ -1,3 +1,4 @@
+import { Icon } from '@nexvary/icons';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button, Checkbox, ConfirmAction, Input, Select, Textarea } from '@nexvary/ui';
 import {
@@ -196,7 +197,7 @@ function WorkflowSession({ workflow, scope, client, locale }: Props) {
       <ContentEditor key={`${article.id}:${article.version}`} selected={article} history={data.revisions[article.id] ?? []} text={text} submit={submit} /></>;
   }
   return <section aria-label={text[workflow]} lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
-    <h2>{text[workflow]}</h2>
+    <h2><Icon name={({ roles: 'roles', settings: 'settings', content: 'book' } as const)[workflow]} size={20} /> {text[workflow]}</h2>
     <p><bdi>{organization}</bdi> / <bdi>{workspace}</bdi></p>
     {loadError && <p role="alert">{text[loadError]} <Button onClick={() => setRevision((n) => n + 1)}>{text.retry}</Button></p>}
     {loading && <p role="status">{text.loading}</p>}

@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
 import { FullscreenButton } from '../../../packages/admin/fullscreen';
-import { Bell, Building2, Keyboard, UserRound } from 'lucide-react';
+import { Icon } from '@nexvary/icons';
 import { AppearanceSettings } from './appearance';
 import { l, type Locale } from './catalog';
 import type { Appearance } from '../../../packages/tokens/preferences';
@@ -71,7 +71,7 @@ export function ToolbarControls({ locale, context, onContext, appearance, onAppe
   const workspaces = Object.entries(organizations[context.org].workspaces);
 
   return <>
-    <ControlDialog label={t(labels.controls)} close={t(labels.close)} icon={<Building2 aria-hidden="true" size={17} />}>
+    <ControlDialog label={t(labels.controls)} close={t(labels.close)} icon={<Icon name="building" size={17} />}>
       <div className="control-stack">
         <label>{t(labels.org)}
           <select value={context.org} onChange={(event) => {
@@ -87,19 +87,19 @@ export function ToolbarControls({ locale, context, onContext, appearance, onAppe
         <AppearanceSettings locale={locale} value={appearance} onChange={onAppearance} />
         {extraSettings}
         <details>
-          <summary><Keyboard aria-hidden="true" size={16} /> {t(labels.keyboard)}</summary>
+          <summary><Icon name="keyboard" size={16} /> {t(labels.keyboard)}</summary>
           <div>{t(labels.shortcut)} <kbd dir="ltr">Ctrl/⌘ + K</kbd></div>
         </details>
         <FullscreenButton enter={t(labels.fullscreen)} exit={t(labels.exitFullscreen)} unavailable={t(labels.fullscreenError)} />
       </div>
     </ControlDialog>
-    <ControlDialog label={t(labels.notifications)} close={t(labels.close)} icon={<Bell aria-hidden="true" size={17} />}>
+    <ControlDialog label={t(labels.notifications)} close={t(labels.close)} icon={<Icon name="bell" size={17} />}>
       <div className="control-stack">
         <p>{t(labels.notification)}</p>
         <button type="button" className="icon-button" onClick={() => setRead(true)} disabled={read}>{t(read ? labels.readStatus : labels.read)}</button>
       </div>
     </ControlDialog>
-    <ControlDialog label={t(labels.profile)} close={t(labels.close)} icon={<UserRound aria-hidden="true" size={17} />}>
+    <ControlDialog label={t(labels.profile)} close={t(labels.close)} icon={<Icon name="user" size={17} />}>
       <div className="control-stack">
         <p>{t(labels.profileName)}</p>
         <p><bdi>owner@example.invalid</bdi></p>

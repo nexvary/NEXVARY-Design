@@ -1,6 +1,6 @@
 {
   "name": "@nexvary/forms",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "private": true,
   "type": "module",
   "files": [
@@ -18,8 +18,8 @@
     "**/*.css"
   ],
   "dependencies": {
-    "@nexvary/i18n": "1.0.0-rc.1",
-    "@nexvary/ui": "1.0.0-rc.1"
+    "@nexvary/i18n": "1.0.0-rc.2",
+    "@nexvary/ui": "1.0.0-rc.2"
   },
   "peerDependencies": {
     "react": "^19.2.0"

@@ -347,6 +347,7 @@ test('connected diagnostics renders all twelve bilingual categories and distingu
       await run.click();
       const row = page.getByRole('listitem').filter({ hasText: item[locale] });
       await expect(row).toContainText(locale === 'ar' ? 'غير متاح' : 'Unavailable');
+      await expect(row.locator('svg[data-icon] linearGradient')).toHaveCount(2);
     }
     await page.getByRole('button', { name: locale === 'ar' ? 'الفحص عبر وكيل' : 'Agent-Based Inspection' }).click();
     await expect(chooser.locator('option[value="service-inventory"]')).toHaveCount(0);

@@ -10,6 +10,7 @@ test('catalog renders all thirty-four configured administrative templates with s
   for (const option of options) {
     await menu.selectOption(option.id);
     await expect(card.getByRole('heading', { level: 2, name: option.title, exact: true })).toBeVisible();
+    await expect(card.locator('h2 svg[data-icon] linearGradient')).toHaveCount(2);
     await expect(card.getByText('Local example fixtures')).toBeVisible();
     await expect(card.getByText('Simulated data', { exact: true })).toBeVisible();
   }

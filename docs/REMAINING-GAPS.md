@@ -4,7 +4,7 @@
 
 - **Implementation** has 347 of 347 applicable criteria delivered within the library and its delivery tooling. The [acceptance matrix](ACCEPTANCE-MATRIX.md) records the scope and evidence by criterion.
 - **Engineering verification** has 348 of 348 criteria verified, including all 54 critical criteria. The [accessibility review](ACCESSIBILITY-PERFORMANCE-REVIEW.md) records the representative manual and automated coverage.
-- **Release readiness** uses the `v1.0.0-rc.1` workflow artifact for draft review. The [readiness matrix](RELEASE-READINESS-MATRIX.md) records the gates for review and official publication.
+- **Release readiness** uses the `v1.0.0-rc.2` workflow artifact for draft review. The [readiness matrix](RELEASE-READINESS-MATRIX.md) records the gates for review and official publication.
 
 ## Production and external qualification
 

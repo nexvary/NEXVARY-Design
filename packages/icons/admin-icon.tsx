@@ -1,21 +1,18 @@
-import {
-  Activity, Archive, ArrowRightLeft, Bell, Box, Command, FileText, Fingerprint,
-  Globe2, Info, KeyRound, LayoutGrid, ScrollText, Settings, Shield, Smartphone,
-  SquareTerminal, UploadCloud, Users,
-} from 'lucide-react';
+import { Icon, type IconName } from './icon';
 
 const icons = {
-  overview: LayoutGrid, command: Shield, users: Users, identity: Fingerprint,
-  sessions: Smartphone, audit: ScrollText, content: FileText, languages: Globe2,
-  deployments: UploadCloud, updates: Box, rollback: Archive, redirects: ArrowRightLeft,
-  settings: Settings, login: KeyRound, mfa: Command, passkeys: Fingerprint,
-  password: KeyRound, support: Bell, work: SquareTerminal, scanning: Activity, developer: Info, diagnostics: SquareTerminal, components: Box, tables: LayoutGrid, charts: Activity, "identity-preview": Fingerprint, templates: LayoutGrid, documentation: FileText, "update-preview": Box,
-};
+  overview: 'dashboard', command: 'shield', users: 'users', identity: 'fingerprint',
+  sessions: 'device', audit: 'audit', content: 'file', languages: 'language',
+  deployments: 'deploy', updates: 'package', rollback: 'restore', redirects: 'redirect',
+  settings: 'settings', login: 'key', mfa: 'mfa', passkeys: 'fingerprint', password: 'lock',
+  support: 'bell', work: 'folder', scanning: 'pulse', developer: 'info', diagnostics: 'terminal',
+  components: 'layers', tables: 'table', charts: 'analytics', 'identity-preview': 'fingerprint',
+  templates: 'dashboard', documentation: 'book', 'update-preview': 'package',
+} as const satisfies Record<string, IconName>;
 
 export type AdminIconName = keyof typeof icons;
 export const adminIconNames = Object.keys(icons) as AdminIconName[];
 
 export function AdminIcon({ name, size = 18 }: { name: AdminIconName; size?: number }) {
-  const Icon = icons[name];
-  return <Icon aria-hidden="true" size={size} strokeWidth={1.7} />;
+  return <Icon name={icons[name]} size={size} />;
 }

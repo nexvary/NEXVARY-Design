@@ -8,9 +8,9 @@
 | Signed package and consumer workflows | SHA-256, CycloneDX SBOM, signed update exercises and generated consumer applications | Engineering review build |
 | Full library engineering verification | [Verification report](VERIFICATION-REPORT.md) and [accessibility review](ACCESSIBILITY-PERFORMANCE-REVIEW.md) | 348 of 348 verified, including the representative manual accessibility assessment P12.07. |
 | Production adapter qualification | Application-specific identities, data, authorization and deployment workflows | Tracked separately from library acceptance |
-| v1.0.0-rc.1 | Library readiness gates, including P12.07, and successful verification at the candidate SHA | Review artifact |
+| v1.0.0-rc.2 | Regression gates at the candidate SHA and private review of the full-color icon system | Review artifact. Icon approval pending. |
 | Official publication | Release gates and owner approval | Pending |
 
 The library evidence uses independent consumer applications. It covers all 34 administrative templates, table selection and print, chart geometry and freshness, service-backed identity and release workflows, and managed installer replacement and restoration. The production adapter review applies separately when an application adopts the library.
 
-The `v1.0.0-rc.1` workflow artifact provides the installer, ten libraries, notices, SHA-256 and the SBOM. The [intentional regression evidence](https://github.com/nexvary/NEXVARY-Design/actions/runs/47752127532/artifacts/16029944968) demonstrates the existing regression gates.
+The `v1.0.0-rc.2` workflow artifact provides the installer, ten libraries, notices, SHA-256 and the SBOM. The [intentional regression evidence](https://github.com/nexvary/NEXVARY-Design/actions/runs/47752127532/artifacts/16029944968) demonstrates the existing regression gates.

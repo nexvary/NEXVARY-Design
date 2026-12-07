@@ -1,3 +1,4 @@
+import { Icon, type IconName } from '@nexvary/icons';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Button, ErrorState, Input, OTPInput, PasswordInput } from '@nexvary/ui';
 import { NxCard, StatusBadge } from '@nexvary/ui';
@@ -8,6 +9,11 @@ export const authFlows = [
 ] as const;
 
 export type AuthFlow = typeof authFlows[number];
+const flowIcons = {
+  login: 'key', logout: 'external-link', forgot: 'mail', reset: 'restore', change: 'lock', 'verify-email': 'certificate',
+  'enroll-mfa': 'mfa', 'challenge-mfa': 'mfa', passkeys: 'fingerprint', recovery: 'restore', 'access-denied': 'shield', locked: 'lock',
+} as const satisfies Record<AuthFlow, IconName>;
+
 export type AuthLocale = 'en' | 'ar';
 export type AuthResult =
   | { state: 'accepted' | 'denied' | 'retry' | 'challenge' | 'expired' | 'invalid' | 'pending-verification' | 'verified' | 'canceled' }
@@ -125,7 +131,7 @@ function ActiveAuthFlow({ flow, locale, preview = false, adapter, enrollmentInfo
 
   const timestamp = result?.state === 'locked' && result.until ? new Date(result.until) : undefined;
   return <NxCard className="nx-auth-card">
-    <h2>{t[flow]}</h2>
+    <h2><Icon name={flowIcons[flow]} size={20} /> {t[flow]}</h2>
     {preview && <StatusBadge>{t.preview}</StatusBadge>}
     {!connected && <p className="description">{t.missing}</p>}
     {flow === 'enroll-mfa' && enrollmentInformation}

@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type MouseEvent, type ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { Icon } from '@nexvary/icons';
 
 export type AdminLink = {
   id: string;
@@ -61,7 +61,7 @@ function NavRow({ link, active, collapsed, onNavigate }: {
       {link.badge && !collapsed && <span className="nav-count" aria-hidden="true">{link.badge.value}</span>}
       {children.length > 0 && !collapsed && <button type="button" className="nav-disclosure" aria-label={link.label}
         aria-expanded={shown} aria-controls={panelId} onClick={() => setExpanded(!shown)}>
-        <ChevronDown size={15} aria-hidden="true" />
+        <Icon name="chevron-down" size={15} />
       </button>}
     </div>
     {children.length > 0 && !collapsed && <ul id={panelId} className="nav-children" hidden={!shown}>

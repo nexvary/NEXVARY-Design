@@ -4,7 +4,7 @@ The engineering series applies the official assets, closes previously implemente
 
 ## Release decision
 
-**v1.0.0-rc.1 is the review candidate.** Official publication requires owner approval. The candidate directory includes ten library tarballs, the installer, version and source commit metadata, release notes, distribution hashes and a CycloneDX SBOM.
+**v1.0.0-rc.2 is the review candidate.** Official publication is on hold pending owner approval of the full-color icon system. The candidate directory includes ten library tarballs, the installer, version and source commit metadata, release notes, distribution hashes and a CycloneDX SBOM.
 
 The [acceptance matrix](ACCEPTANCE-MATRIX.md) records 347 of 347 applicable implementation criteria and 348 of 348 engineering criteria, including all 54 critical criteria. The [verification report](VERIFICATION-REPORT.md) links the browser, package, authorization and release evidence. The representative manual accessibility assessment with Orca closes P12.07 in the reference application. See the [readiness gates](RELEASE-READINESS-MATRIX.md) for the release decision.
 

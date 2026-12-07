@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Clock3 } from 'lucide-react';
+import { Icon } from '@nexvary/icons';
 
 export type ClockOptions = {
   visible: boolean;
@@ -91,7 +91,7 @@ function RunningClock({ locale, options, server }: {
   const serverNow = resolveServerTime(server, now);
   const instant = new Date(now);
   return <div className="nx-clock">
-    <Clock3 size={16} aria-hidden="true" />
+    <Icon name="clock" size={16} />
     <div>
       <span>{copy[locale].local} · <bdi>{zone}</bdi></span>
       <time dateTime={instant.toISOString()}><bdi>{timer.format(instant)}</bdi></time>
