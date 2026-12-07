@@ -54,11 +54,11 @@ No candidate is installed by the showcase or local runner.
 
 The optional `network-baseline` preset accepts a bounded JSON file selected by an authorized local operator. Supply `expectedTcpPorts`, an aggregate `firewall` snapshot with `inboundDefault` (`deny`, `allow` or `unknown`) and `ruleCount`, and `tlsCertificates` with local public PEM certificates. A missing firewall snapshot can be expressed as `null`. The runner reads the current Linux TCP tables and compares listener ports with the approved list. It checks public certificate validity dates offline. Output contains only counts, the default-policy category, and whether the supplied inputs leave coverage incomplete. Supply either the operator-approved aggregate `firewall` or a native nftables JSON snapshot as `firewallExport`. The offline parser counts direct input-chain rules and checks IPv4 and IPv6 default-policy coverage. It does not interpret rule expressions, jumps or host reachability. Certificate results cover dates alone. This preset opens no network connections and runs no shell commands.
 
-The research inventory for P06A.11 contains eleven candidates. The existing criterion keeps its ID. Qualification still requires isolated measurements and tool-specific licensing review before redistribution.
+The research inventory for P06A.11 contains eleven candidates. The existing criterion keeps its ID. The selected lab measurements are below. Redistribution still requires tool-specific licensing review.
 
 ### Selected tool measurement
 
-YARA was selected for a one-shot file-rule experiment. The BSD-3-Clause engine permits optional use subject to its notices and any independent conditions attached to redistributed rules and bindings. It remains outside the runtime dependencies and received no production files. The other ten tools remain documented candidates.
+YARA was selected for a one-shot file-rule experiment. The BSD-3-Clause engine permits optional use subject to its notices and any independent conditions attached to redistributed rules and bindings. It remains outside the runtime dependencies and received no production files. The structured-query experiment below covers osquery. The remaining nine tools are documented candidates.
 
 The experiment used `yara-python==4.5.4` in a disposable Python 3.12 environment on Linux x86-64 as UID 1000. It compiled a rule matching a synthetic ASCII marker at byte offset zero, then scanned each of three 1 MiB synthetic files 20 times per run with a two-second timeout per match. The expected fixture and one benign near-match both began with the marker. The clean control did not. Three independent process runs measured wall-clock and process CPU with `perf_counter` and `getrusage`, peak RSS with `ru_maxrss`, and physical bytes with the `read_bytes` and `write_bytes` counters in `/proc/self/io`. Scan timing excluded fixture creation and rule compilation.
 
@@ -105,3 +105,20 @@ The `ssh-baseline` preset continues to accept a list of approved public-key fing
 | Firewall configuration | Approved aggregate or native-format nftables export, evaluated offline. Automatic collection and complete rule interpretation remain open |
 | TLS configuration | Offline validity dates for locally supplied public certificates. Live endpoint and broader policy qualification remain open |
 | Software integrity and malware indicators | Bounded approved-file integrity and a separate synthetic YARA lab measurement. Software inventory and broader classifier coverage remain open |
+
+### Selected structured-query measurement
+
+The second experiment used the upstream osquery 5.24.1 Linux x86-64 binary. SHA-256 of the downloaded archive was `31435ee69c43449eba612d0f3df3f2bccfe59805ab9a14fadc550bdc34814f2e`, matching the digest in the upstream release. It ran as UID 1000 in the isolated workspace with ephemeral storage, logging, events and extensions disabled. It used a SQL `VALUES` fixture containing one approved privileged account, one unexpected privileged account and one ordinary account. No operating-system tables or product data were queried. It remains optional and outside distribution. Redistribution would require a selected upstream license, required notices and an independent review of bundled dependencies.
+
+Each of three runs measured one fresh invocation with an eight-second lab timeout. Process resource accounting used `getrusage(RUSAGE_CHILDREN)`. Reported I/O counters are block input and output operations credited by the OS.
+
+| Measure | Observed across three runs |
+| --- | --- |
+| Invocation duration | 240.64–257.23 ms |
+| Process CPU time | 40.25–56.46 ms |
+| Process CPU relative to wall time | 16.7–21.9% |
+| Peak RSS | 43,912–44,240 KiB |
+| Block I/O | 0–16 input operations and 48–64 output operations |
+| Classification | The UID-only rule flagged two rows, including the approved one. Comparing the fixture approval reduced the review count to one. |
+
+For routine diagnostics, the candidate use is a bounded local query pack with explicit tables and an approved account baseline. Central telemetry or privileged tables would change the privacy and resource profile. The measured queries qualify only these controlled conditions.
