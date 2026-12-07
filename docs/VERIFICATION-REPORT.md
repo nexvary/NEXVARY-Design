@@ -68,3 +68,9 @@ The approved official-site seal decodes from a local 256×256 WebP, has alternat
 ## P11 documentation verification
 
 All 59 Chromium tests passed during the documentation milestone. The two targeted documentation checks passed again after the live-token observer refinement. They cover preview width and direction, theme and token values, icon filtering, install instructions, copy feedback and independent integration links.
+
+## P12 quality verification
+
+The pinned Playwright Linux container passed 177 functional tests, 59 each in Chromium, Firefox and WebKit. Two deliberate Chromium snapshot checks were compared separately against the reviewed desktop Overview and Arabic mobile About baselines. The functional matrix excludes the two visual tests for each browser.
+
+Five Node diagnostics tests passed, including reader limits and symbolic-link rejection using synthetic temporary inputs. Entry JavaScript was 77,948 gzip bytes (limit 97,280), and the lazy charts chunk was 140,665 gzip bytes (limit 174,080). Full manual accessibility review and background image/runtime profiling remain open.
