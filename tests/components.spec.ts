@@ -177,6 +177,18 @@ test('native select preserves keyboard choice and accepts selection after touch 
   } finally { await context.close(); }
 });
 
+test('native select changes selection by keyboard and keeps it after tabbing away', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Native popup keyboard automation is exercised in Chromium.');
+  await page.goto('/#components');
+  const selection = page.getByRole('combobox', { name: 'Department' });
+  await selection.focus();
+  await selection.press('ArrowDown');
+  await expect(selection).toHaveValue('engineering');
+  await selection.press('Tab');
+  await expect(selection).not.toBeFocused();
+  await expect(selection).toHaveValue('engineering');
+});
+
 test('single date field retains one complete date and rejects an invalid calendar day', async ({ page }) => {
   await page.goto('/#components');
   const date = page.getByLabel('Single date');
