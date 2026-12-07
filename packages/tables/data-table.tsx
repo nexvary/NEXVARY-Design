@@ -6,6 +6,7 @@ import {
   type PaginationState, type RowSelectionState, type SortingState, type VisibilityState,
 } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
+import { normalizeSearch, numberFormat } from '../i18n';
 import { Checkbox } from '../ui';
 import { makeCsv, saveDataset, type ExportDataset } from './export';
 
@@ -46,10 +47,6 @@ const defaults = {
   search: '', filters: [], pagination: { pageIndex: 0, pageSize: 10 }, sorting: [],
 } satisfies TableQuery;
 
-function normalize(value: unknown) {
-  return String(value ?? '').normalize('NFKD').toLowerCase().replace(/[\p{M}\u0640]/gu, '').trim();
-}
-
 export function DataTable<T>({ locale, labels, columns, getId, records, loadPage, renderFilters, rowDetails, savedViewKey, virtual,
   bulk, exportData }: Props<T>) {
   const [query, setQuery] = useState<TableQuery>(defaults);
@@ -66,7 +63,7 @@ export function DataTable<T>({ locale, labels, columns, getId, records, loadPage
   const parent = useRef<HTMLDivElement>(null);
   const detailsRegion = useRef<HTMLElement>(null);
   const detailsTrigger = useRef<HTMLButtonElement>(null);
-  const number = new Intl.NumberFormat(locale);
+  const number = numberFormat(locale);
 
   useEffect(() => {
     if (!loadPage) return;
@@ -112,7 +109,7 @@ export function DataTable<T>({ locale, labels, columns, getId, records, loadPage
     onColumnOrderChange: (next) => setView((state) => ({ ...state, order: typeof next === 'function' ? next(state.order) : next })),
     onColumnSizingChange: (next) => setView((state) => ({ ...state, sizing: typeof next === 'function' ? next(state.sizing) : next })),
     onRowSelectionChange: setSelected,
-    globalFilterFn: (row, column, value) => normalize(row.getValue(column)).includes(normalize(value)),
+    globalFilterFn: (row, column, value) => normalizeSearch(row.getValue(column), locale).includes(normalizeSearch(value, locale)),
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),

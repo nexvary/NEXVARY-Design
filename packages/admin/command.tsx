@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { Search, X } from 'lucide-react';
+import { normalizeSearch } from '../i18n';
 import { flattenNavigation, type AdminGroup } from './navigation';
 
 export type CommandLabels = {
@@ -8,10 +9,6 @@ export type CommandLabels = {
   empty: string;
   close: string;
 };
-
-function searchable(value: string) {
-  return value.normalize('NFKD').toLowerCase().replace(/[\p{M}\u0640]/gu, '').trim();
-}
 
 export function AdminCommand({ groups, labels, onNavigate }: {
   groups: readonly AdminGroup[];
@@ -23,7 +20,7 @@ export function AdminCommand({ groups, labels, onNavigate }: {
   const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const links = flattenNavigation(groups.flatMap((group) => group.links));
-  const visible = links.filter((link) => searchable(link.label).includes(searchable(query)));
+  const visible = links.filter((link) => normalizeSearch(link.label).includes(normalizeSearch(query)));
 
   function open() {
     dialog.current?.showModal();

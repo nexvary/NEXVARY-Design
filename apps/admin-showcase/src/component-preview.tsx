@@ -8,6 +8,7 @@ import {
   LoadingState, MultiSelect, OTPInput, PasswordInput, Popover, Progress, Radio, SearchBox, Select, Sheet, Skeleton,
   Slider, Stepper, Switch, Tabs, Textarea, Timeline, Toast, Tooltip, TreeView,
 } from '../../../packages/ui';
+import { validationMessage } from '../../../packages/i18n';
 import { type Locale } from './catalog';
 
 const language = {
@@ -15,7 +16,7 @@ const language = {
     fields: 'Fields', overlays: 'Overlays', feedback: 'Feedback', input: 'Sample name', text: 'Notes', select: 'Department',
     design: 'Design', engineering: 'Engineering', roles: 'Available teams', radio: 'Primary team',
     check: 'Mark for review', toggle: 'Show sample data', slider: 'Display level', search: 'Search examples',
-    date: 'Single date', range: 'Date range', start: 'Start date', end: 'End date', invalidRange: 'End date must follow the start date.',
+    date: 'Single date', range: 'Date range', start: 'Start date', end: 'End date',
     password: 'Sample password', show: 'Show password', hide: 'Hide password', otp: 'Sample code', file: 'Upload text file',
     badFile: 'Choose a text file no larger than 4 KB.', dialog: 'Open dialog', drawer: 'Open drawer', sheet: 'Open sheet',
     title: 'Sample details', preview: 'This interaction uses sample data.', close: 'Close', tooltip: 'Focusable tooltip',
@@ -30,7 +31,7 @@ const language = {
     fields: 'الحقول', overlays: 'النوافذ والقوائم', feedback: 'الحالات', input: 'اسم تجريبي', text: 'ملاحظات', select: 'القسم',
     design: 'التصميم', engineering: 'الهندسة', roles: 'الفرق المتاحة', radio: 'الفريق الرئيسي',
     check: 'عيّن للمراجعة', toggle: 'اعرض البيانات التجريبية', slider: 'مستوى العرض', search: 'ابحث في الأمثلة',
-    date: 'تاريخ واحد', range: 'نطاق التاريخ', start: 'تاريخ البداية', end: 'تاريخ النهاية', invalidRange: 'يجب أن يلي تاريخ النهاية تاريخ البداية.',
+    date: 'تاريخ واحد', range: 'نطاق التاريخ', start: 'تاريخ البداية', end: 'تاريخ النهاية',
     password: 'كلمة مرور تجريبية', show: 'اعرض كلمة المرور', hide: 'أخفِ كلمة المرور', otp: 'رمز تجريبي', file: 'أرفق ملفًا نصيًا',
     badFile: 'اختر ملفًا نصيًا بحجم لا يتجاوز ٤ كيلوبايت.', dialog: 'افتح النافذة', drawer: 'افتح القائمة الجانبية', sheet: 'افتح اللوحة',
     title: 'تفاصيل تجريبية', preview: 'تستخدم هذه الواجهة بيانات تجريبية.', close: 'إغلاق', tooltip: 'تلميح قابل للتركيز',
@@ -77,7 +78,7 @@ export function ComponentPreview({ locale }: { locale: Locale }) {
       <Card className="nx-demo-card">
         <DatePicker label={t.date} />
         <DateRangePicker legend={t.range} startLabel={t.start} endLabel={t.end}
-          value={range} onChange={setRange} rangeError={t.invalidRange} />
+          value={range} onChange={setRange} rangeError={validationMessage(locale, 'dateOrder')!} />
         <Calendar mode="single" dir={dir} locale={locale === 'ar' ? ar : enUS} selected={date} onSelect={setDate} />
       </Card>
       <Card className="nx-demo-card">

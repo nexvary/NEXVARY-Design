@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { dateFormat, normalizeSearch, numberFormat } from '../../../packages/i18n';
 import type { ColumnDef, ColumnFiltersState } from '@tanstack/react-table';
 import { DataTable, type TableQuery } from '../../../packages/tables/data-table';
 import { NxCard, StatusBadge } from '../../../packages/ui/primitives';
@@ -43,13 +44,12 @@ function filterValue(filters: ColumnFiltersState, id: string) {
 }
 
 function filterAccounts(accounts: Account[], query: TableQuery) {
-  const normalized = (value: string) => value.normalize('NFKD').toLowerCase().replace(/[\p{M}\u0640]/gu, '').trim();
-  const search = normalized(query.search);
+  const search = normalizeSearch(query.search);
   const status = filterValue(query.filters, 'status');
   const range = (filterValue(query.filters, 'date') ?? {}) as DateFilter;
   const items = accounts.filter((account) => (
     (!status || account.status === status) && includesDate(account.date, range) &&
-    Object.values(account).some((value) => normalized(value).includes(search))
+    Object.values(account).some((value) => normalizeSearch(value).includes(search))
   ));
   const [sort] = query.sorting;
   if (!sort || !['account', 'status', 'date'].includes(sort.id)) return items;
@@ -63,8 +63,8 @@ export function TablePreview({ locale }: { locale: Locale }) {
   const [virtual, setVirtual] = useState(false);
   const [grant, setGrant] = useState(false);
   const [archived, setArchived] = useState<ReadonlySet<string>>(() => new Set());
-  const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
-  const dates = useMemo(() => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }), [locale]);
+  const number = useMemo(() => numberFormat(locale), [locale]);
+  const dates = useMemo(() => dateFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }), [locale]);
   const records = useMemo<Account[]>(() => Array.from({ length: 168 }, (_, index): Account => ({
     id: `demo-${index + 1}`,
     account: locale === 'ar' ? `حساب تجريبي ${number.format(index + 1)}` :
