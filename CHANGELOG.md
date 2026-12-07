@@ -27,3 +27,4 @@
 - F05 adds installer profiles, configurable clock and identity, and durable no-overwrite installation recovery.
 - F06 adds signed central release discovery, staged activation, consumer verification and rollback.
 - F07 ships styles with the chart package and verifies six analytics profiles using installed tarballs.
+- F08 adds keyboard scrolling for overflowing data tables and runtime chart loading measurements.

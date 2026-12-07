@@ -52,3 +52,5 @@ F05 adds selectable installer profiles, clock and authentication configuration a
 F06 verifies signed central update proposals and exercises the install, migrate, verify and rollback cycle in two isolated consumers. The installed Update Center can show application-owned release availability; production signing and rollout remain owner-controlled.
 
 F07 renders the installed ChartCard and its shipped styles in six product-shaped fixtures. All fifteen P10 package and integration criteria now have documented verification.
+
+F08 adds a focusable scroll region for overflowing tables and records a constrained runtime review. Manual assistive technology and physical device qualification remain open.
