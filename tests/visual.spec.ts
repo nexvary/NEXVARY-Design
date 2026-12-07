@@ -25,3 +25,14 @@ test('Arabic mobile About baseline', async ({ page }) => {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await expect(page).toHaveScreenshot('developer-mobile-rtl.png', { animations: 'disabled' });
 });
+
+test('daytime Overview brand artwork', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 980 });
+  await page.clock.setFixedTime(new Date('2025-06-30T12:34:00Z'));
+  const image = page.waitForResponse((response) => response.url().includes('nexvary-day-background-1920'));
+  await page.goto('/?theme=light');
+  expect((await image).ok()).toBeTruthy();
+  await expect(page.getByRole('heading', { name: 'Overview', level: 1 })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await expect(page).toHaveScreenshot('overview-day.png', { animations: 'disabled' });
+});

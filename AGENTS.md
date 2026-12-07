@@ -32,7 +32,7 @@ Build a reusable, bilingual administrative design system for NEXVARY products. P
 ## Supplemental identity, diagnostics, and installation scope
 
 - P00 is closed. Start from a verified destination revision. The original reference may remain private. Keep all existing reviews draft until approved.
-- Derive About the Developer and platform links from one bilingual configuration with approved destinations. Use only artwork explicitly approved for redistribution. Missing source artwork and approvals remain BLOCKED in the matrix.
+- Derive About the Developer and platform links from one bilingual configuration with approved destinations. Use only artwork explicitly approved for redistribution. Verify artwork against the pinned receipt and [asset manifest](docs/BRAND-ASSET-MANIFEST.md). Keep full-resolution reference originals in owner-controlled storage.
 - Default templates include About, a separately rendered clock and support for an approved local background. Keep accessibility preferences, offline operation, and safe local persistence.
 - Keep optional diagnostics, local engine and trusted agent outside the core UI dependency graph. Accept typed operation IDs only, no arbitrary command input. Diagnostics inspect explicitly authorized environments; enforce authorization, tenant isolation and bounded, read-only behavior on the backend. Default to no remote telemetry, no memory capture and no collection of secrets.
 - The P14 installer uses a dry run, validates compatibility and preserves existing files. Back up changes and make recovery reproducible. Central updates must honor version and artifact integrity, with a reviewed rollback.

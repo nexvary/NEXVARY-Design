@@ -1,3 +1,5 @@
+@import './brand.css';
+
 .admin-shell { display: grid; grid-template-columns: 238px minmax(0, 1fr); min-block-size: 100dvh; background: var(--nx-background); color: var(--nx-text); }
 .admin-shell[data-collapsed="true"] { grid-template-columns: 76px minmax(0, 1fr); }
 .admin-workspace { min-inline-size: 0; }

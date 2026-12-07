@@ -173,6 +173,7 @@ Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin 
     "company.ts",
     "developer-about.tsx",
     "nexvary-corporate-seal.webp",
+    "NEXVARY-BRAND.txt",
   ]) {
     files.set(name, await readFile(join(dist, name)));
   }

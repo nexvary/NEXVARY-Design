@@ -7,7 +7,7 @@
 
 ## Supplemental directive
 
-The verified starting revision is `79ecac1426f740e66f1d7581e5b66c4b0657f962` (draft PR #3). The continuation covers company identity, background configuration and the clock independently of original application code. The approved official-site seal is now embedded. The two background files remain BLOCKED pending downloadable originals. Optional diagnostics, security tooling, agent acceptance, P14 and central updates have their own gates in the matrix.
+The verified starting revision is `79ecac1426f740e66f1d7581e5b66c4b0657f962` (draft PR #3). The continuation covers company identity, background configuration and the clock independently of original application code. F00 integrates the owner-supplied day and night backgrounds and replaces the earlier official-site seal with the owner-supplied corporate seal. Optional diagnostics, security tooling, agent acceptance, P14 and central updates have their own gates in the matrix.
 
 The supplemental diagnostics draft adds the optional browser module and an initial four-check Linux runner. The local engine is fixture-verified. Connected agents, production authorization, report lifecycle, and other inspection categories remain tracked.
 
@@ -35,4 +35,4 @@ P13 adds [release engineering](RELEASE-ENGINEERING.md), a GitHub Actions verific
 
 P14 adds the [Universal Admin Installer](INSTALLER.md), isolated integrations and a signed release verifier. The implementation is [draft PR #18](https://github.com/nexvary/NEXVARY-Design/pull/18) at `3d865d402398bba705a253f2a80b170fe349797f`. See the [workflow runs](https://github.com/nexvary/NEXVARY-Design/actions?query=branch%3Aengineering%2Fp14-installer).
 
-**Release decision: NO-GO for stable.** The two background assets are deferred by the owner. Complete production service integrations, expanded diagnostics with authorized agents, central distribution and consumer migrations, manual accessibility and remaining acceptance cases before reconsidering stable.
+**Release decision: NO-GO for stable.** Complete production service integrations, expanded diagnostics with authorized agents, central distribution and consumer migrations, manual accessibility and remaining acceptance cases before reconsidering stable.

@@ -351,25 +351,6 @@ td:first-of-type { max-inline-size: 29ch; }
   .nx-clock { flex-wrap: wrap; }
 }
 
-.admin-workspace {
-  --nx-graphic-image: var(--nx-night-image);
-  --nx-graphic-strength: 16%;
-  background-image: linear-gradient(
-    color-mix(in srgb, var(--nx-background) calc(100% - var(--nx-graphic-strength)), transparent),
-    color-mix(in srgb, var(--nx-background) calc(100% - var(--nx-graphic-strength)), transparent)
-  ), var(--nx-graphic-image);
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-position: center;
-}
-:root[data-theme="light"] .admin-workspace { --nx-graphic-image: var(--nx-day-image); }
-:root[data-background="strong"] .admin-workspace { --nx-graphic-strength: 30%; }
-:root[data-background="off"] .admin-workspace,
-:root[data-contrast="high"] .admin-workspace { background-image: none; }
-@media (forced-colors: active), (prefers-contrast: more) {
-  .admin-workspace { background-image: none; }
-}
-
 .diagnostic-stack, .diagnostic-card { display: grid; gap: var(--nx-space-3); }
 .diagnostic-card { justify-items: start; padding: var(--nx-space-4); font-size: var(--nx-text-sm); }
 .diagnostic-modes, .diagnostic-summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nx-space-2); }

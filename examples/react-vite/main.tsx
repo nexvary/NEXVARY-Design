@@ -8,6 +8,11 @@ import '@nexvary/tokens/theme.css';
 import '@nexvary/admin/styles.css';
 import '@nexvary/ui/styles.css';
 
+// A product can point the shell to its own assets under the same origin.
+const backgroundImages = new URLSearchParams(location.search).has('productBrand')
+  ? { day: '/product/day.webp', night: '/product/night.webp' }
+  : undefined;
+
 function Demo() {
   const [active, setActive] = useState('workspace');
   const routes = [
@@ -16,7 +21,7 @@ function Demo() {
   ];
   return <AdminShell brand={<strong>Workspace sample</strong>} groups={[{ label: 'Workspace', links: routes }]}
     title={routes.find((route) => route.id === active)?.label ?? 'Workspace'} navigation={{ active, navigate: setActive }}
-    navigationLabel="Workspace navigation" closeLabel="Close" skipLabel="Skip to content">
+    backgroundImages={backgroundImages} navigationLabel="Workspace navigation" closeLabel="Close" skipLabel="Skip to content">
     <h1>{active === 'settings' ? 'Display settings' : 'Sample workspace'}</h1>
     <Card><Input label="Sample title" defaultValue="Workspace" /></Card>
   </AdminShell>;

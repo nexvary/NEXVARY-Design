@@ -31,3 +31,9 @@ Products can layer custom properties over the default style sheet using product 
 The showcase layout changes at 560px, 850px and 1120px. These thresholds are also exported for consumers from `packages/tokens/preferences.ts`. Native CSS media queries use numeric values because standard custom properties cannot be read in a media condition. High contrast increases border prominence and focus width while preserving the active theme. Reduced motion follows operating system preferences and can also be enabled locally. Forced colors use platform focus and border colors.
 
 Playwright exercises all four theme selections, samples color contrast using Axe, and checks Arabic display, persistence, high contrast, and operating-system motion and forced-color preferences.
+
+## Official artwork
+
+The shared admin stylesheet loads the official day artwork for `light` and the night artwork for the dark palettes. It selects one width using viewport breakpoints. In system mode the effective palette follows the OS. The workspace layer has no animation, honors intensity settings, and is suppressed when high contrast or forced colors are active.
+
+Products that use a different approved image can pass a root-relative or document-relative local WebP or AVIF path for either `AdminShell.backgroundImages` slot. The other slot uses the official default. Keep these assets deployable from that product's own origin. See the [asset manifest](BRAND-ASSET-MANIFEST.md) and [visual verification](BRAND-VISUAL-VERIFICATION.md).

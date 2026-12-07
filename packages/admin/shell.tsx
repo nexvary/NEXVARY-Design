@@ -54,7 +54,7 @@ export function AdminShell(props: ShellProps) {
   />;
 
   function backgroundUrl(path?: string) {
-    if (!path || !/^(?:\.\/|\/(?!\/))[a-z0-9/_-]+\.(?:webp|avif)$/i.test(path)) return 'none';
+    if (!path || !/^(?:\.\/|\/(?!\/))[a-z0-9_-]+(?:\/[a-z0-9_-]+)*\.(?:webp|avif)$/i.test(path)) return undefined;
     return `url(${JSON.stringify(path)})`;
   }
 
