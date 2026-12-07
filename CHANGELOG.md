@@ -21,3 +21,4 @@
 - P14 adds a local admin installer with isolated integration, optional widgets, preview and rollback, plus signed release proposal verification.
 - F00 integrates the owner-provided official backgrounds and seal, responsive WebP renditions, app and starter defaults, and visual and resource verification.
 - F01 verifies shared component semantics and adds controlled accordion modes, dismissal protection, explicit search clearing and completed-step announcements.
+- F02 adds typed administrative response states, cancellation, retry and scoped action handling.
