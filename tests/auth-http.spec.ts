@@ -120,7 +120,9 @@ test('auth forms exercise a TLS service with MFA, recovery, revocation, tenant a
       await flow.selectOption('forgot');
       const requestReset = async (email: string) => {
         await page.getByLabel('Email address').fill(email);
+        const response = page.waitForResponse((reply) => reply.url() === origin + '/fixture-auth' && reply.request().method() === 'POST');
         await page.getByRole('button', { name: 'Request password reset' }).click();
+        expect((await response).ok()).toBe(true);
         await expect(status).toHaveText('Request accepted.');
       };
       await requestReset('unknown@example.invalid');
