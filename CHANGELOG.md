@@ -25,3 +25,4 @@
 - F03 adds a strict same-origin HTTP identity adapter and isolated TLS integration tests.
 - F04 adds optional defensive baselines, process-map heuristics, mTLS inspection and tenant-scoped encrypted reporting.
 - F05 adds installer profiles, configurable clock and identity, and durable no-overwrite installation recovery.
+- F06 adds signed central release discovery, staged activation, consumer verification and rollback.

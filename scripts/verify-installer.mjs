@@ -21,7 +21,22 @@ async function verifyBrowser(browser, backend, directory) {
     ".json": "application/json",
   };
   const server = createServer(async (req, res) => {
-    const pathname = new URL(req.url, "http://localhost").pathname;
+    const url = new URL(req.url, "http://localhost");
+    const pathname = url.pathname;
+    if (
+      pathname === "/fixture-release" &&
+      url.searchParams.get("channel") === "stable"
+    ) {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          channel: "stable",
+          installed: "0.0.0",
+          available: "0.0.1",
+        }),
+      );
+      return;
+    }
     const file = resolve(
       dist,
       pathname === "/" ? "index.html" : pathname.slice(1),
@@ -64,6 +79,16 @@ async function verifyBrowser(browser, backend, directory) {
     await expect(
       page.getByRole("heading", { name: "التشخيص الأمني", exact: true }),
     ).toBeVisible();
+    await page
+      .getByRole("link", { name: "مركز التحديثات", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "تحقق من التحديثات", exact: true })
+      .click();
+    await expect(page.getByText("0.0.1", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "ثبّت", exact: true }),
+    ).toBeDisabled();
   } finally {
     await page.close();
     await new Promise((done) => server.close(done));
@@ -108,6 +133,8 @@ try {
         "h12",
         "--auth-path",
         "/api/account/session",
+        "--update-path",
+        "/fixture-release",
         "--modules",
         "authentication,charts,clock,diagnostics,updates",
         "--artifacts",

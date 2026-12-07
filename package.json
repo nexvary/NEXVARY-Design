@@ -22,8 +22,9 @@
     "check:licenses": "node scripts/check-licenses.mjs",
     "build:candidate": "node scripts/create-candidate.mjs",
     "build:installer": "node scripts/build-installer.mjs",
-    "test:installer": "node --test tests/installer.node.mjs tests/release-verification.node.mjs",
-    "verify:installer": "node scripts/verify-installer.mjs"
+    "test:installer": "node --test tests/installer.node.mjs tests/release-verification.node.mjs tests/update-lifecycle.node.mjs",
+    "verify:installer": "node scripts/verify-installer.mjs",
+    "verify:updates": "node scripts/verify-update-consumers.mjs"
   },
   "dependencies": {
     "@tanstack/react-table": "8.21.3",

@@ -13,8 +13,9 @@ const widgets = {
     view: "<NxDigitalClock locale={locale} options={{ ...defaultClock, ...settings.clock }} />",
   },
   updates: {
-    imports: "import { UpdateCenter } from './update-center';",
-    view: "<UpdateCenter locale={locale} initial={{installed:designVersion, channel:settings.channel, maintenance:false, stages:{}, history:[]}} />",
+    imports:
+      "import { UpdateCenter } from './update-center'; import { createUpdateCheckSource } from './update-client';",
+    view: "<UpdateCenter locale={locale} initial={{installed:designVersion, channel:settings.channel, maintenance:false, stages:{}, history:[]}} source={updateSource} />",
   },
   diagnostics: {
     imports: "import { SecurityDiagnostics } from './diagnostics';",
@@ -66,6 +67,12 @@ ${
     ? `const authPath: string | null = settings.authPath;
 const csrf = () => document.querySelector('meta[name="nx-csrf-token"]')?.getAttribute('content') ?? '';
 const authAdapter = authPath && csrf() ? createSameOriginAuthAdapter({ path: authPath, csrf }) : undefined;`
+    : ""
+}
+${
+  selected.includes("updates")
+    ? `const updatePath: string | null = settings.updatePath;
+const updateSource = updatePath ? createUpdateCheckSource(updatePath) : undefined;`
     : ""
 }
 document.title = productName;
