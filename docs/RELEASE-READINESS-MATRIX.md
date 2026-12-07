@@ -12,9 +12,11 @@
 
 The readiness decision is independent of the percentage of verified criteria. Open mandatory or critical criteria prevent a stable recommendation.
 
-F09 uploaded an [intentional regression evidence artifact](https://github.com/nexvary/NEXVARY-Design/actions/runs/47752127532/artifacts/16029944968). The signed package update and installer checks qualify the isolated consumers. The release inventory includes the local installer, the ten libraries, notices, SHA-256 and SBOM. Stable eligibility remains gated by the seven open critical criteria and the outstanding product and manual accessibility evidence. The existing 0.0.0 artifact is an engineering review build.
+F09 uploaded an [intentional regression evidence artifact](https://github.com/nexvary/NEXVARY-Design/actions/runs/47752127532/artifacts/16029944968). The signed package update and installer checks qualify the isolated consumers. The release inventory includes the local installer, the ten libraries, notices, SHA-256 and SBOM. Stable eligibility remains gated by the five open critical criteria and the outstanding product and manual accessibility evidence. The existing 0.0.0 artifact is an engineering review build.
 
 
 ## Library completion review
 
-The scoped administration tests now qualify three critical templates against an isolated service. Library engineering verification stands at **250 of 348**, including **47 of 54 critical**. The seven open critical IDs are `P06A.01`, `P06A.02`, `P06A.04`, `P06A.05`, `P06A.06`, `P06A.09`, and `P06A.11`. The matrix distinguishes these scopes from production qualification. The network baseline and isolated YARA measurement provide partial evidence for two of these rows. Outstanding library-critical criteria keep both the release-candidate and stable gates at **NO-GO**.
+The scoped administration tests qualify roles, system settings and content against an isolated service. The diagnostics checks qualify distinct operating modes and server-side authorization through local HTTPS and mTLS fixtures. Library engineering verification stands at **252 of 348**, including **49 of 54 critical**.
+
+The five open critical IDs are `P06A.02`, `P06A.05`, `P06A.06`, `P06A.09`, and `P06A.11`. The SSH, runtime and network baselines and the isolated YARA benchmark provide partial evidence, with exact gaps in the acceptance matrix. Outstanding library-critical criteria keep both the release-candidate and stable gates at **NO-GO**.
