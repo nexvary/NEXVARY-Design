@@ -1,3 +1,5 @@
+import '../../../packages/tables/styles.css';
+import { matchesUtcDateRange, type TableDateRange } from '../../../packages/tables/date-range';
 import { useCallback, useMemo, useState } from 'react';
 import { dateFormat, normalizeSearch, numberFormat } from '../../../packages/i18n/index';
 import type { ColumnDef, ColumnFiltersState } from '@tanstack/react-table';
@@ -16,6 +18,7 @@ const labels = {
     moveEarlier: 'Move earlier', moveLater: 'Move later', width: 'Column width', listed: 'Listed',
     account: 'Account', status: 'Status', date: 'Created', active: 'Active', review: 'Review', all: 'All statuses',
     from: 'From date', to: 'To date', mock: 'Simulate server pagination', grant: 'Grant demo export capability',
+    view: 'Saved view', standardView: 'Standard', secondaryView: 'Review',
     virtual: 'Virtualize rows', bulk: 'Archive selected examples', mode: 'All records and permissions on this page are simulated.',
   },
   ar: {
@@ -28,16 +31,12 @@ const labels = {
     moveEarlier: 'قدّم العمود', moveLater: 'أخّر العمود', width: 'عرض العمود', listed: 'معروض',
     account: 'الحساب', status: 'الحالة', date: 'أُنشئ', active: 'نشط', review: 'للمراجعة', all: 'كل الحالات',
     from: 'من تاريخ', to: 'إلى تاريخ', mock: 'حاكِ ترقيم الصفحات من الخادم', grant: 'امنح صلاحية تصدير تجريبية',
+    view: 'العرض المحفوظ', standardView: 'القياسي', secondaryView: 'المراجعة',
     virtual: 'اعرض الصفوف عند التمرير', bulk: 'أرشف الأمثلة المحددة', mode: 'جميع السجلات والصلاحيات في الصفحة محاكية.',
   },
 } as const;
 
 type Account = { id: string; account: string; status: 'active' | 'review'; date: string };
-type DateFilter = { from?: string; to?: string };
-
-function includesDate(date: string, range: DateFilter) {
-  return (!range.from || date >= range.from) && (!range.to || date <= range.to);
-}
 
 function filterValue(filters: ColumnFiltersState, id: string) {
   return filters.find((filter) => filter.id === id)?.value;
@@ -46,9 +45,9 @@ function filterValue(filters: ColumnFiltersState, id: string) {
 function filterAccounts(accounts: Account[], query: TableQuery) {
   const search = normalizeSearch(query.search);
   const status = filterValue(query.filters, 'status');
-  const range = (filterValue(query.filters, 'date') ?? {}) as DateFilter;
+  const range = (filterValue(query.filters, 'date') ?? {}) as TableDateRange;
   const items = accounts.filter((account) => (
-    (!status || account.status === status) && includesDate(account.date, range) &&
+    (!status || account.status === status) && matchesUtcDateRange(account.date, range) &&
     Object.values(account).some((value) => normalizeSearch(value).includes(search))
   ));
   const [sort] = query.sorting;
@@ -78,7 +77,7 @@ export function TablePreview({ locale }: { locale: Locale }) {
     { accessorKey: 'status', header: t.status, size: 160,
       filterFn: 'equals', cell: (cell) => <StatusBadge tone={cell.row.original.status === 'active' ? 'good' : 'attention'}>
         {t[cell.row.original.status]}</StatusBadge> },
-    { accessorKey: 'date', header: t.date, size: 185, filterFn: (row, _id, range: DateFilter) => includesDate(row.original.date, range),
+    { accessorKey: 'date', header: t.date, size: 185, filterFn: (row, _id, range: TableDateRange) => matchesUtcDateRange(row.original.date, range),
       cell: (cell) => <bdi>{dates.format(new Date(`${cell.row.original.date}T00:00Z`))}</bdi> },
   ], [dates, t]);
 
@@ -102,10 +101,12 @@ export function TablePreview({ locale }: { locale: Locale }) {
     </div>
     <DataTable key={server ? 'server' : 'local'} locale={locale} labels={t} records={records}
       loadPage={server ? loadPage : undefined} virtual={virtual} savedViewKey="nx-showcase-table-view"
+      savedViews={[{ id: 'standard', label: t.standardView }, { id: 'review', label: t.secondaryView }]}
+      searchFields={['account', 'status', 'date']}
       columns={columns} getId={(account) => account.id}
       rowDetails={(account) => <p><bdi>{account.account}</bdi> · {t[account.status]}</p>}
       renderFilters={(filters, update) => {
-        const range = (filterValue(filters, 'date') ?? {}) as DateFilter;
+        const range = (filterValue(filters, 'date') ?? {}) as TableDateRange;
         const status = String(filterValue(filters, 'status') ?? '');
         function set(id: string, value: unknown) {
           update([...filters.filter((filter) => filter.id !== id), ...(value ? [{ id, value }] : [])]);

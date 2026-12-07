@@ -447,3 +447,90 @@ test('live charts reject older readings and show stale state by time and forced 
   await card.getByText('View chart data', { exact: true }).click();
   await expect(card.getByRole('cell', { name: '42', exact: true })).toBeVisible();
 });
+
+
+test('tables clamp pagination, search only configured fields and honor row selection policy', async ({ page }) => {
+  await page.goto(fixture('tables'));
+  const table = page.getByRole('table', { name: 'Evidence results' });
+  const next = page.getByRole('button', { name: 'Next', exact: true });
+  const previous = page.getByRole('button', { name: 'Previous', exact: true });
+  const search = page.getByRole('searchbox', { name: 'Search examples' });
+  await next.click();
+  await next.click();
+  await expect(table.getByRole('cell', { name: 'Row 21', exact: true })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Page size' }).selectOption('25');
+  await expect(previous).toBeDisabled();
+  await page.getByRole('combobox', { name: 'Page size' }).selectOption('10');
+  await next.click();
+  await search.fill('rEaDy');
+  await expect(previous).toBeDisabled();
+  await expect(table.locator('tbody .nx-table-data-row')).toHaveCount(10);
+  await search.fill('مراجعة');
+  await expect(table.getByRole('cell', { name: 'مُراجعة', exact: true })).toBeVisible();
+  await search.fill('Excluded marker');
+  await expect(page.getByText('Dataset is empty.')).toBeVisible();
+  await search.fill('');
+
+  const first = table.getByRole('checkbox', { name: 'Select record 1', exact: true });
+  await first.check();
+  await expect(table.getByRole('checkbox', { name: 'Select page' })).toHaveJSProperty('indeterminate', true);
+  await next.click();
+  await table.getByRole('checkbox', { name: 'Select record 11', exact: true }).check();
+  await expect(page.getByRole('status')).toHaveText('Selected 2');
+  await previous.click();
+  await expect(first).toBeChecked();
+
+  const policy = page.getByRole('combobox', { name: 'Selection policy' });
+  await policy.selectOption('page');
+  await table.getByRole('checkbox', { name: 'Select page' }).check();
+  await expect(page.getByRole('status')).toHaveText('Selected 10');
+  await next.click();
+  await expect(page.getByRole('status')).toHaveText('');
+  await previous.click();
+  await policy.selectOption('single');
+  await expect(table.getByRole('checkbox', { name: 'Select page' })).toHaveCount(0);
+  await first.check();
+  await table.getByRole('checkbox', { name: 'Select record 2', exact: true }).check();
+  await expect(first).not.toBeChecked();
+  await expect(page.getByRole('status')).toHaveText('Selected 1');
+
+  await next.click();
+  await page.getByRole('button', { name: 'Replace local records' }).click();
+  await expect(previous).toBeDisabled();
+  await expect(next).toBeDisabled();
+  await expect(table.getByRole('cell', { name: 'Row 1', exact: true })).toBeVisible();
+});
+
+test('server tables pass query settings and ignore stale pages while preserving retry and empty states', async ({ page }) => {
+  await page.goto(fixture('tables'));
+  await page.getByLabel('Use fixture service').check();
+  const table = page.getByRole('table', { name: 'Evidence results' });
+  const query = page.getByTestId('table-query');
+  await expect(table.getByRole('cell', { name: 'Row 1', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(query).toContainText('"pageIndex":1');
+  await page.getByRole('combobox', { name: 'Page size' }).selectOption('25');
+  await expect(query).toContainText('"pageSize":25');
+
+  const search = page.getByRole('searchbox', { name: 'Search examples' });
+  await search.fill('slow');
+  await expect(page.getByText('Fetching page')).toBeVisible();
+  await expect(table.locator('tbody .nx-table-data-row')).toHaveCount(0);
+  await search.fill('Row');
+  await page.getByRole('combobox', { name: 'Group filter' }).selectOption('Review');
+  await expect(query).toContainText('"filters":[{"id":"group","value":"Review"}]');
+  await expect(query).toContainText('"search":"Row"');
+  await expect(query).toContainText('"pageIndex":0');
+  await expect(table.getByRole('cell', { name: 'Row 1', exact: true })).toBeVisible();
+  await expect(table.getByRole('cell', { name: 'READY', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Resolve old request' }).click();
+  await expect(page.getByText('Previous request canceled')).toBeVisible();
+  await expect(table.getByText('Stale result')).toHaveCount(0);
+
+  await search.fill('retry');
+  await expect(page.getByRole('alert')).toContainText('Page request failed.');
+  await page.getByRole('button', { name: 'Retry', exact: true }).click();
+  await expect(table.getByRole('cell', { name: 'Row 1', exact: true })).toBeVisible();
+  await search.fill('missing');
+  await expect(page.getByText('Dataset is empty.')).toBeVisible();
+});
