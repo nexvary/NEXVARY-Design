@@ -120,7 +120,10 @@ test('auth forms exercise a TLS service with MFA, recovery, revocation, tenant a
       await flow.selectOption('forgot');
       const requestReset = async (email: string) => {
         await page.getByLabel('Email address').fill(email);
+        const delivered = () => service.audit.filter(({ event }) => event === 'recovery-requested').length;
+        const prior = delivered();
         await page.getByRole('button', { name: 'Request password reset' }).click();
+        await expect.poll(delivered).toBe(prior + 1);
         await expect(status).toHaveText('Request accepted.');
       };
       await requestReset('unknown@example.invalid');

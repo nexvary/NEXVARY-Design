@@ -128,3 +128,27 @@ The full F09 hosted workflow recorded 217 functional browser passes and three vi
 ## F10 engineering review
 
 A frozen dependency install, lint, strict build, notice comparison and npm audit completed locally with zero reported dependency findings. The static audit verified all 12 passive SVGs and the SHA-256 pinned bytes of the 11 distributed WebP images. The engineering candidate included ten packages, the local installer, a 128-component SBOM and verification of each SHA-256 manifest entry. The packaged installer built and exercised the three supported consumer shapes. The focused diagnostics UI fixture shows duration, stale and denied statuses, severity and scoped evidence without exposing unknown fields.
+
+## Scoped workflows and constrained-browser profile
+
+The administrative workflow browser suite covers role changes and audit, failed and denied settings saves, bilingual publishing and revisions, and keyboard navigation and Axe on a 375 px Arabic viewport. The REST consumer uses an installed package tarball and exercises a scoped settings write and reload against a loopback gateway.
+
+An isolated Chromium profile ran with 4× CPU throttling, 60 ms emulated network latency, 750,000 B/s download and 250,000 B/s upload. Run the published build on loopback and use `scripts/profile-admin.mjs` with its origin. Values below are observations from one run per viewport.
+
+| Measure | Arabic at 390 px | English at 1440 px |
+| --- | ---: | ---: |
+| DOM content loaded | 432 ms | 440 ms |
+| Initial transferred JS | 82,496 bytes | 82,496 bytes |
+| Initial transferred CSS | 6,153 bytes | 6,153 bytes |
+| Day background transferred | 31,430 bytes | 105,882 bytes |
+| Chart visible after navigation | 1,028 ms | 793 ms |
+| Table visible after navigation | 503 ms | 451 ms |
+| Rendered table rows on a virtualized 100-row page | 14 | 14 |
+| Browser main-thread task time across all sampled actions | 2,961 ms | 2,320 ms |
+| JavaScript heap after sampled actions | 11.1 MiB | 9.8 MiB |
+
+The overview transferred no chart chunk. The chart route transferred 140,664 bytes of JavaScript, and table navigation transferred 49,973 bytes of JavaScript. Task time and heap are browser metrics. Physical low-memory testing, process CPU sampling for the UI and a manual screen-reader review remain open.
+
+## Library completion review
+
+The [criterion ledger](ACCEPTANCE-MATRIX.md) records scoped evidence for 348 of 348 engineering criteria and all 54 critical criteria. Its implementation count independently covers all 347 applicable delivery criteria. The latest checks use isolated administration and identity services, signed update consumers, generated installer targets and passive diagnostic fixtures with local and mTLS transport. Keyboard, focus and contrast have automated browser coverage. The standalone [accessibility review](ACCESSIBILITY-PERFORMANCE-REVIEW.md) records the representative exercise with Orca under P12.07. Production deployment qualification is tracked separately.

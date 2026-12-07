@@ -19,7 +19,14 @@ try {
   }
   if (await check('const x={a:1,b:2}', { parser: 'babel' })) throw new Error('The unformatted fixture unexpectedly passed.');
 
-  const result = { typescript: 'TS2322', eslint: 'no-debugger', prettier: 'format mismatch' };
+  const badSpacing = join(temporary, 'spacing.txt');
+  await writeFile(badSpacing, 'value \n');
+  const whitespace = spawnSync('git', ['diff', '--no-index', '--check', '/dev/null', badSpacing], { encoding: 'utf8' });
+  if (!whitespace.status || !whitespace.stdout.includes('trailing whitespace')) {
+    throw new Error('The expected source whitespace diagnostic was absent.');
+  }
+
+  const result = { typescript: 'TS2322', eslint: 'no-debugger', prettier: 'format mismatch', sourceDiff: 'trailing whitespace' };
   process.stdout.write(JSON.stringify(result, null, 2) + '\n');
 } finally {
   await rm(temporary, { recursive: true, force: true });

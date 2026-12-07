@@ -1,4 +1,4 @@
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -47,4 +47,49 @@ test('Arabic table search and form labels persist through direction changes', as
   await page.getByRole('button', { name: 'English' }).click();
   await expect(root).toHaveAttribute('dir', 'ltr');
   await expect(page.getByLabel('Sample name', { exact: true })).toBeVisible();
+});
+
+test('localized shell aligns logical padding and arrows and isolates mixed-direction identifiers', async ({ page }) => {
+  await page.goto('/#updates');
+  const child = page.locator('.sidebar .nav-children').first();
+  await expect(child).toBeVisible();
+  const ltr = await child.evaluate((element) => ({ left: getComputedStyle(element).paddingLeft, right: getComputedStyle(element).paddingRight }));
+  const arrow = page.locator('.page-location svg');
+  const mark = page.locator('.locale-button svg');
+  await expect(arrow).toHaveCSS('scale', 'none');
+  await expect(mark).toHaveCSS('scale', 'none');
+
+  await page.getByRole('button', { name: 'العربية' }).click();
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(child).toHaveCSS('padding-right', ltr.left);
+  await expect(child).toHaveCSS('padding-left', ltr.right);
+  await expect(arrow).toHaveCSS('scale', '-1 1');
+  await expect(mark).toHaveCSS('scale', 'none');
+
+  await page.getByRole('button', { name: 'الملف الشخصي' }).click();
+  const profile = page.getByRole('dialog', { name: 'الملف الشخصي' });
+  await expect(profile.locator('bdi').filter({ hasText: 'owner@example.invalid' })).toBeVisible();
+});
+
+test('production domain and diagnostic registries expose both supported language labels', async () => {
+  const { templateCatalog } = await import('../packages/admin/templates/catalog');
+  const { states, fields, actions } = await import('../packages/admin/templates/domain');
+  for (const definition of Object.values(templateCatalog)) {
+    for (const label of [definition.title, definition.context, definition.record]) {
+      expect(label[0].trim()).not.toBe('');
+      expect(label[1].trim()).not.toBe('');
+    }
+  }
+  for (const group of [states, fields, actions]) {
+    for (const label of Object.values(group)) {
+      expect(label[0].trim()).not.toBe('');
+      expect(label[1]).toMatch(/\p{Script=Arabic}/u);
+    }
+  }
+  const { categories, presets } = JSON.parse(await readFile('packages/security-diagnostics/catalog.json', 'utf8'));
+  expect(categories).toHaveLength(12);
+  for (const label of [...categories, ...presets]) {
+    expect(label.en.trim()).not.toBe('');
+    expect(label.ar).toMatch(/\p{Script=Arabic}/u);
+  }
 });

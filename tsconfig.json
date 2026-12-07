@@ -54,6 +54,7 @@
     "apps",
     "packages",
     "tests/fixtures/ui-acceptance/main.tsx",
-    "tests/fixtures/identity-service/main.tsx"
+    "tests/fixtures/identity-service/main.tsx",
+    "tests/fixtures/admin-workflows/main.tsx"
   ]
 }

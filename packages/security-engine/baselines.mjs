@@ -37,13 +37,57 @@ export function parsePublicKeyFingerprints(contents) {
   return { fingerprints, unparsed };
 }
 
+const sshPolicy = new Map([
+  ['permitrootlogin', ['yes', 'no', 'prohibit-password', 'forced-commands-only']],
+  ['passwordauthentication', ['yes', 'no']],
+  ['pubkeyauthentication', ['yes', 'no']],
+  ['permitemptypasswords', ['yes', 'no']],
+  ['kbdinteractiveauthentication', ['yes', 'no']],
+  ['strictmodes', ['yes', 'no']],
+]);
+
+function validateSshPolicy(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value) || !value.policy ||
+    typeof value.policy !== 'object' || Array.isArray(value.policy) || typeof value.snapshot !== 'string' ||
+    value.snapshot.length > 64 * 1024) throw new Error('Supply an approved effective SSH configuration snapshot.');
+  const expected = Object.entries(value.policy);
+  if (!expected.length || expected.some(([name, setting]) => !sshPolicy.get(name)?.includes(setting))) {
+    throw new Error('Invalid SSH policy parameters.');
+  }
+  const observed = new Map();
+  for (const line of value.snapshot.split(/\r?\n/)) {
+    const [name, setting, ...extra] = line.trim().split(/\s+/);
+    if (!sshPolicy.has(name)) continue;
+    if (observed.has(name) || extra.length || !sshPolicy.get(name).includes(setting)) {
+      throw new Error('Invalid effective SSH policy snapshot.');
+    }
+    observed.set(name, setting);
+  }
+  const policyMissing = expected.filter(([name]) => !observed.has(name)).length;
+  const policyChanged = expected.filter(([name, setting]) => observed.has(name) && observed.get(name) !== setting).length;
+  return { policyMissing, policyChanged, policyCompared: expected.length - policyMissing };
+}
+
+function validateSshAccounts(accounts) {
+  if (accounts === undefined) return undefined;
+  const approved = accounts?.uidZeroUsers;
+  if (!Array.isArray(approved) || approved.length > 32 ||
+    approved.some((name) => typeof name !== 'string' || !/^[a-z_][a-z0-9_-]{0,63}$/i.test(name))) {
+    throw new Error('Supply approved local UID-zero account names.');
+  }
+  return new Set(approved);
+}
+
 export function validateBaseline(preset, value) {
   if (preset !== 'ssh-baseline' && preset !== 'persistence-baseline') return undefined;
   if (preset === 'ssh-baseline') {
-    if (!Array.isArray(value) || value.length > 1024 || value.some((item) => typeof item !== 'string' || !baselineFingerprint.test(item))) {
+    const fingerprints = Array.isArray(value) ? value : value?.fingerprints;
+    if (!Array.isArray(fingerprints) || fingerprints.length > 1024 ||
+      fingerprints.some((item) => typeof item !== 'string' || !baselineFingerprint.test(item))) {
       throw new Error('Supply an approved SSH SHA-256 fingerprint baseline.');
     }
-    return new Set(value);
+    return { fingerprints: new Set(fingerprints), configuration: Array.isArray(value) ? undefined : validateSshPolicy(value),
+      approvedAccounts: Array.isArray(value) ? undefined : validateSshAccounts(value.accounts) };
   }
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Supply an approved persistence baseline.');
   const entries = Object.entries(value);

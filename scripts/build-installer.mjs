@@ -36,8 +36,8 @@ for (const example of examples) {
 for (const [source, name] of [
   ["packages/identity/developer-about.tsx", "developer-about.tsx"],
   ["packages/identity/company.ts", "company.ts"],
-  ["packages/admin-updates/center.tsx", "update-center.tsx"],
-  ["packages/admin-updates/http.ts", "update-client.ts"],
+  ["packages/admin/updates/center.tsx", "update-center.tsx"],
+  ["packages/admin/updates/http.ts", "update-client.ts"],
   ["packages/security-diagnostics/diagnostics.tsx", "diagnostics.tsx"],
   ["packages/security-diagnostics/catalog.json", "catalog.json"],
   ["public/brand/nexvary-corporate-seal.webp", "nexvary-corporate-seal.webp"],

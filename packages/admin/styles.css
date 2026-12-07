@@ -36,3 +36,11 @@
   .sidebar, .desktop-toggle { display: none; }
   .mobile-toggle { display: inline-flex; }
 }
+
+.admin-page-context, .admin-breadcrumbs, .admin-breadcrumbs li, .admin-context-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--nx-space-2);
+}
+.admin-page-context { justify-content: space-between; margin-block-end: var(--nx-space-3); }
+.admin-breadcrumbs { list-style: none; padding: 0; margin: 0; }
+.admin-breadcrumb-arrow:dir(rtl) { scale: -1 1; }
+.admin-organization { color: var(--nx-muted); }

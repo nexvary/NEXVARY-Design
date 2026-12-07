@@ -16,7 +16,7 @@ export type TableQuery = {
 
 type TableView = { visibility: VisibilityState; order: ColumnOrderState; sizing: ColumnSizingState };
 
-interface ServerPage<T> {
+export interface ServerPage<T> {
   rows: T[];
   total: number;
 }
@@ -25,7 +25,7 @@ type TableLabels = {
   caption: string; search: string; columns: string; previous: string; next: string; pageSize: string; page: string;
   selected: string; selectPage: string; selectRow: string; details: string; close: string; empty: string; loading: string;
   error: string; retry: string; save: string; restore: string; csv: string; json: string; print: string;
-  exportDenied: string; exportBusy: string; moveEarlier: string; moveLater: string; width: string; listed: string;
+  view?: string; exportDenied: string; exportBusy: string; moveEarlier: string; moveLater: string; width: string; listed: string;
 };
 
 type Props<T> = {
@@ -35,6 +35,9 @@ type Props<T> = {
   renderFilters?: (filters: ColumnFiltersState, update: (next: ColumnFiltersState) => void) => ReactNode;
   rowDetails?: (value: T) => ReactNode;
   savedViewKey?: string;
+  savedViews?: readonly { id: string; label: string }[];
+  searchFields?: readonly string[];
+  selectionMode?: 'single' | 'page' | 'across-pages';
   virtual?: boolean;
   bulk?: { label: string; allowed: boolean; run: (ids: string[]) => Promise<void> };
   exportData?: {
@@ -47,13 +50,17 @@ const defaults = {
   search: '', filters: [], pagination: { pageIndex: 0, pageSize: 10 }, sorting: [],
 } satisfies TableQuery;
 
-export function DataTable<T>({ locale, labels, columns, getId, records, loadPage, renderFilters, rowDetails, savedViewKey, virtual,
-  bulk, exportData }: Props<T>) {
+export function DataTable<T>({ locale, labels, columns, getId, records, loadPage, renderFilters, rowDetails, savedViewKey, savedViews, searchFields,
+  selectionMode = 'across-pages', virtual, bulk, exportData }: Props<T>) {
   const [query, setQuery] = useState<TableQuery>(defaults);
-  const [server, setServer] = useState<ServerPage<T>>();
+  const [server, setServer] = useState<{ page: ServerPage<T>; query: TableQuery; adapter: Props<T>['loadPage']; reload: number }>();
   const [fetchState, setFetchState] = useState<'idle' | 'loading' | 'error'>('idle');
   const [reload, setReload] = useState(0);
   const [view, setView] = useState<TableView>({ order: [], sizing: {}, visibility: {} });
+  const [activeView, setActiveView] = useState('');
+  const availableViews = savedViews?.filter(({ id }) => /^[a-z0-9][a-z0-9-]{0,31}$/.test(id)) ?? [];
+  const selectedView = availableViews.find(({ id }) => id === activeView) ?? availableViews[0];
+  const viewKey = selectedView && savedViewKey ? `${savedViewKey}:${selectedView.id}` : savedViewKey;
   const [selected, setSelected] = useState<RowSelectionState>({});
   const [detail, setDetail] = useState<T>();
   const [pending, setPending] = useState(false);
@@ -86,12 +93,16 @@ export function DataTable<T>({ locale, labels, columns, getId, records, loadPage
     setFetchState('loading');
     Promise.resolve().then(() => loadPage(query, controller.signal)).then((page) => {
       if (controller.signal.aborted) return;
+      if (!Array.isArray(page.rows) || !Number.isSafeInteger(page.total) || page.total < 0 ||
+        page.rows.length > query.pagination.pageSize || page.rows.length > page.total) {
+        throw new Error('Invalid table page');
+      }
       const last = Math.max(0, Math.ceil(page.total / query.pagination.pageSize) - 1);
       if (query.pagination.pageIndex > last) {
         setQuery((previous) => ({ ...previous, pagination: { ...previous.pagination, pageIndex: last } }));
         return;
       }
-      setServer(page);
+      setServer({ page, query, adapter: loadPage, reload });
       setFetchState('idle');
     }).catch(() => {
       if (!controller.signal.aborted) setFetchState('error');
@@ -103,7 +114,20 @@ export function DataTable<T>({ locale, labels, columns, getId, records, loadPage
     if (detail !== undefined) detailsRegion.current?.focus();
   }, [detail]);
 
-  const rows = loadPage ? server?.rows ?? emptyRecords as T[] : records ?? emptyRecords as T[];
+  useEffect(() => {
+    if (selectionMode === 'page') setSelected({});
+  }, [query, selectionMode]);
+
+  useEffect(() => {
+    const before = () => flushSync(() => setPrinting(true));
+    const after = () => setPrinting(false);
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', after);
+    return () => { window.removeEventListener('beforeprint', before); window.removeEventListener('afterprint', after); };
+  }, []);
+
+  const current = server?.query === query && server.adapter === loadPage && server.reload === reload ? server.page : undefined;
+  const rows = loadPage ? current?.rows ?? emptyRecords as T[] : records ?? emptyRecords as T[];
   const table = useReactTable({
     data: rows,
     columns,
@@ -124,14 +148,24 @@ export function DataTable<T>({ locale, labels, columns, getId, records, loadPage
     onColumnOrderChange: (next) => setView((state) => ({ ...state, order: typeof next === 'function' ? next(state.order) : next })),
     onColumnSizingChange: (next) => setView((state) => ({ ...state, sizing: typeof next === 'function' ? next(state.sizing) : next })),
     onRowSelectionChange: setSelected,
+    enableMultiRowSelection: selectionMode !== 'single',
+    getColumnCanGlobalFilter: searchFields ? (column) => searchFields.includes(column.id) : undefined,
     globalFilterFn: (row, column, value) => normalizeSearch(row.getValue(column), locale).includes(normalizeSearch(value, locale)),
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     manualFiltering: Boolean(loadPage), manualSorting: Boolean(loadPage), manualPagination: Boolean(loadPage),
-    rowCount: loadPage ? server?.total ?? 0 : undefined,
+    rowCount: loadPage ? current?.total ?? 0 : undefined,
   });
+
+  const lastPage = Math.max(0, table.getPageCount() - 1);
+  const pageIndex = query.pagination.pageIndex;
+  useEffect(() => {
+    if (!loadPage && pageIndex > lastPage) {
+      setQuery((previous) => ({ ...previous, pagination: { ...previous.pagination, pageIndex: lastPage } }));
+    }
+  }, [lastPage, loadPage, pageIndex]);
 
   const displayed = table.getRowModel().rows;
   const virtualization = useVirtualizer({
@@ -147,7 +181,8 @@ export function DataTable<T>({ locale, labels, columns, getId, records, loadPage
   const last = virtualRows.at(-1);
   const count = table.getVisibleLeafColumns().length + 1 + Number(Boolean(rowDetails));
   const selection = Object.keys(selected).filter((id) => selected[id]);
-  const showTable = fetchState === 'idle';
+  const showTable = !loadPage || (fetchState === 'idle' && Boolean(current));
+  const loading = Boolean(loadPage) && !showTable && fetchState !== 'error';
 
   function updateFilters(filters: ColumnFiltersState) {
     setQuery((previous) => ({ ...previous, filters, pagination: { ...previous.pagination, pageIndex: 0 } }));
@@ -164,14 +199,14 @@ export function DataTable<T>({ locale, labels, columns, getId, records, loadPage
   }
 
   function saveView() {
-    if (!savedViewKey) return;
-    try { localStorage.setItem(savedViewKey, JSON.stringify(view)); } catch { setFeedback(labels.error); }
+    if (!viewKey) return;
+    try { localStorage.setItem(viewKey, JSON.stringify(view)); } catch { setFeedback(labels.error); }
   }
 
   function restoreView() {
-    if (!savedViewKey) return;
+    if (!viewKey) return;
     try {
-      const raw = localStorage.getItem(savedViewKey);
+      const raw = localStorage.getItem(viewKey);
       if (!raw) return;
       const saved = JSON.parse(raw) as Partial<TableView>;
       const known = new Set(table.getAllLeafColumns().map((column) => column.id));
@@ -226,6 +261,11 @@ export function DataTable<T>({ locale, labels, columns, getId, records, loadPage
             }} />
         </div>)}
         {savedViewKey && <div className="nx-table-controls">
+          {availableViews.length > 0 && <label>{labels.view ?? (locale === 'ar' ? 'العرض المحفوظ' : 'Saved view')}
+            <select value={selectedView?.id} onChange={(event) => setActiveView(event.target.value)}>
+              {availableViews.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+            </select>
+          </label>}
           <button type="button" onClick={saveView}>{labels.save}</button>
           <button type="button" onClick={restoreView}>{labels.restore}</button>
         </div>}
@@ -241,34 +281,39 @@ export function DataTable<T>({ locale, labels, columns, getId, records, loadPage
       {bulk && <button type="button" disabled={!bulk.allowed || !selection.length || pending} onClick={() => void runBulk()}>{bulk.label}</button>}
       <p role="status">{feedback || (selection.length ? `${labels.selected} ${number.format(selection.length)}` : '')}</p>
     </div>
-    {fetchState === 'loading' && <p role="status">{labels.loading}</p>}
-    {fetchState === 'error' && <div role="alert">{labels.error} <button type="button" onClick={() => setReload((n) => n + 1)}>{labels.retry}</button></div>}
+    {loading && <p role="status">{labels.loading}</p>}
+    {loadPage && fetchState === 'error' && <div role="alert">{labels.error} <button type="button" onClick={() => setReload((n) => n + 1)}>{labels.retry}</button></div>}
     <div ref={parent} className="nx-table-scroll" data-virtual={useVirtualRows}
       tabIndex={keyboardScroll ? 0 : undefined} role={keyboardScroll ? 'region' : undefined}
       aria-label={keyboardScroll ? labels.caption : undefined}>
       <table ref={tableElement}>
         <caption className="sr-only">{labels.caption}</caption>
         <thead>{table.getHeaderGroups().map((group) => <tr key={group.id}>
-          <th scope="col"><Checkbox label={labels.selectPage} mixed={table.getIsSomePageRowsSelected()}
-            checked={table.getIsAllPageRowsSelected()} disabled={!showTable} onChange={table.getToggleAllPageRowsSelectedHandler()} /></th>
+          <th scope="col" className="nx-table-selection">{selectionMode === 'single' ? <span className="sr-only">{labels.selected}</span> :
+            <Checkbox label={labels.selectPage} mixed={table.getIsSomePageRowsSelected()}
+              checked={table.getIsAllPageRowsSelected()} disabled={!showTable} onChange={table.getToggleAllPageRowsSelectedHandler()} />}
+          </th>
           {group.headers.map((header) => {
             const sorted = header.column.getIsSorted();
             return <th key={header.id} scope="col" style={{ inlineSize: header.getSize() }}
               aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined}>
-              {header.column.getCanSort() ? <button type="button" onClick={header.column.getToggleSortingHandler()}>
-                {flexRender(header.column.columnDef.header, header.getContext())}
-                {sorted && <span aria-hidden="true"> {sorted === 'asc' ? '↑' : '↓'}</span>}
-              </button> : flexRender(header.column.columnDef.header, header.getContext())}
+              {header.column.getCanSort() ? <>
+                <button type="button" onClick={header.column.getToggleSortingHandler()}>
+                  {flexRender(header.column.columnDef.header, header.getContext())}
+                  {sorted && <span aria-hidden="true"> {sorted === 'asc' ? '↑' : '↓'}</span>}
+                </button>
+                <span className="nx-table-print-label">{flexRender(header.column.columnDef.header, header.getContext())}</span>
+              </> : flexRender(header.column.columnDef.header, header.getContext())}
             </th>;
           })}
-          {rowDetails && <th scope="col">{labels.details}</th>}
+          {rowDetails && <th scope="col" className="nx-table-row-details">{labels.details}</th>}
         </tr>)}</thead>
         <tbody>{showTable && <>
           {useVirtualRows && first && <tr aria-hidden="true"><td colSpan={count} style={{ height: first.start, padding: 0, border: 0 }} /></tr>}
           {visible.map((row) => <tr key={row.id} className="nx-table-data-row">
-            <td><Checkbox label={`${labels.selectRow} ${row.id}`} checked={row.getIsSelected()} onChange={row.getToggleSelectedHandler()} /></td>
+            <td className="nx-table-selection"><Checkbox label={`${labels.selectRow} ${row.id}`} checked={row.getIsSelected()} onChange={row.getToggleSelectedHandler()} /></td>
             {row.getVisibleCells().map((cell) => <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>)}
-            {rowDetails && <td><button type="button" onClick={(event) => { detailsTrigger.current = event.currentTarget; setDetail(row.original); }}>{labels.details}</button></td>}
+            {rowDetails && <td className="nx-table-row-details"><button type="button" onClick={(event) => { detailsTrigger.current = event.currentTarget; setDetail(row.original); }}>{labels.details}</button></td>}
           </tr>)}
           {useVirtualRows && last && <tr aria-hidden="true"><td colSpan={count} style={{ height: Math.max(0, virtualization.getTotalSize() - last.end), padding: 0, border: 0 }} /></tr>}
         </>}</tbody>

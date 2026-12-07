@@ -1,4 +1,18 @@
 {
+  "categories": [
+    {"id":"system-health","en":"System health","ar":"صحة النظام","baseline":true},
+    {"id":"ssh-baseline","en":"SSH security","ar":"أمان SSH","baseline":true},
+    {"id":"privilege-review","en":"User and privilege review","ar":"مراجعة المستخدمين والصلاحيات","baseline":true},
+    {"id":"file-permissions","en":"File permissions","ar":"أذونات الملفات","baseline":true},
+    {"id":"runtime-baseline","en":"Process and runtime indicators","ar":"مؤشرات العمليات ووقت التشغيل","baseline":true},
+    {"id":"memory-indicators","en":"Memory mapping indicators","ar":"مؤشرات خرائط الذاكرة","baseline":false},
+    {"id":"persistence-baseline","en":"Persistence indicators","ar":"مؤشرات الاستمرارية","baseline":true},
+    {"id":"service-inventory","en":"Services and scheduled tasks","ar":"الخدمات والمهام المجدولة","baseline":true},
+    {"id":"network-baseline","en":"Local network posture","ar":"وضع الشبكة المحلية","baseline":true},
+    {"id":"firewall-posture","en":"Firewall configuration","ar":"إعدادات جدار الحماية","baseline":true},
+    {"id":"tls-posture","en":"TLS configuration","ar":"إعدادات TLS","baseline":true},
+    {"id":"software-integrity","en":"Software integrity and malware indicators","ar":"سلامة البرمجيات ومؤشرات البرامج الخبيثة","baseline":true}
+  ],
   "presets": [
     {"id":"quick","en":"Quick Security Scan","ar":"فحص أمني سريع","local":true},
     {"id":"comprehensive","en":"Comprehensive Security Scan","ar":"فحص أمني شامل","local":false},

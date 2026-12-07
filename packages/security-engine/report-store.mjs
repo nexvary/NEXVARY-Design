@@ -2,15 +2,22 @@ import { createCipheriv, createDecipheriv, createHmac, randomBytes, randomUUID }
 import { constants } from 'node:fs';
 import { lstat, open, readdir, realpath, unlink } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import catalog from '../security-diagnostics/catalog.json' with { type: 'json' };
 
 const reportLimit = 16_384;
 const tenantId = /^[a-z][a-z0-9-]{0,62}$/;
 const reportId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const evidenceKeys = new Set([
   'directoriesWritableByOthers', 'keyFileWritableByOthers', 'uidZeroCount', 'tcpListenerCount', 'oneMinuteLoad',
-  'uptimeSeconds', 'compared', 'added', 'missing', 'unparsed', 'changed', 'unavailable', 'executableAnonymous', 'executableDeleted',
+  'policyChanged', 'policyMissing', 'policyCompared', 'accountCoverageIncomplete',
+  'unexpectedUidZeroCount', 'missingUidZeroCount', 'unexpectedSshOwner',
+  'unexpectedTcpPortCount', 'ruleCount', 'configuredTlsCertificates', 'invalidTlsCertificates',
+  'expiredTlsCertificates', 'expiringTlsCertificates', 'notYetValidTlsCertificates', 'coverageIncomplete',
+  'observedPrivileges', 'deniedFiles', 'observedServices', 'observedScheduledTasks',
+  'legacyTlsEnabled', 'malwareIndicators', 'unavailableScans',
+  'uptimeSeconds', 'availableMemoryPercent', 'loadAboveBaseline', 'memoryBelowBaseline', 'compared', 'added', 'missing', 'unparsed', 'changed', 'unavailable', 'executableAnonymous', 'executableDeleted',
 ]);
-const checks = new Set(['ssh', 'ssh-baseline', 'accounts', 'network', 'runtime', 'persistence-baseline', 'memory-indicators']);
+const checks = new Set(['ssh', 'accounts', 'network', 'runtime', ...catalog.categories.map(({ id }) => id)]);
 const statuses = new Set(['completed', 'review', 'denied', 'unavailable', 'timed-out', 'canceled']);
 const levels = new Set(['Unknown', 'Informational', 'Low', 'Medium', 'High', 'Critical']);
 
@@ -25,7 +32,8 @@ function sanitized(report) {
     return {
       id, status, severity, confidence,
       evidence: Object.fromEntries(Object.entries(evidence).filter(([name, value]) =>
-        evidenceKeys.has(name) && (typeof value === 'boolean' || Number.isFinite(value)))),
+        (evidenceKeys.has(name) && (typeof value === 'boolean' || Number.isFinite(value))) ||
+        (name === 'inboundDefault' && ['deny', 'allow', 'unknown'].includes(value)))),
     };
   });
   return { schemaVersion: 1, durationMs: report.durationMs, checks: clean };

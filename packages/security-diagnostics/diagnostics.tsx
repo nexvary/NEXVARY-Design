@@ -8,7 +8,7 @@ type ConnectedMode = 'local' | 'agent';
 type Mode = 'demo' | 'manual' | ConnectedMode;
 type ResultStatus = 'completed' | 'review' | 'denied' | 'unavailable' | 'timed-out' | 'canceled';
 type Severity = 'Critical' | 'High' | 'Medium' | 'Low' | 'Informational' | 'Unknown';
-type Report = {
+export type DiagnosticsReport = {
   scope: ConnectedMode | 'demo';
   durationMs: number;
   freshness?: 'current' | 'stale';
@@ -24,7 +24,7 @@ type Report = {
 export type DiagnosticsAdapter = {
   mode: ConnectedMode;
   authorizedPresetIds: readonly string[];
-  run: (id: string, signal: AbortSignal) => Promise<Report>;
+  run: (id: string, signal: AbortSignal) => Promise<DiagnosticsReport>;
 };
 
 const words = {
@@ -67,19 +67,45 @@ const reportLabels = {
   keyFileWritableByOthers: { en: 'Key file writable by others', ar: 'ملف المفاتيح قابل للكتابة من الآخرين' },
   uidZeroCount: { en: 'UID-zero accounts', ar: 'الحسابات ذات المعرّف الصفري' },
   tcpListenerCount: { en: 'TCP listeners', ar: 'مستمعو TCP' },
+  unexpectedTcpPortCount: { en: 'Unexpected TCP ports', ar: 'منافذ TCP غير متوقعة' },
+  inboundDefault: { en: 'Default inbound firewall policy', ar: 'سياسة جدار الحماية الافتراضية للاتصالات الواردة' },
+  ruleCount: { en: 'Firewall rules in snapshot', ar: 'قواعد جدار الحماية في اللقطة' },
+  configuredTlsCertificates: { en: 'Public TLS certificates reviewed', ar: 'شهادات TLS العامة التي روجعت' },
+  invalidTlsCertificates: { en: 'Invalid certificate inputs', ar: 'مدخلات شهادات غير صالحة' },
+  expiredTlsCertificates: { en: 'Expired certificates', ar: 'شهادات منتهية الصلاحية' },
+  expiringTlsCertificates: { en: 'Certificates expiring within 30 days', ar: 'شهادات تنتهي صلاحيتها خلال ٣٠ يومًا' },
+  notYetValidTlsCertificates: { en: 'Certificates not yet valid', ar: 'شهادات لم تبدأ صلاحيتها' },
+  coverageIncomplete: { en: 'Incomplete input coverage', ar: 'تغطية المدخلات غير مكتملة' },
   oneMinuteLoad: { en: 'One-minute load', ar: 'الحمل خلال دقيقة' },
+  availableMemoryPercent: { en: 'Available memory (%)', ar: 'الذاكرة المتاحة (٪)' },
+  loadAboveBaseline: { en: 'Load above baseline', ar: 'الحمل أعلى من خط الأساس' },
+  memoryBelowBaseline: { en: 'Available memory below baseline', ar: 'الذاكرة المتاحة أقل من خط الأساس' },
   uptimeSeconds: { en: 'Uptime in seconds', ar: 'مدة التشغيل بالثواني' },
   compared: { en: 'Compared', ar: 'عدد العناصر المقارنة' },
   added: { en: 'New identifiers', ar: 'معرّفات جديدة' },
   missing: { en: 'Missing identifiers', ar: 'معرّفات مفقودة' },
   unparsed: { en: 'Unparsed entries', ar: 'مدخلات تعذر تفسيرها' },
+  policyChanged: { en: 'Changed SSH controls', ar: 'ضوابط SSH متغيّرة' },
+  policyMissing: { en: 'Missing SSH controls', ar: 'ضوابط SSH غير متاحة' },
+  policyCompared: { en: 'SSH controls compared', ar: 'ضوابط SSH التي قورنت' },
+  unexpectedUidZeroCount: { en: 'Unexpected UID-zero accounts', ar: 'حسابات غير متوقعة بالمعرّف الصفري' },
+  missingUidZeroCount: { en: 'Missing approved UID-zero accounts', ar: 'حسابات معتمدة بالمعرّف الصفري غير متاحة' },
+  unexpectedSshOwner: { en: 'Unexpected SSH path owner', ar: 'مالك غير متوقع لمسار SSH' },
+  accountCoverageIncomplete: { en: 'Incomplete account review', ar: 'مراجعة الحسابات غير مكتملة' },
   changed: { en: 'Changed artifacts', ar: 'عناصر تغيّرت' },
   unavailable: { en: 'Unavailable artifacts', ar: 'عناصر غير متاحة' },
   executableAnonymous: { en: 'Anonymous executable mappings', ar: 'خرائط مجهولة قابلة للتنفيذ' },
+  observedPrivileges: { en: 'Observed privilege assignments', ar: 'تعيينات الصلاحيات المرصودة' },
+  deniedFiles: { en: 'File checks denied', ar: 'فحوص الملفات المرفوضة' },
+  observedServices: { en: 'Observed services', ar: 'الخدمات المرصودة' },
+  observedScheduledTasks: { en: 'Observed scheduled tasks', ar: 'المهام المجدولة المرصودة' },
+  legacyTlsEnabled: { en: 'Legacy TLS enabled', ar: 'بروتوكول TLS قديم مفعّل' },
+  malwareIndicators: { en: 'Reported scanner indicators', ar: 'مؤشرات مُبلّغ عنها من أداة الفحص' },
+  unavailableScans: { en: 'Scanner results unavailable', ar: 'نتائج فحص غير متاحة' },
   executableDeleted: { en: 'Deleted executable mappings', ar: 'خرائط قابلة للتنفيذ لملفات محذوفة' },
 };
-const relatedPreset: Readonly<Record<string, string>> = {
-  'ssh-baseline': 'ssh', 'persistence-baseline': 'persistence', 'memory-indicators': 'memory',
+const firewallLabels = {
+  deny: { en: 'Deny', ar: 'رفض' }, allow: { en: 'Allow', ar: 'سماح' }, unknown: { en: 'Unknown', ar: 'غير معروف' },
 };
 
 function Evidence({ evidence, locale }: { evidence: Readonly<Record<string, unknown>>; locale: Locale }) {
@@ -87,6 +113,9 @@ function Evidence({ evidence, locale }: { evidence: Readonly<Record<string, unkn
     const value = evidence[key];
     if (typeof value === 'number' && Number.isFinite(value)) return [[label[locale], new Intl.NumberFormat(locale).format(value)]];
     if (typeof value === 'boolean') return [[label[locale], locale === 'ar' ? (value ? 'نعم' : 'لا') : (value ? 'Yes' : 'No')]];
+    if (key === 'inboundDefault' && (value === 'deny' || value === 'allow' || value === 'unknown')) {
+      return [[label[locale], firewallLabels[value][locale]]];
+    }
     return [];
   });
   if (!items.length) return null;
@@ -95,7 +124,7 @@ function Evidence({ evidence, locale }: { evidence: Readonly<Record<string, unkn
 
 const modes: Mode[] = ['demo', 'manual', 'local', 'agent'];
 
-const illustration: Report = {
+const illustration: DiagnosticsReport = {
   scope: 'demo',
   durationMs: 180,
   checks: [
@@ -111,7 +140,7 @@ export function SecurityDiagnostics({ locale, adapters = [] }: {
 }) {
   const [mode, setMode] = useState<Mode>('demo');
   const [preset, setPreset] = useState('quick');
-  const [report, setReport] = useState<Report>();
+  const [report, setReport] = useState<DiagnosticsReport>();
   const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState('');
   const request = useRef<AbortController | null>(null);
@@ -171,13 +200,15 @@ export function SecurityDiagnostics({ locale, adapters = [] }: {
     <NxCard className="diagnostic-card">
       <div className="diagnostic-modes">
         {modes.map((entry) => <button type="button" className="icon-button" key={entry}
-          aria-pressed={mode === entry} onClick={() => { clear(); setMode(entry); }}>{t[entry]}</button>)}
+          aria-pressed={mode === entry} onClick={() => { clear(); setMode(entry); setPreset('quick'); }}>{t[entry]}</button>)}
       </div>
       {mode !== 'manual' && <>
         <p className="description">{mode === 'demo' ? t.synthetic : adapter ? t.connected : t.disconnected}</p>
         <label className="diagnostic-select">{t.preset}
           <select value={preset} disabled={pending} onChange={(event) => { clear(); setPreset(event.target.value); }}>
             {catalog.presets.map((item) => <option key={item.id} value={item.id}>{item[locale]}</option>)}
+            {catalog.categories.filter((item) => adapter?.authorizedPresetIds.includes(item.id))
+              .map((item) => <option value={item.id} key={item.id}>{item[locale]}</option>)}
           </select>
         </label>
         {!permitted && <p className="description">{t.unsupported}</p>}
@@ -210,7 +241,7 @@ export function SecurityDiagnostics({ locale, adapters = [] }: {
       <p>{t.scope} · {t[report.scope]} · {t.duration} · {number.format(report.durationMs)}</p>
       <p>{t.success} {report.checks.filter((check) => check.status === 'completed').length} · {t.review} {report.checks.filter((check) => check.status === 'review').length} · {t.inaccessible} {report.checks.filter((check) => !['completed', 'review'].includes(check.status)).length}</p>
       <ul className="diagnostic-results">{report.checks.map((check, index) => <li key={`${check.id}-${index}`}>
-        <strong>{catalog.presets.find((item) => item.id === (relatedPreset[check.id] ?? check.id))?.[locale] ?? t.unknown}</strong>
+        <strong>{[...catalog.categories, ...catalog.presets].find((item) => item.id === check.id)?.[locale] ?? t.unknown}</strong>
         <span>{t.status[check.status] ?? t.unknown} · {t.severity[check.severity] ?? t.unknown} · {t.confidence} {t[check.confidence] ?? t.unknown}</span>
         {check.evidence && <Evidence evidence={check.evidence} locale={locale} />}
       </li>)}</ul>

@@ -2,14 +2,15 @@
 
 | Gate | Evidence | Decision |
 | --- | --- | --- |
-| Official brand | [Asset manifest](BRAND-ASSET-MANIFEST.md) and [visual verification](BRAND-VISUAL-VERIFICATION.md) | Engineering review |
-| Package and build integrity | Candidate manifest, SHA-256, CycloneDX SBOM and checked GitHub workflow | Available for engineering review |
-| Production adapter qualification | Application-specific authorization, identities, data and service workflows | Open |
-| Diagnostic qualification | Optional isolated defensive tests and documented limits | Open |
-| Central update qualification | Signed proposal verification and consumer lifecycle checks | Open |
-| Full accessibility, performance and consumer testing | [Acceptance matrix](ACCEPTANCE-MATRIX.md) and [verification report](VERIFICATION-REPORT.md) | Open |
-| v1.0.0-rc.1 and stable publication | Applicable gates and owner approval | NO-GO |
+| Official brand | [Approved asset manifest](BRAND-ASSET-MANIFEST.md) and [visual verification](BRAND-VISUAL-VERIFICATION.md) | Verified in library scope |
+| Library implementation | [Acceptance matrix](ACCEPTANCE-MATRIX.md) | 347 of 347 applicable criteria |
+| Critical engineering verification | [Acceptance matrix](ACCEPTANCE-MATRIX.md), including all twelve authorized defensive categories | 54 of 54 verified |
+| Signed package and consumer workflows | SHA-256, CycloneDX SBOM, signed update exercises and generated consumer applications | Engineering review build |
+| Full library engineering verification | [Verification report](VERIFICATION-REPORT.md) and [accessibility review](ACCESSIBILITY-PERFORMANCE-REVIEW.md) | 348 of 348 verified, including the representative manual accessibility assessment P12.07. |
+| Production adapter qualification | Application-specific identities, data, authorization and deployment workflows | Tracked separately from library acceptance |
+| v1.0.0-rc.1 | Library readiness gates, including P12.07, and successful verification at the candidate SHA | Review artifact |
+| Official publication | Release gates and owner approval | Pending |
 
-The readiness decision is independent of the percentage of verified criteria. Open mandatory or critical criteria prevent a stable recommendation.
+The library evidence uses independent consumer applications. It covers all 34 administrative templates, table selection and print, chart geometry and freshness, service-backed identity and release workflows, and managed installer replacement and restoration. The production adapter review applies separately when an application adopts the library.
 
-F09 uploaded an [intentional regression evidence artifact](https://github.com/nexvary/NEXVARY-Design/actions/runs/47752127532/artifacts/16029944968). The signed package update and installer checks qualify the isolated consumers. The release inventory includes the local installer, the ten libraries, notices, SHA-256 and SBOM. Stable eligibility remains gated by the ten open critical criteria and the outstanding product and manual accessibility evidence. The existing 0.0.0 artifact is an engineering review build.
+The `v1.0.0-rc.1` workflow artifact provides the installer, ten libraries, notices, SHA-256 and the SBOM. The [intentional regression evidence](https://github.com/nexvary/NEXVARY-Design/actions/runs/47752127532/artifacts/16029944968) demonstrates the existing regression gates.

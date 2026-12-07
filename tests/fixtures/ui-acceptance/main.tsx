@@ -6,7 +6,15 @@ import {
   EmptyState, ErrorState, FileUpload, Input, JSONViewer, LoadingState, OTPInput, Popover, Progress, SearchBox, Select,
   Sheet, Skeleton, Slider, Stepper, Tabs, Timeline, Toast,
 } from '../../../packages/ui/index';
+import { UpdateCenter, type UpdateReport } from '../../../packages/admin/updates/center';
+import { AdminTemplate } from '../../../packages/admin/templates/template';
 import { SecurityDiagnostics } from '../../../packages/security-diagnostics/diagnostics';
+import diagnosticsCatalog from '../../../packages/security-diagnostics/catalog.json';
+import { AuthEvidence } from './auth-evidence';
+import { ChartEvidence } from './chart-evidence';
+import { UpdateEvidence } from './update-evidence';
+import { ClockEvidence, ShellEvidence } from './shell-evidence';
+import { TableEvidence } from './table-evidence';
 import { DeveloperAbout } from '../../../packages/identity/developer-about';
 import '../../../packages/tokens/theme.css';
 import '../../../packages/ui/components.css';
@@ -46,6 +54,32 @@ function Fixture() {
   const twoSteps = [{ id: 'find', label: 'Find record' }, { id: 'review', label: 'Review record' }];
 
   switch (params.get('fixture')) {
+    case 'auth': return <AuthEvidence locale={rtl ? 'ar' : 'en'} />;
+    case 'charts': return <ChartEvidence />;
+    case 'update-evidence': return <UpdateEvidence />;
+    case 'clock': return <ClockEvidence />;
+    case 'shell': return <ShellEvidence />;
+    case 'tables': return <TableEvidence />;
+    case 'api-key-metadata': {
+      const facts = { scope: 'reports:read', expiresAt: '2026-01-03T10:42:00.000Z', rawKey: 'synthetic-raw-material' };
+      return <AdminTemplate template="api-keys" locale="en" service={{ mode: 'service', scopeKey: 'test-scope',
+        fetch: async () => ({ records: [{ id: 'opaque-key-id', label: 'Report viewer', context: 'Workspace A',
+          status: 'ready', facts }] }) }} />;
+    }
+
+    case 'diagnostic-categories':
+      return <SecurityDiagnostics locale={rtl ? 'ar' : 'en'} adapters={[
+        { mode: 'local', authorizedPresetIds: diagnosticsCatalog.categories.map(({ id }) => id),
+          run: async (id, signal) => {
+            signal.throwIfAborted();
+            return { scope: 'local', durationMs: 1, checks: [{ id, status: 'unavailable', severity: 'Unknown', confidence: 'unknown' }] };
+          } },
+        { mode: 'agent', authorizedPresetIds: ['system-health'], run: async (id, signal) => {
+          signal.throwIfAborted();
+          return { scope: 'agent', durationMs: 1, checks: [{ id, status: 'denied', severity: 'Unknown', confidence: 'unknown' }] };
+        } },
+      ]} />;
+
     case 'diagnostics':
       return <><h1>Diagnostic report fixture</h1><SecurityDiagnostics locale={rtl ? 'ar' : 'en'} adapters={[{
         mode: 'agent', authorizedPresetIds: ['quick'],
@@ -61,6 +95,21 @@ function Fixture() {
           };
         },
       }]} /></>;
+
+    case 'updates': {
+      const initial: UpdateReport = { installed: '1.0.0', channel: 'stable', maintenance: false, stages: {},
+        history: [{ id: 'stable-prior', version: '1.0.0', action: 'rollback', recordedAt: '2025-06-01T00:00:00.000Z' }] };
+      return <><h1>Release service fixture</h1><UpdateCenter locale={rtl ? 'ar' : 'en'} initial={initial} source={{
+        mode: 'service',
+        async check(channel, signal) {
+          signal.throwIfAborted();
+          return { ...initial, channel, available: '1.1.0',
+            notes: '<strong>Literal release note</strong>',
+            history: [{ id: 'stable-latest', version: '1.1.0', action: 'install', recordedAt: '2025-06-02T00:00:00.000Z' },
+              ...initial.history] };
+        },
+      }} /></>;
+    }
 
     case 'fields':
       return <><h1>Fields and actions</h1><form noValidate onSubmit={(event) => { event.preventDefault(); setCalls(calls + 1); }}>

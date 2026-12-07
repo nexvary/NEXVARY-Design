@@ -1,6 +1,6 @@
 import type { AuthAdapter, AuthRequest, AuthResult } from './flows';
 
-const ordinaryStates = ['accepted', 'denied', 'retry', 'challenge', 'expired'] as const;
+const ordinaryStates = ['accepted', 'denied', 'retry', 'challenge', 'expired', 'invalid', 'pending-verification', 'verified'] as const;
 
 function decodeResult(body: unknown): AuthResult {
   if (!body || typeof body !== 'object' || !('state' in body)) return { state: 'retry' };
@@ -45,7 +45,7 @@ export function createSameOriginAuthAdapter({ path, csrf, fetcher = fetch }: {
         if (![200, 400, 401, 403, 410, 423, 429].includes(response.status) ||
           !response.headers.get('content-type')?.toLowerCase().startsWith('application/json')) return { state: 'retry' };
         const result = decodeResult(await response.json());
-        if (!response.ok && (result.state === 'accepted' || result.state === 'challenge')) return { state: 'retry' };
+        if (!response.ok && ['accepted', 'challenge', 'pending-verification', 'verified'].includes(result.state)) return { state: 'retry' };
         return result;
       } catch {
         signal.throwIfAborted();

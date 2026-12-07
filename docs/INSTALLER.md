@@ -7,7 +7,7 @@ npm run build:installer
 npm pack --pack-destination /path/to/candidate ./tools/create-admin
 ```
 
-Install the tarball into a dedicated tooling folder with `npm install --ignore-scripts ./nexvary-create-admin-0.0.0.tgz` and invoke its executable:
+Install the tarball into a dedicated tooling folder with `npm install --ignore-scripts ./nexvary-create-admin-1.0.0-rc.1.tgz` and invoke its executable:
 
 ```sh
 node_modules/.bin/create-admin --target ./admin --backend react-vite --locale ar
@@ -25,6 +25,8 @@ The first command prints the path, file list and scoped packages. The second cop
 Supported optional modules are authentication UI, charts, clock, defensive diagnostics and the update center. Authentication and update controls need an application-owned adapter for production. Diagnostics in the starter includes demo and manual views. Remaining templates can be adopted individually using the component catalog. Central update preferences are stored locally with the generated configuration.
 
 ## Rollback
+
+Use `--replace-managed` to replace an intact installer-owned project or sidecar. Preview the command without `--apply` to see the backup location. Applying requires verified archives and moves the previous installation to `.<target-name>.nexvary-backup/previous` beside the target. A partial write restores the previous files and receipt. A successful replacement retains the previous version and future replacements stop while that backup is present. Archive the backup separately before applying another replacement. An interrupted replacement can be inspected with `--recover` before applying recovery. Completed backups are retained separately from ordinary generated-file rollback.
 
 If writing fails during generation, the installer removes files and directories it successfully created. After a successful generation, run `--target ./admin --rollback` to preview the operation and add `--apply` to remove the generated project. For integrations point the rollback at the sidecar. The receipt tracks generated file hashes. Modified files or extra entries cause rollback to stop so that user work can be retained. Package installation is a separate step. Installed dependencies and build outputs must be preserved elsewhere or removed before using the generated-file rollback.
 

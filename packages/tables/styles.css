@@ -1,0 +1,11 @@
+.nx-table-print-label { display: none; }
+@media print {
+  .nx-table-toolbar, .nx-table-navigation, .nx-table-details,
+  .nx-table-scroll .nx-table-selection, .nx-table-scroll .nx-table-row-details,
+  .nx-table-scroll button { display: none; }
+  .nx-table-scroll .nx-table-print-label { display: inline; }
+  .nx-table-scroll, .nx-table-scroll[data-virtual="true"] { overflow: visible; max-block-size: none; border: 0; }
+  .nx-table-scroll table { min-inline-size: 0; table-layout: auto; }
+  .nx-table-scroll thead { display: table-header-group; position: static; }
+  .nx-table-scroll tr { break-inside: avoid; }
+}

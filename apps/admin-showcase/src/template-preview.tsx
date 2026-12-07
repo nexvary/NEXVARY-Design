@@ -1,16 +1,21 @@
 import { useMemo, useRef, useState } from 'react';
-import { AdminTemplate, TemplateServiceError, type TemplateService } from '../../../packages/admin-templates/template';
-import { localizeTemplate, templateCatalog, templateDomains, type TemplateId } from '../../../packages/admin-templates/catalog';
+import { AdminTemplate, TemplateServiceError, type TemplateService } from '../../../packages/admin/templates/template';
+import { localizeTemplate, templateCatalog, templateDomains, type TemplateId } from '../../../packages/admin/templates/catalog';
 import '../../../packages/ui/components.css';
+import '../../../packages/admin/templates/styles.css';
 import type { Locale } from './catalog';
+import { AdministrativeWorkflow } from '../../../packages/admin/workflows/view';
+import { createWorkflowSample, sampleScope } from './workflow-sample';
+import { createDomainExamples } from './domain-template-samples';
+import { domains as operationalTemplates } from '../../../packages/admin/templates/domain';
 
 const locales = {
   en: { template: 'Template', scenario: 'Example scenario', standard: 'Example data', empty: 'Empty response',
     error: 'Service error', denied: 'Access denied', offline: 'Offline', invalid: 'Invalid input',
-    partial: 'Partial results', stale: 'Previously fetched', slow: 'Delayed response', allow: 'Allow sample acknowledgment', source: 'Local example fixtures' },
+    partial: 'Partial results', stale: 'Previously fetched', slow: 'Delayed response', allow: 'Allow sample acknowledgment', operations: 'Allow example operations', source: 'Local example fixtures' },
   ar: { template: 'القالب', scenario: 'السيناريو التجريبي', standard: 'بيانات تجريبية', empty: 'استجابة فارغة',
     error: 'خطأ في الخدمة', denied: 'الوصول مرفوض', offline: 'غير متصل', invalid: 'مدخلات غير صالحة',
-    partial: 'نتائج جزئية', stale: 'سجلات سابقة', slow: 'استجابة مؤجلة', allow: 'اسمح بتأكيد الاطلاع التجريبي', source: 'بيانات تجريبية محلية' },
+    partial: 'نتائج جزئية', stale: 'سجلات سابقة', slow: 'استجابة مؤجلة', allow: 'اسمح بتأكيد الاطلاع التجريبي', operations: 'اسمح بالعمليات التجريبية', source: 'بيانات تجريبية محلية' },
 };
 const contextValues = {
   dashboard: ['Last 7 days', 'آخر ٧ أيام'], users: ['Owner role', 'دور المالك'],
@@ -59,9 +64,16 @@ export function TemplatePreview({ locale }: { locale: Locale }) {
   const [id, setId] = useState<TemplateId>('dashboard');
   const [scenario, setScenario] = useState<typeof scenarios[number]>('standard');
   const [allow, setAllow] = useState(false);
+  const [allowOperations, setAllowOperations] = useState(false);
+  const [sample, setSample] = useState<{ organization: 'north' | 'south'; workspace: string }>({ organization: 'north', workspace: '' });
+  const [examples] = useState(createDomainExamples);
+  const [workflows] = useState(createWorkflowSample);
+  const workflow = id === 'system-settings' ? 'settings' : id === 'roles' || id === 'content' ? id : undefined;
   const reviewed = useRef(new Set<string>());
   const service = useMemo<TemplateService>(() => ({
     mode: 'example',
+    scopeKey: `${sample.organization}:${sample.workspace}`,
+    perform: async (request, signal) => examples.perform(request, allowOperations, sample, setSample, signal),
     permittedActions: allow ? new Set(ids) : undefined,
     fetch: async (template, signal) => {
       signal.throwIfAborted();
@@ -69,10 +81,13 @@ export function TemplatePreview({ locale }: { locale: Locale }) {
       if (scenario === 'offline' || scenario === 'invalid') throw new TemplateServiceError(scenario);
       if (scenario === 'error') throw new TemplateServiceError('unavailable');
       if (scenario === 'slow') await waitForExample(signal);
+      const records = examples.records(template, locale, sample, scenario === 'stale');
       return {
         availability: scenario === 'partial' || scenario === 'stale' ? scenario : 'complete',
         updatedAt: scenario === 'stale' ? '2026-01-01T10:42:00.000Z' : undefined,
-        sourceLabel: t.source, records: scenario === 'empty' ? [] : [{
+        sourceLabel: t.source, records: scenario === 'empty' ? [] :
+          records ? (scenario === 'partial' || scenario === 'stale' ? records.slice(0, 1) : records)
+            .map((record) => ({ ...record, actions: allowOperations ? record.actions : undefined })) : [{
         id: `${template}-primary`,
         label: localizeTemplate(templateCatalog[template].record, locale),
         context: localizeTemplate(contextValues[template], locale),
@@ -84,7 +99,7 @@ export function TemplatePreview({ locale }: { locale: Locale }) {
       if (!allow || record !== `${template}-primary`) throw new Error('Example denied');
       reviewed.current.add(record);
     },
-  }), [allow, locale, scenario, t.source]);
+  }), [allow, allowOperations, examples, locale, sample, scenario, t.source]);
 
   return <div className="nx-template-preview">
     <div className="nx-chart-controls">
@@ -98,7 +113,12 @@ export function TemplatePreview({ locale }: { locale: Locale }) {
         {scenarios.map((value) => <option key={value} value={value}>{t[value]}</option>)}
       </select></label>
       <label><input type="checkbox" checked={allow} onChange={(event) => setAllow(event.target.checked)} /> {t.allow}</label>
+      {operationalTemplates[id]?.actions && <label><input type="checkbox" checked={allowOperations}
+        onChange={(event) => setAllowOperations(event.target.checked)} /> {t.operations}</label>}
     </div>
     <AdminTemplate template={id} locale={locale} service={service} />
+    {workflow && scenario === 'standard' && <AdministrativeWorkflow
+      workflow={workflow} scope={sampleScope} locale={locale} client={workflows} />}
+
   </div>;
 }

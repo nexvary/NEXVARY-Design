@@ -79,3 +79,83 @@ test('bounded file reads reject symbolic links and oversized fixtures', async ()
     await rm(folder, { recursive: true });
   }
 });
+
+test('network baseline evaluates only local snapshots and public TLS validity without disclosing endpoint metadata', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const { mkdtemp, readFile, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { reviewNetworkBaseline, validateNetworkBaseline } = await import('../packages/security-engine/network-baseline.mjs');
+  const folder = await mkdtemp(join(tmpdir(), 'nx-tls-fixture-'));
+  try {
+    execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-subj', '/CN=synthetic.invalid',
+      '-days', '60', '-keyout', join(folder, 'key.pem'), '-out', join(folder, 'cert.pem')], { stdio: 'ignore' });
+    const cert = await readFile(join(folder, 'cert.pem'), 'utf8');
+    const baseline = { expectedTcpPorts: [8080], firewall: { inboundDefault: 'deny', ruleCount: 3 }, tlsCertificates: [cert] };
+    const visited = [];
+    const io = fixture({ read: async (path) => { visited.push(path); return fakeHost[path]; } });
+    const inspect = (approved) => runLocalDiagnostics({ preset: 'network-baseline', authorized: true, io, baseline: approved });
+    const report = await inspect(baseline);
+    assert.equal(report.checks[0].status, 'completed');
+    assert.deepEqual(visited.sort(), ['/proc/net/tcp', '/proc/net/tcp6']);
+    assert.doesNotMatch(JSON.stringify(report), /synthetic\.invalid|CERTIFICATE|8080/);
+    const unknown = await inspect({ ...baseline, expectedTcpPorts: [], firewall: null, tlsCertificates: [] });
+    assert.equal(unknown.checks[0].status, 'review');
+    assert.equal(unknown.checks[0].evidence.unexpectedTcpPortCount, 1);
+    assert.equal(unknown.checks[0].evidence.coverageIncomplete, true);
+    const exportInput = { nftables: [
+      { metainfo: { json_schema_version: 1 } }, { table: { family: 'inet', name: 'fixture' } },
+      { chain: { family: 'inet', table: 'fixture', name: 'input', hook: 'input', policy: 'drop' } },
+      { chain: { family: 'inet', table: 'fixture', name: 'output', hook: 'output', policy: 'accept' } },
+      { rule: { family: 'inet', table: 'fixture', chain: 'input', expr: [{ accept: null }] } },
+      { rule: { family: 'inet', table: 'fixture', name: 'synthetic-ignored', chain: 'output' } },
+    ] };
+    const exported = await inspect({ expectedTcpPorts: [8080], firewallExport: exportInput, tlsCertificates: [cert] });
+    assert.equal(exported.checks[0].status, 'completed');
+    assert.equal(exported.checks[0].evidence.ruleCount, 1);
+    assert.equal(exported.checks[0].evidence.inboundDefault, 'deny');
+    assert.doesNotMatch(JSON.stringify(exported), /fixture|accept|drop/);
+    await assert.rejects(inspect({ ...baseline, firewallExport: exportInput }), /one approved/);
+    const partial = await inspect({ expectedTcpPorts: [8080], tlsCertificates: [cert], firewallExport: { nftables: [] } });
+    assert.equal(partial.checks[0].status, 'review');
+    assert.equal(partial.checks[0].evidence.inboundDefault, 'unknown');
+    const config = validateNetworkBaseline(baseline);
+    const days = (n) => Date.now() + n * 86_400_000;
+    assert.equal(reviewNetworkBaseline(config, new Set([8080]), days(45)).evidence.expiringTlsCertificates, 1);
+    assert.equal(reviewNetworkBaseline(config, new Set([8080]), days(61)).evidence.expiredTlsCertificates, 1);
+    assert.equal(reviewNetworkBaseline(config, new Set([8080]), days(-1)).evidence.notYetValidTlsCertificates, 1);
+    await assert.rejects(inspect({ ...baseline, tlsCertificates: ['-----BEGIN PRIVATE KEY-----'] }), /public TLS/);
+  } finally { await rm(folder, { recursive: true, force: true }); }
+});
+
+test('runtime baseline reports independent aggregate load, memory and self-map indicators', async () => {
+  const normal = {
+    ...fakeHost, '/proc/meminfo': 'MemTotal:       4000 kB\nMemAvailable:   2000 kB\n',
+    '/proc/self/maps': '7a00-7b00 r-xp 00000000 00:00 1 /private/ordinary\n',
+  };
+  const inspect = (snapshots) => runLocalDiagnostics({
+    preset: 'runtime-baseline', authorized: true, baseline: { maxOneMinuteLoad: 1, minAvailableMemoryPercent: 20 },
+    io: fixture({ read: async (file) => { assert.ok(file in snapshots); return snapshots[file]; } }),
+  });
+  const healthy = (await inspect(normal)).checks[0];
+  assert.equal(healthy.status, 'completed');
+  assert.equal(healthy.evidence.availableMemoryPercent, 50);
+  const changed = (await inspect({
+    ...normal, '/proc/loadavg': '2.1 1.8 1.2 1/2 5', '/proc/meminfo': 'MemTotal: 4000 kB\nMemAvailable: 400 kB\n',
+    '/proc/self/maps': '7a00-7b00 r-xp 00000000 00:00 1 /private/example (deleted)\n',
+  })).checks[0];
+  assert.equal(changed.status, 'review');
+  assert.equal(changed.evidence.loadAboveBaseline, true);
+  assert.equal(changed.evidence.memoryBelowBaseline, true);
+  assert.equal(changed.evidence.executableDeleted, 1);
+  assert.doesNotMatch(JSON.stringify(changed), /private\/|7a00/);
+  const single = (await inspect({ ...normal, '/proc/loadavg': '2.1 1.8 1.2 1/2 5' })).checks[0];
+  assert.equal(single.status, 'review');
+  assert.equal(single.confidence, 'bounded');
+  assert.equal(single.evidence.loadAboveBaseline, true);
+  assert.equal(single.evidence.memoryBelowBaseline, false);
+  assert.equal(single.evidence.executableDeleted, 0);
+  assert.doesNotMatch(JSON.stringify(single), /malware|compromise/);
+  const unavailable = (await inspect({ ...normal, '/proc/meminfo': 'unrecognized' })).checks[0];
+  assert.equal(unavailable.status, 'unavailable');
+});

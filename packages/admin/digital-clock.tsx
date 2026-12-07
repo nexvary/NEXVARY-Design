@@ -14,6 +14,7 @@ export type ServerClockSample = {
   receivedAtMs: number;
   maxAgeMs?: number;
   timeZone?: string;
+  source?: string;
 };
 
 export const defaultClock: ClockOptions = {
@@ -97,7 +98,8 @@ function RunningClock({ locale, options, server }: {
       {options.showDate && <small><bdi>{date.format(instant)}</bdi></small>}
     </div>
     {serverNow !== undefined && <div className="nx-clock-server">
-      <span>{copy[locale].server} · <bdi>{serverZone}</bdi></span>
+      <span>{copy[locale].server} · <bdi>{serverZone}</bdi>
+        {server?.source && server.source.length <= 160 && <> · <bdi>{server.source}</bdi></>}</span>
       <time dateTime={new Date(serverNow).toISOString()}><bdi>{serverTimer.format(serverNow)}</bdi></time>
     </div>}
   </div>;

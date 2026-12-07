@@ -160,3 +160,46 @@ test('status examples render semantic labels and report clipboard failure', asyn
   await panel.getByRole('button', { name: 'Copy example' }).click();
   await expect(panel.getByText('Clipboard unavailable')).toBeVisible();
 });
+
+test('native select preserves keyboard choice and accepts selection after touch focus', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 840 }, hasTouch: true });
+  try {
+    const page = await context.newPage();
+    await page.goto('/#components');
+    const selection = page.getByRole('combobox', { name: 'Department' });
+    await selection.tap();
+    await selection.selectOption('engineering');
+    await expect(selection).toHaveValue('engineering');
+    await selection.focus();
+    await selection.press('Escape');
+    await expect(selection).toBeFocused();
+    await expect(selection).toHaveValue('engineering');
+  } finally { await context.close(); }
+});
+
+test('native select changes selection by keyboard and keeps it after tabbing away', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Native popup keyboard automation is exercised in Chromium.');
+  await page.goto('/#components');
+  const selection = page.getByRole('combobox', { name: 'Department' });
+  await selection.focus();
+  await selection.press('ArrowDown');
+  await expect(selection).toHaveValue('engineering');
+  await selection.press('Tab');
+  await expect(selection).not.toBeFocused();
+  await expect(selection).toHaveValue('engineering');
+});
+
+test('single date field retains one complete date and rejects an invalid calendar day', async ({ page }) => {
+  await page.goto('/#components');
+  const date = page.getByLabel('Single date');
+  await date.focus();
+  await date.fill('2028-02-29');
+  await date.press('Tab');
+  await expect(date).toHaveValue('2028-02-29');
+  await date.evaluate((field: HTMLInputElement) => {
+    field.value = '2027-02-29';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await expect(date).toHaveValue('');
+});

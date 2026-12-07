@@ -88,3 +88,30 @@ test('local scheduling requires authorization, bounds repetitions and emits sani
   t.mock.timers.tick(60_000);
   assert.equal(alerts.length, 1);
 });
+
+test('SSH baseline compares approved effective controls and UID-zero counts without exposing the inputs', async () => {
+  const expected = { fingerprints: [], policy: { permitrootlogin: 'no', passwordauthentication: 'no', strictmodes: 'yes' },
+    accounts: { uidZeroUsers: ['root', 'expected'] },
+    snapshot: 'permitrootlogin prohibit-password\npasswordauthentication no\nallowusers synthetic-owner\n' };
+  const io = {
+    home: () => '/fixture/home',
+    uid: () => 123,
+    lstat: async (path) => ({ mode: path.endsWith('authorized_keys') ? 0o600 : 0o700,
+      uid: path.endsWith('authorized_keys') ? 456 : 123, isDirectory: () => path.endsWith('.ssh'), isFile: () => path.endsWith('authorized_keys'), isSymbolicLink: () => false }),
+    read: async (path) => {
+      if (path === '/etc/passwd') return 'root:x:0:0::/root:/bin/sh\nsecond:x:0:0::/other:/bin/sh';
+      assert.equal(path, '/fixture/home/.ssh/authorized_keys');
+      return '';
+    },
+  };
+  const report = await runLocalDiagnostics({ preset: 'ssh-baseline', authorized: true, baseline: expected, io });
+  assert.equal(report.checks[0].status, 'review');
+  assert.deepEqual(report.checks[0].evidence, {
+    directoriesWritableByOthers: false, keyFileWritableByOthers: false, compared: 0, added: 0, missing: 0,
+    unparsed: 0, policyMissing: 1, policyChanged: 1, policyCompared: 2, uidZeroCount: 2, accountCoverageIncomplete: false,
+    unexpectedUidZeroCount: 1, missingUidZeroCount: 1, unexpectedSshOwner: true,
+  });
+  assert.doesNotMatch(JSON.stringify(report), /synthetic-owner|prohibit-password|\/fixture\/|\/other|passwordauthentication/);
+  await assert.rejects(runLocalDiagnostics({ preset: 'ssh-baseline', authorized: true, io,
+    baseline: { ...expected, snapshot: 'passwordauthentication no\npasswordauthentication yes' } }), /Invalid effective/);
+});

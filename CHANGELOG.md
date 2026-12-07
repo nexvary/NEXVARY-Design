@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.0.0-rc.1
+
+- Completed all twelve defensive diagnostic categories and added independent evidence for the public admin template, chart, table, identity and signed update workflows.
+- Added custom shell routing and breadcrumbs, timestamp provenance and installer-managed backup and restoration. Expanded the bilingual live reference and its consumer migration recipe.
 - P00 added the standalone owner-console reference, source inventory, licensed assets and Arabic and English preview views.
 - P01 added four visual themes, product-level CSS overrides, high contrast, reduced motion and persisted appearance choices.
 - P02 added compact navigation, capability-filtered search, mock workspace and organization controls, notifications and fullscreen feedback.
@@ -30,3 +34,6 @@
 - F08 adds keyboard scrolling for overflowing data tables and runtime chart loading measurements.
 - F09 verifies intentional visual and static gate failures and retains diagnostic evidence.
 - F10 audits passive assets and includes the private installer in engineering candidate checksums.
+- F11 adds scoped role management, system settings and localized CMS workflows. Independent service fixtures verify access controls, mutation audit, failed writes and publication revisions.
+- F12–F14 add opt-in SSH, runtime and network baselines, authorized HTTPS-to-mTLS diagnostics adapters, and an isolated YARA measurement. Open diagnostic coverage remains in the acceptance matrix.
+- The RTL workflow check adds keyboard and automated Axe evidence. The packed REST example exercises a saved setting against a loopback service.

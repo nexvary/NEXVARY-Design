@@ -1,5 +1,6 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
-import { Bell, Building2, Keyboard, Maximize, Minimize, UserRound } from 'lucide-react';
+import { useId, useState, type ReactNode } from 'react';
+import { FullscreenButton } from '../../../packages/admin/fullscreen';
+import { Bell, Building2, Keyboard, UserRound } from 'lucide-react';
 import { AppearanceSettings } from './appearance';
 import { l, type Locale } from './catalog';
 import type { Appearance } from '../../../packages/tokens/preferences';
@@ -66,26 +67,8 @@ export function ToolbarControls({ locale, context, onContext, appearance, onAppe
   extraSettings?: ReactNode;
 }) {
   const [read, setRead] = useState(false);
-  const [fullscreen, setFullscreen] = useState(false);
-  const [fullscreenError, setFullscreenError] = useState(false);
   const t = (label: Record<Locale, string>) => label[locale];
   const workspaces = Object.entries(organizations[context.org].workspaces);
-
-  useEffect(() => {
-    function update() { setFullscreen(Boolean(document.fullscreenElement)); }
-    document.addEventListener('fullscreenchange', update);
-    return () => document.removeEventListener('fullscreenchange', update);
-  }, []);
-
-  async function toggleFullscreen() {
-    setFullscreenError(false);
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await document.documentElement.requestFullscreen();
-    } catch {
-      setFullscreenError(true);
-    }
-  }
 
   return <>
     <ControlDialog label={t(labels.controls)} close={t(labels.close)} icon={<Building2 aria-hidden="true" size={17} />}>
@@ -107,11 +90,7 @@ export function ToolbarControls({ locale, context, onContext, appearance, onAppe
           <summary><Keyboard aria-hidden="true" size={16} /> {t(labels.keyboard)}</summary>
           <div>{t(labels.shortcut)} <kbd dir="ltr">Ctrl/⌘ + K</kbd></div>
         </details>
-        <button type="button" className="icon-button" onClick={() => void toggleFullscreen()}>
-          {fullscreen ? <Minimize aria-hidden="true" size={17} /> : <Maximize aria-hidden="true" size={17} />}
-          {t(fullscreen ? labels.exitFullscreen : labels.fullscreen)}
-        </button>
-        {fullscreenError && <p role="status">{t(labels.fullscreenError)}</p>}
+        <FullscreenButton enter={t(labels.fullscreen)} exit={t(labels.exitFullscreen)} unavailable={t(labels.fullscreenError)} />
       </div>
     </ControlDialog>
     <ControlDialog label={t(labels.notifications)} close={t(labels.close)} icon={<Bell aria-hidden="true" size={17} />}>

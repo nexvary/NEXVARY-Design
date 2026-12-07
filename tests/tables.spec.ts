@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
+import { matchesUtcDateRange } from '../packages/tables/date-range';
 import { makeCsv } from '../packages/tables/export';
 
 test('CSV quotes delimiters and escapes text formulas without changing numeric export values', () => {
@@ -113,4 +114,66 @@ test('a wide table exposes a visible keyboard scroll region without an extra des
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(rtl).toHaveCount(0);
   await expect(page.getByRole('table', { name: 'جدول حسابات اصطناعية', exact: true })).toBeVisible();
+});
+
+test('named table views persist separate layouts and print includes labeled headers and full virtual pages', async ({ page }) => {
+  await page.goto('/#tables');
+  const table = page.getByRole('table', { name: 'Synthetic accounts table' });
+  await page.getByText('Manage columns', { exact: true }).click();
+  const view = page.getByRole('combobox', { name: 'Saved view' });
+  const accountDate = page.getByRole('checkbox', { name: 'Created', exact: true });
+  const status = page.getByRole('checkbox', { name: 'Status', exact: true });
+  await expect(view).toHaveValue('standard');
+  await accountDate.uncheck();
+  await page.getByRole('button', { name: 'Save view', exact: true }).click();
+  await accountDate.check();
+  await status.uncheck();
+  await view.selectOption('review');
+  await page.getByRole('button', { name: 'Save view', exact: true }).click();
+  await page.reload();
+  await page.getByText('Manage columns', { exact: true }).click();
+  await page.getByRole('button', { name: 'Restore saved view', exact: true }).click();
+  await expect(table.getByRole('columnheader', { name: 'Created' })).toHaveCount(0);
+  await expect(table.getByRole('columnheader', { name: 'Status' })).toBeVisible();
+  await view.selectOption('review');
+  await page.getByRole('button', { name: 'Restore saved view', exact: true }).click();
+  await expect(table.getByRole('columnheader', { name: 'Status' })).toHaveCount(0);
+  await expect(table.getByRole('columnheader', { name: 'Created' })).toBeVisible();
+
+  await page.getByRole('combobox', { name: 'Rows per page' }).selectOption('100');
+  await page.getByRole('checkbox', { name: 'Virtualize rows' }).check();
+  await expect.poll(() => table.locator('.nx-table-data-row').count()).toBeLessThan(100);
+  await page.emulateMedia({ media: 'print' });
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  await expect(table.locator('.nx-table-data-row')).toHaveCount(100);
+  await expect(page.locator('.nx-table-toolbar')).toBeHidden();
+  await expect(table.getByRole('columnheader', { name: 'Account' })).toBeVisible();
+  await expect(table.getByRole('columnheader', { name: 'Created' })).toBeVisible();
+  await expect(table.getByRole('button', { name: 'Account' })).toHaveCount(0);
+  await expect(table.getByRole('cell', { name: 'Demo account 100' })).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await page.emulateMedia({ media: 'screen' });
+  await expect.poll(() => table.locator('.nx-table-data-row').count()).toBeLessThan(100);
+});
+
+test('localized date filters include both selected UTC dates', async ({ page }) => {
+  await page.goto('/#tables');
+  await page.getByRole('button', { name: 'العربية' }).click();
+  await page.getByLabel('من تاريخ').fill('2025-01-01');
+  await page.getByLabel('إلى تاريخ').fill('2025-01-01');
+  const table = page.getByRole('table', { name: 'جدول حسابات اصطناعية' });
+  await expect(table.getByRole('cell', { name: 'حساب تجريبي ١', exact: true })).toBeVisible();
+  await expect(table.getByRole('cell', { name: 'حساب تجريبي ٢', exact: true })).toHaveCount(0);
+  await page.getByLabel('من تاريخ').fill('2025-01-02');
+  await expect(table.locator('.nx-table-data-row')).toHaveCount(0);
+});
+
+
+test('date range assigns zoned timestamps to the inclusive UTC date and rejects invalid days', () => {
+  const day = { from: '2026-01-01', to: '2026-01-01' };
+  expect(matchesUtcDateRange('2025-12-31T22:00:00-02:00', day)).toBe(true);
+  expect(matchesUtcDateRange('2026-01-02T01:59:59.999+02:00', day)).toBe(true);
+  expect(matchesUtcDateRange('2026-01-02T02:00:00+02:00', day)).toBe(false);
+  expect(matchesUtcDateRange('2026-01-01T01:59:59+02:00', day)).toBe(false);
+  expect(matchesUtcDateRange('2026-02-30', { from: '2026-02-01' })).toBe(false);
 });

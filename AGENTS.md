@@ -36,3 +36,10 @@ Build a reusable, bilingual administrative design system for NEXVARY products. P
 - Default templates include About, a separately rendered clock and support for an approved local background. Keep accessibility preferences, offline operation, and safe local persistence.
 - Keep optional diagnostics, local engine and trusted agent outside the core UI dependency graph. Accept typed operation IDs only, no arbitrary command input. Diagnostics inspect explicitly authorized environments; enforce authorization, tenant isolation and bounded, read-only behavior on the backend. Default to no remote telemetry, no memory capture and no collection of secrets.
 - The P14 installer uses a dry run, validates compatibility and preserves existing files. Back up changes and make recovery reproducible. Central updates must honor version and artifact integrity, with a reviewed rollback.
+
+## Library completion and release policy
+
+- Continue the latest approved F11–F24 sequence using the `nexvary` GitHub identity. Preserve the existing drafts and original acceptance IDs. Open one linked draft for a cohesive continuation.
+- Assess software implementation, functional integration, engineering verification, library release readiness, consumer qualification and production deployment independently. Keep consumer deployment evidence out of library implementation totals.
+- Use local fixtures, isolated applications, containers and temporary credentials to verify library-owned behaviors. Continue independent implementation when external services or production credentials are unavailable.
+- Use targeted checks while developing and complete the required matrix at integration and release gates. Keep VERIFIED tied to observed evidence. Never infer release approval from a percentage or publish an official release without owner approval.

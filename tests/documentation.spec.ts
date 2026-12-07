@@ -31,3 +31,24 @@ test('documentation shows install commands, copy feedback and all three example 
   await page.getByRole('button', { name: 'العربية' }).click();
   await expect(page.getByRole('heading', { name: 'توثيق نظام التصميم', level: 1 })).toBeVisible();
 });
+
+test('component family links, interactive dashboard scenarios and documented verification stay reachable', async ({ page }) => {
+  await page.goto('/#documentation');
+  const families = page.getByRole('navigation', { name: 'Component families' });
+  await expect(families.getByRole('link')).toHaveCount(10);
+  await expect(families.getByRole('link', { name: 'Form fields and validation' })).toHaveAttribute('href', '#components');
+  await expect(families.getByRole('link', { name: 'Identity workflows' })).toHaveAttribute('href', '#identity-preview');
+  await expect(families.getByRole('link', { name: 'Security diagnostics' })).toHaveAttribute('href', '#diagnostics');
+  const dashboard = page.locator('.nx-template-card').filter({ has: page.getByRole('heading', { name: 'Main Dashboard' }) });
+  await expect(dashboard.getByText('Active', { exact: true })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Dashboard scenario' }).selectOption('supportDesk');
+  await expect(dashboard.getByText('Degraded', { exact: true })).toBeVisible();
+  await expect(dashboard.getByText('Operations workspace', { exact: true })).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Accessibility and migration' }).click();
+  await expect(page.getByText(/manual Orca review sampled keyboard focus/)).toBeVisible();
+  await expect(page.getByText(/0\.0\.0 to 0\.0\.1 package migration/)).toBeVisible();
+  await expect(page.getByText('npm run verify:updates', { exact: false })).toBeVisible();
+  await page.getByRole('tab', { name: 'Examples' }).click();
+  await families.getByRole('link', { name: 'Form fields and validation' }).click();
+  await expect(page.getByRole('textbox', { name: 'Sample name' })).toBeVisible();
+});
