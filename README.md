@@ -35,3 +35,5 @@ Default showcase navigation includes **About the Developer**, and the common top
 [Optional security diagnostics](docs/SECURITY-DIAGNOSTICS.md) documents the separate local runner, fixture verification and connected-mode requirements. The showcase presents its demo and manual registry without connecting to a live host.
 
 The [official artwork](docs/BRAND-ASSET-MANIFEST.md) includes responsive day and night backgrounds and the corporate seal. The [visual verification](docs/BRAND-VISUAL-VERIFICATION.md) links screenshots and reports load and memory measurements.
+
+See the [qualification report](docs/FINAL-QUALIFICATION-REPORT.md) and [release readiness matrix](docs/RELEASE-READINESS-MATRIX.md) for current verification and open production gates.

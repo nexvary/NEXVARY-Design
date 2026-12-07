@@ -120,3 +120,11 @@ Both metrics and activity applications installed a real packaged localization de
 ## F07 installed consumers
 
 The ten scoped tarballs installed and built in independent React/Vite, React/REST and Laravel/Inertia consumers. Chromium opened the lazy charts route, rendered six product-specific fixture drawings from the installed charts distribution and checked Arabic tabular values. This closes P10.05 and retains the existing three-target consumer verification.
+
+## F09 failure detection
+
+The full F09 hosted workflow recorded 217 functional browser passes and three visual baseline comparisons. The intentionally mismatched isolated screenshot failed with a Playwright pixel diff. The workflow also detected strict TypeScript, lint and formatting errors from independent fixtures. GitHub successfully retained the evidence under [artifact 16029944968](https://github.com/nexvary/NEXVARY-Design/actions/runs/47752127532/artifacts/16029944968).
+
+## F10 engineering review
+
+A frozen dependency install, lint, strict build, notice comparison and npm audit completed locally with zero reported dependency findings. The static audit verified all 12 passive SVGs and the SHA-256 pinned bytes of the 11 distributed WebP images. The engineering candidate included ten packages, the local installer, a 128-component SBOM and verification of each SHA-256 manifest entry. The packaged installer built and exercised the three supported consumer shapes. The focused diagnostics UI fixture shows duration, stale and denied statuses, severity and scoped evidence without exposing unknown fields.

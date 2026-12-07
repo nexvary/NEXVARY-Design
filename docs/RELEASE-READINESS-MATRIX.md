@@ -11,3 +11,5 @@
 | v1.0.0-rc.1 and stable publication | Applicable gates and owner approval | NO-GO |
 
 The readiness decision is independent of the percentage of verified criteria. Open mandatory or critical criteria prevent a stable recommendation.
+
+F09 uploaded an [intentional regression evidence artifact](https://github.com/nexvary/NEXVARY-Design/actions/runs/47752127532/artifacts/16029944968). The signed package update and installer checks qualify the isolated consumers. The release inventory includes the local installer, the ten libraries, notices, SHA-256 and SBOM. Stable eligibility remains gated by the ten open critical criteria and the outstanding product and manual accessibility evidence. The existing 0.0.0 artifact is an engineering review build.

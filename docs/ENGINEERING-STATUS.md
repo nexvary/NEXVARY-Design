@@ -54,3 +54,5 @@ F06 verifies signed central update proposals and exercises the install, migrate,
 F07 renders the installed ChartCard and its shipped styles in six product-shaped fixtures. All fifteen P10 package and integration criteria now have documented verification.
 
 F08 adds a focusable scroll region for overflowing tables and records a constrained runtime review. Manual assistive technology and physical device qualification remain open.
+
+F09 verifies intentional visual and static regressions on GitHub and retains the evidence artifact. F10 verifies static asset integrity, an isolated connected diagnostic display, and release-candidate artifacts for engineering review. F11 and F12 retain the NO-GO decision. See the [qualification report](FINAL-QUALIFICATION-REPORT.md).
