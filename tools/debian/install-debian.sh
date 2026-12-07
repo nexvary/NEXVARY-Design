@@ -168,8 +168,9 @@ if ((${#missing[@]})); then
   "${sudo_args[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${missing[@]}"
 fi
 download() {
-  curl --fail --silent --show-error --location --proto '=https,file' --proto-redir '=https' \
-    --connect-timeout 15 --max-time 300 --retry 2 --output "$2" "$1"
+  curl -q --fail --silent --show-error --location --proto '=https,file' --proto-redir '=https' \
+    --connect-timeout 15 --max-time 300 --retry 2 --output "$2" "$1" ||
+    die "Download did not complete: ${2##*/}"
 }
 if [[ $existing == 0 ]]; then
   if [[ -n $key ]]; then cp -- "$key" "$scratch/release.pem"

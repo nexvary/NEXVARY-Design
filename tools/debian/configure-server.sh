@@ -88,12 +88,15 @@ else
   "${admin[@]}" systemctl is-active --quiet nginx || die 'Start the authorized nginx service before setting up this site.'
   if (echo >/dev/tcp/127.0.0.1/"$port") 2>/dev/null; then die 'The requested loopback port is occupied.'; fi
 
-  own_site=0 own_unit=0
+  own_site=0 own_unit=0 nginx_loaded=0
   rollback() {
     result=$?
     if ((result)); then
       set +e
-      if ((own_site)); then "${admin[@]}" rm -- "$site"; fi
+      if ((own_site)); then
+        "${admin[@]}" rm -- "$site"
+        if ((nginx_loaded)); then "${admin[@]}" systemctl reload nginx; fi
+      fi
       if ((own_unit)); then
         "${admin[@]}" systemctl disable --now "$slug.service"
         "${admin[@]}" rm -- "$unit"
@@ -116,7 +119,12 @@ else
   if "${admin[@]}" ln -T -- "/etc/nginx/$slug.nexvary-new-$$" "$site"; then own_site=1; fi
   "${admin[@]}" rm -- "/etc/nginx/$slug.nexvary-new-$$"
   ((own_site)) || die 'The nginx site name is already in use.'
-  "${admin[@]}" /usr/sbin/nginx -t
+  if ! "${admin[@]}" /usr/sbin/nginx -t > "$stage/nginx-test" 2>&1 ||
+     grep -Fq 'conflicting server name' "$stage/nginx-test"; then
+    cat "$stage/nginx-test" >&2
+    die 'nginx rejected the dedicated site or reported a domain conflict.'
+  fi
+  nginx_loaded=1
   "${admin[@]}" systemctl reload nginx
 fi
 printf 'Access: https://%s/\nStart: sudo systemctl start %q\nStop: sudo systemctl stop %q\n' "$domain" "$slug.service" "$slug.service"

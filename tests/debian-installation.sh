@@ -55,6 +55,7 @@ else
   "${install[@]}" --target "$HOME/old-node" --template minimal
   grep -Fx "$isolated" "$HOME/old-node/.nexvary-debian"
   bash "$HOME/old-node/debian-stop.sh"
+  rm -rf -- "$HOME/old-node"
 fi
 test "$old" = "$(node --version)"
 
@@ -64,12 +65,14 @@ bash "$bootstrap" --dry-run --target "$HOME/compatible" | grep -F 'Apt packages 
 "${install[@]}" --target "$HOME/compatible" --template custom --modules clock --locale ar --theme dark
 grep -Fq 'lang="ar"' "$HOME/compatible/dist/index.html"
 bash "$HOME/compatible/debian-stop.sh"
+rm -rf -- "$HOME/compatible"
 
 # Only a utility removed explicitly should be planned and restored on this path.
 apt-get remove -y unzip
 bash "$bootstrap" --dry-run --target "$HOME/partial" | grep -Fx 'Apt packages required: unzip'
 "${install[@]}" --target "$HOME/partial" --template minimal --locale en --theme light
 bash "$HOME/partial/debian-stop.sh"
+rm -rf -- "$HOME/partial"
 
 bad="$HOME/bad"
 mkdir "$bad"
@@ -91,7 +94,8 @@ for ((i=0; i<100; i++)); do
   if [[ -s $HOME/https-port ]]; then break; fi
   sleep .1
 done
-CURL_CA_BUNDLE="$HOME/ca.pem" denied 'curl: (18)' "${install[@]}" --source "https://localhost:$(cat "$HOME/https-port")" --target "$HOME/download-failed"
+CURL_CA_BUNDLE="$HOME/ca.pem" denied "Download did not complete: $archive" "${install[@]}" --source "https://localhost:$(cat "$HOME/https-port")" --target "$HOME/download-failed"
+test -s "$HOME/partial-sent"
 test ! -e "$HOME/download-failed"
 
 # Fail exactly at npm run build while delegating all other calls to real npm.
