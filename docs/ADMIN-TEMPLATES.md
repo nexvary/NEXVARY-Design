@@ -16,3 +16,11 @@ These configurations give consumers page structure, filters, record details, emp
 Template adapters can report partial or stale data and an optional timestamp. A typed service error distinguishes denied, offline, invalid and unavailable requests. The loading view can cancel its request. Replaced scope or route selections abort pending work and ignore late replies. The adapter must honor the AbortSignal and enforce scope, permissions and record ownership when it receives a mutation. Stale and unavailable records cannot be acknowledged from the shared view. A denied response offers no retry action until scope or permissions change.
 
 The built-in preview offers isolated synthetic scenarios for these states.
+
+## Roles, system settings and content workflows
+
+`@nexvary/admin` exports `AdministrativeWorkflow`, the `AdministrativeWorkflows` service interface and `createAdministrativeWorkflowClient`. The component accepts `workflow`, `scope` (organization and workspace), `locale` and an authorized client. The showcase runs a labelled in-memory example. The workflow acceptance tests use a separate loopback service with two organizations, two workspaces, synthetic sessions and independent server-side authorization.
+
+The HTTP adapter submits a same-origin JSON POST. The request includes `scope` and either `read` or `mutation`. For reads, return JSON with the corresponding `WorkflowData` shape and HTTP 200. Return HTTP 204 after a committed mutation. Return 401 or 403 for denied operations, 409 for a stale record version and 422 for invalid values. The application supplies the CSRF token from its own session. The backend is responsible for checking the authenticated actor's scope and permissions, SSOT data validation, version checks and an audit record for mutations. The same authorization must apply when a caller bypasses the UI.
+
+Each CMS record has English and Arabic title/body values. Editing saves a draft. The service must enforce separate publication permissions when publishing or unpublishing. Preview renders plain text. Applications control their own storage, session lifetime and audit retention.

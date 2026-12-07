@@ -3,6 +3,8 @@ import { AdminTemplate, TemplateServiceError, type TemplateService } from '../..
 import { localizeTemplate, templateCatalog, templateDomains, type TemplateId } from '../../../packages/admin-templates/catalog';
 import '../../../packages/ui/components.css';
 import type { Locale } from './catalog';
+import { AdministrativeWorkflow } from '../../../packages/admin/workflows/view';
+import { createWorkflowSample, sampleScope } from './workflow-sample';
 
 const locales = {
   en: { template: 'Template', scenario: 'Example scenario', standard: 'Example data', empty: 'Empty response',
@@ -59,6 +61,8 @@ export function TemplatePreview({ locale }: { locale: Locale }) {
   const [id, setId] = useState<TemplateId>('dashboard');
   const [scenario, setScenario] = useState<typeof scenarios[number]>('standard');
   const [allow, setAllow] = useState(false);
+  const [workflows] = useState(createWorkflowSample);
+  const workflow = id === 'system-settings' ? 'settings' : id === 'roles' || id === 'content' ? id : undefined;
   const reviewed = useRef(new Set<string>());
   const service = useMemo<TemplateService>(() => ({
     mode: 'example',
@@ -100,5 +104,8 @@ export function TemplatePreview({ locale }: { locale: Locale }) {
       <label><input type="checkbox" checked={allow} onChange={(event) => setAllow(event.target.checked)} /> {t.allow}</label>
     </div>
     <AdminTemplate template={id} locale={locale} service={service} />
+    {workflow && scenario === 'standard' && <AdministrativeWorkflow
+      workflow={workflow} scope={sampleScope} locale={locale} client={workflows} />}
+
   </div>;
 }
