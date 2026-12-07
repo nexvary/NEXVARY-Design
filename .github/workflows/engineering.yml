@@ -39,7 +39,9 @@ jobs:
           tar -xzf "$scan_dir/gitleaks.tar.gz" -C "$scan_dir" gitleaks
           "$scan_dir/gitleaks" git --log-opts='--all' --redact=100 --no-banner .
       - name: Browser matrix
-        run: npm run test:browser -- --workers=3
+        run: |
+          export HOME="$(mktemp -d)"
+          npm run test:browser -- --workers=3
         env:
           NX_BROWSER_MATRIX: "1"
       - name: Visual baselines
