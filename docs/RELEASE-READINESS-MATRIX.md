@@ -16,6 +16,8 @@ F09 uploaded an [intentional regression evidence artifact](https://github.com/ne
 
 ## Library completion review
 
-The scoped administration tests qualify roles, system settings and content against an isolated service. The open-source and defensive diagnostics work added local and agent transport, runtime review and network posture with an authorized offline firewall and TLS fixture. Release notes and dated update history passed a dedicated browser service fixture. Library engineering verification stands at **259 of 348**, including **54 of 54 critical**.
+The scoped administration tests qualify roles, system settings and content against an isolated service. The open-source and defensive diagnostics work added local and agent transport, runtime review and network posture with an authorized offline firewall and TLS fixture. Release notes and dated update history passed a dedicated browser service fixture. Library engineering verification stands at **288 of 348**, including **54 of 54 critical**.
 
 All critical criteria now have scoped engineering evidence. P06A.02 covers twelve executable defensive categories with isolated local, mTLS and bilingual browser evidence. Remaining library acceptance and demonstrated release gates still apply, and deployment qualification is tracked independently. The release-candidate and stable gates remain **NO-GO** for this milestone.
+
+Domain behavior is now exercised for all 34 administrative templates. The packed REST consumer uses the public template adapter.
