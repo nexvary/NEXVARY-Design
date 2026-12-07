@@ -297,6 +297,8 @@ test('authorized diagnostic report UI separates bounded evidence from denied rea
   await expect(page.getByText('Authorized adapter connected')).toBeVisible();
   await page.getByRole('button', { name: 'Run diagnostics' }).click();
   await expect(page.getByText(/Duration.*297/)).toBeVisible();
+  await expect(page.getByText('Stale report', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Compare flagged results with the approved baseline/)).toBeVisible();
   const evidence = page.getByRole('listitem').filter({ hasText: 'UID-zero accounts' });
   await expect(evidence).toContainText('Medium');
   await expect(evidence).toContainText('Bounded evidence');

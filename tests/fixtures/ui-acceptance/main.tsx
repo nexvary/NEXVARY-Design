@@ -53,7 +53,7 @@ function Fixture() {
           signal.throwIfAborted();
           if (preset !== 'quick') throw new Error('fixture denied');
           return {
-            scope: 'agent', durationMs: 297, checks: [
+            scope: 'agent', durationMs: 297, freshness: 'stale', checks: [
               { id: 'accounts', status: 'review', severity: 'Medium', confidence: 'bounded',
                 evidence: { uidZeroCount: 2, raw: 'fixture-secret-not-rendered' } },
               { id: 'runtime', status: 'denied', severity: 'Unknown', confidence: 'unknown' },
