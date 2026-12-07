@@ -79,6 +79,23 @@ try {
       await page.locator('html').evaluate((element) => { element.dataset.theme = 'light'; });
       expect((await customDay).ok()).toBeTruthy();
       await expect(workspace).toHaveCSS('background-image', /product\/day.webp/);
+      const chartRequest = page.waitForResponse((response) => /\/assets\/analytics-[^/]+\.js$/.test(response.url()));
+      await page.getByRole('link', { name: 'Product analytics', exact: true }).click();
+      expect((await chartRequest).ok()).toBeTruthy();
+      const profile = page.getByRole('combobox', { name: 'Product profile' });
+      await expect(profile.getByRole('option')).toHaveCount(6);
+      const examples = ['Support response volume', 'Research review activity', 'Message delivery volume',
+        'Managed workspace requests', 'Publishing activity', 'Urban project activity'];
+      for (const [index, title] of examples.entries()) {
+        await profile.selectOption(String(index));
+        await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+        await expect(page.locator('.nx-chart-canvas svg').first()).toBeVisible();
+      }
+      await page.getByRole('combobox', { name: 'Language' }).selectOption('ar');
+      await expect(page.getByRole('heading', { name: 'نشاط المشاريع الحضرية', exact: true })).toBeVisible();
+      await page.getByText('اعرض بيانات الرسم', { exact: true }).click();
+      await expect(page.getByRole('cell', { name: '١٨', exact: true })).toBeVisible();
+
     });
     await serve(join(temporary, 'react-rest', 'dist'), async (url) => {
       await page.goto(url);
@@ -86,7 +103,7 @@ try {
     });
   } finally { await browser.close(); }
 
-  process.stdout.write('Ten tarballs installed in three independent consumers. React/Vite and REST browser smoke checks passed.\n');
+  process.stdout.write('Ten tarballs installed in three independent consumers. React/Vite and REST browser smoke checks passed, including six analytics profiles from the installed ChartCard package.\n');
 } finally {
   await rm(temporary, { recursive: true, force: true });
 }

@@ -7,5 +7,4 @@
 .developer-actions a, .developer-links a { display: inline-flex; align-items: center; gap: var(--nx-space-2); color: var(--nx-accent-foreground); }
 .developer-links { margin: 0; padding: 0; list-style: none; }
 .developer-details dd { margin-inline-start: var(--nx-space-4); }
-.nx-chart-canvas { inline-size: 100%; min-inline-size: 0; block-size: 270px; }
 @media (max-width: 720px) { .developer-grid { grid-template-columns: minmax(0, 1fr); } }

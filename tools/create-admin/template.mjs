@@ -5,7 +5,7 @@ const widgets = {
     view: "<AuthFlowCard flow='login' locale={locale} adapter={authAdapter} />",
   },
   charts: {
-    imports: "import { ChartCard } from '@nexvary/charts';",
+    imports: "import { ChartCard } from '@nexvary/charts'; import '@nexvary/charts/styles.css';",
     view: "<ChartCard title={words.charts} kind='line' locale={locale} dataset={{state:'ready', origin:'simulated', points:[{id:'one',label:'1',value:10},{id:'two',label:'2',value:28}]}} />",
   },
   clock: {
