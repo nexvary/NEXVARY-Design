@@ -450,3 +450,7 @@ td:first-of-type { max-inline-size: 29ch; }
 .nx-template-records { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--nx-space-3); }
 .nx-template-item { justify-items: start; }
 .nx-template-item h3, .nx-table-details h3 { margin: 0; font-size: var(--nx-text-sm); }
+
+.nx-update-center, .nx-update-notes { display: grid; gap: var(--nx-space-3); }
+.nx-update-notes h3 { margin: 0; font-size: var(--nx-text-base); }
+.nx-update-notes p { white-space: pre-wrap; font-size: var(--nx-text-sm); }

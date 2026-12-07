@@ -50,3 +50,7 @@ The production build, 49 Chromium tests and four local diagnostics fixture tests
 ## P07 administrative template verification
 
 The production build and 51 Chromium tests passed. The template test selected and rendered all 34 configurations, verified simulated labels and exercised billing currency, service failure, empty data, scoped example acknowledgment, and RTL labels. Product-specific business mutations are outside this verification.
+
+## P08 update center verification
+
+The production build and 53 Chromium tests passed. Two update tests exercised four channel choices, the mock check and installed/available versions, explicit capability/confirmation, cancellation, install and rollback history, package-verification progress, rejected channel restoration and safe Arabic presentation. Only the synthetic release adapter was invoked.
