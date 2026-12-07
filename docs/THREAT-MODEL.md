@@ -18,3 +18,5 @@ The P00/P01 reference loads static licensed assets and synthetic records. The on
 - Evidence can contain sensitive paths, process data and timestamps. Collect redacted summaries locally and separate scoped evidence access, transport encryption, retention and deletion from the UI layer.
 - Indicators are evidence to review. Unavailable, canceled and permission-denied operations have different statuses from verified checks. The engine must never claim absence of compromise.
 - The installer accepts a scoped destination and rejects unexpected file overwrites and path escapes. No package update may deploy itself to a consuming production environment.
+
+The F03 identity adapter fixes the browser request origin and maps service responses to known safe states. Identity, tenant, action authorization, rate limits, token issuance, CSRF validation and session expiry are enforced by the connected backend. Fixture coverage does not qualify product identity deployments or WebAuthn ceremonies.

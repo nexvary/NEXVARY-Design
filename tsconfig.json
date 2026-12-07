@@ -53,6 +53,7 @@
   "include": [
     "apps",
     "packages",
-    "tests/fixtures/ui-acceptance/main.tsx"
+    "tests/fixtures/ui-acceptance/main.tsx",
+    "tests/fixtures/identity-service/main.tsx"
   ]
 }
