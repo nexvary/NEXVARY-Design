@@ -1,14 +1,16 @@
-import { useMemo, useState } from 'react';
-import { AdminTemplate, type TemplateService } from '../../../packages/admin-templates/template';
+import { useMemo, useRef, useState } from 'react';
+import { AdminTemplate, TemplateServiceError, type TemplateService } from '../../../packages/admin-templates/template';
 import { localizeTemplate, templateCatalog, templateDomains, type TemplateId } from '../../../packages/admin-templates/catalog';
 import '../../../packages/ui/components.css';
 import type { Locale } from './catalog';
 
 const locales = {
   en: { template: 'Template', scenario: 'Example scenario', standard: 'Example data', empty: 'Empty response',
-    error: 'Service error', allow: 'Allow sample acknowledgment', source: 'Local example fixtures' },
+    error: 'Service error', denied: 'Access denied', offline: 'Offline', invalid: 'Invalid input',
+    partial: 'Partial results', stale: 'Previously fetched', slow: 'Delayed response', allow: 'Allow sample acknowledgment', source: 'Local example fixtures' },
   ar: { template: 'القالب', scenario: 'السيناريو التجريبي', standard: 'بيانات تجريبية', empty: 'استجابة فارغة',
-    error: 'خطأ في الخدمة', allow: 'اسمح بتأكيد الاطلاع التجريبي', source: 'بيانات تجريبية محلية' },
+    error: 'خطأ في الخدمة', denied: 'الوصول مرفوض', offline: 'غير متصل', invalid: 'مدخلات غير صالحة',
+    partial: 'نتائج جزئية', stale: 'سجلات سابقة', slow: 'استجابة مؤجلة', allow: 'اسمح بتأكيد الاطلاع التجريبي', source: 'بيانات تجريبية محلية' },
 };
 const contextValues = {
   dashboard: ['Last 7 days', 'آخر ٧ أيام'], users: ['Owner role', 'دور المالك'],
@@ -32,32 +34,57 @@ const contextValues = {
   maintenance: ['Example Sunday 01:00 UTC', 'الأحد ٠١:٠٠ UTC · تجريبي'],
 } as const satisfies Record<TemplateId, readonly [string, string]>;
 
+const scenarios = ['standard', 'empty', 'error', 'denied', 'offline', 'invalid', 'partial', 'stale', 'slow'] as const;
+
+function waitForExample(signal: AbortSignal) {
+  signal.throwIfAborted();
+  return new Promise<void>((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      signal.removeEventListener('abort', cancel);
+      resolve();
+    }, 4000);
+    function cancel() {
+      window.clearTimeout(timer);
+      reject(signal.reason);
+    }
+    signal.addEventListener('abort', cancel, { once: true });
+  });
+}
+
 const ids = Object.keys(templateCatalog) as TemplateId[];
 const domains = Object.keys(templateDomains) as Array<keyof typeof templateDomains>;
 
 export function TemplatePreview({ locale }: { locale: Locale }) {
   const t = locales[locale];
   const [id, setId] = useState<TemplateId>('dashboard');
-  const [scenario, setScenario] = useState<'standard' | 'empty' | 'error'>('standard');
+  const [scenario, setScenario] = useState<typeof scenarios[number]>('standard');
   const [allow, setAllow] = useState(false);
-  const [reviewed, setReviewed] = useState<ReadonlySet<string>>(() => new Set());
+  const reviewed = useRef(new Set<string>());
   const service = useMemo<TemplateService>(() => ({
     mode: 'example',
     permittedActions: allow ? new Set(ids) : undefined,
     fetch: async (template, signal) => {
-      if (signal.aborted || scenario === 'error') throw new Error('Example unavailable');
-      return { sourceLabel: t.source, records: scenario === 'empty' ? [] : [{
+      signal.throwIfAborted();
+      if (scenario === 'denied') throw new TemplateServiceError('access-denied');
+      if (scenario === 'offline' || scenario === 'invalid') throw new TemplateServiceError(scenario);
+      if (scenario === 'error') throw new TemplateServiceError('unavailable');
+      if (scenario === 'slow') await waitForExample(signal);
+      return {
+        availability: scenario === 'partial' || scenario === 'stale' ? scenario : 'complete',
+        updatedAt: scenario === 'stale' ? '2026-01-01T10:42:00.000Z' : undefined,
+        sourceLabel: t.source, records: scenario === 'empty' ? [] : [{
         id: `${template}-primary`,
         label: localizeTemplate(templateCatalog[template].record, locale),
         context: localizeTemplate(contextValues[template], locale),
-        status: reviewed.has(`${template}-primary`) ? 'ready' : 'review',
+        status: reviewed.current.has(`${template}-primary`) ? 'ready' : 'review',
       }] };
     },
-    acknowledge: async ({ template, record }) => {
+    acknowledge: async ({ template, record }, signal) => {
+      signal.throwIfAborted();
       if (!allow || record !== `${template}-primary`) throw new Error('Example denied');
-      setReviewed((previous) => new Set([...previous, record]));
+      reviewed.current.add(record);
     },
-  }), [allow, locale, reviewed, scenario, t.source]);
+  }), [allow, locale, scenario, t.source]);
 
   return <div className="nx-template-preview">
     <div className="nx-chart-controls">
@@ -68,7 +95,7 @@ export function TemplatePreview({ locale }: { locale: Locale }) {
         </optgroup>)}
       </select></label>
       <label>{t.scenario} <select value={scenario} onChange={(event) => setScenario(event.target.value as typeof scenario)}>
-        <option value="standard">{t.standard}</option><option value="empty">{t.empty}</option><option value="error">{t.error}</option>
+        {scenarios.map((value) => <option key={value} value={value}>{t[value]}</option>)}
       </select></label>
       <label><input type="checkbox" checked={allow} onChange={(event) => setAllow(event.target.checked)} /> {t.allow}</label>
     </div>
