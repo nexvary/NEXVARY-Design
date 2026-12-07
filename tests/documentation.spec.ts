@@ -45,7 +45,7 @@ test('component family links, interactive dashboard scenarios and documented ver
   await expect(dashboard.getByText('Degraded', { exact: true })).toBeVisible();
   await expect(dashboard.getByText('Operations workspace', { exact: true })).toHaveCount(0);
   await page.getByRole('tab', { name: 'Accessibility and migration' }).click();
-  await expect(page.getByText(/manual screen-reader review is still required/)).toBeVisible();
+  await expect(page.getByText(/manual Orca review sampled keyboard focus/)).toBeVisible();
   await expect(page.getByText(/0\.0\.0 to 0\.0\.1 package migration/)).toBeVisible();
   await expect(page.getByText('npm run verify:updates', { exact: false })).toBeVisible();
   await page.getByRole('tab', { name: 'Examples' }).click();
