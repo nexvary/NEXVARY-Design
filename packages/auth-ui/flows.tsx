@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Button, ErrorState, Input, OTPInput, PasswordInput } from '../ui';
-import { NxCard, StatusBadge } from '../ui/primitives';
+import { Button, ErrorState, Input, OTPInput, PasswordInput } from '@nexvary/ui';
+import { NxCard, StatusBadge } from '@nexvary/ui';
 
 export const authFlows = [
   'login', 'logout', 'forgot', 'reset', 'change', 'verify-email', 'enroll-mfa', 'challenge-mfa',

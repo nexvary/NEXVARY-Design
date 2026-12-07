@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { ConfirmAction } from '../ui';
-import { NxCard, StatusBadge } from '../ui/primitives';
+import { ConfirmAction } from '@nexvary/ui';
+import { NxCard, StatusBadge } from '@nexvary/ui';
 import type { AuthLocale } from './flows';
 
 export const roleNames = ['Owner', 'Super Admin', 'Admin', 'Security', 'Manager', 'Editor', 'Operator', 'Agent', 'Viewer'] as const;

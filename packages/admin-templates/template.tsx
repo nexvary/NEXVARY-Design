@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { dateFormat, normalizeSearch } from '../i18n';
-import { Button, ConfirmAction, EmptyState, ErrorState, LoadingState, SearchBox } from '../ui';
+import { dateFormat, normalizeSearch } from '../i18n/index';
+import { Button, ConfirmAction, EmptyState, ErrorState, LoadingState, SearchBox } from '../ui/index';
 import { NxCard, StatusBadge } from '../ui/primitives';
 import { localizeTemplate, templateCatalog, type TemplateId, type TemplateLocale } from './catalog';
 

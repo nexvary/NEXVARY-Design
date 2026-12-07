@@ -1,0 +1,46 @@
+import { copyFile, cp, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { build } from 'vite';
+
+const root = JSON.parse(await readFile('package.json', 'utf8'));
+const declarations = await mkdtemp(join(tmpdir(), 'nexvary-types-'));
+
+try {
+  execFileSync(process.execPath, [
+    'node_modules/typescript/bin/tsc', '-p', 'tsconfig.packages.json', '--outDir', declarations,
+  ], { stdio: 'inherit' });
+
+  for (const workspace of root.workspaces) {
+    const path = resolve(workspace);
+    const manifest = JSON.parse(await readFile(join(path, 'package.json'), 'utf8'));
+    const external = Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies });
+    const out = join(path, 'dist');
+    await build({
+      configFile: false, logLevel: 'error',
+      build: {
+        outDir: out, emptyOutDir: true, minify: false, copyPublicDir: false,
+        lib: { entry: join(path, 'index.ts'), formats: ['es'], fileName: () => 'index.js' },
+        rolldownOptions: { external: (id) => external.some((dependency) => id === dependency || id.startsWith(`${dependency}/`)) },
+      },
+    });
+    await cp(join(declarations, workspace.slice('packages/'.length)), join(out, 'types'), { recursive: true });
+    if (workspace === 'packages/tokens') {
+      await copyFile(join(path, 'theme.css'), join(out, 'theme.css'));
+      await cp(join(path, 'fonts'), join(out, 'fonts'), { recursive: true });
+      await mkdir(join(out, 'licenses'), { recursive: true });
+      await copyFile('public/licenses/kufi-OFL.txt', join(out, 'licenses/kufi-OFL.txt'));
+    }
+    if (workspace === 'packages/icons') {
+      await cp(join(path, 'assets'), join(out, 'assets'), { recursive: true });
+      await mkdir(join(out, 'licenses'), { recursive: true });
+      await copyFile('public/licenses/LICENSE-REDIRECT-ICONS.txt', join(out, 'licenses/LICENSE-REDIRECT-ICONS.txt'));
+    }
+    if (workspace === 'packages/ui') await copyFile(join(path, 'components.css'), join(out, 'styles.css'));
+    if (workspace === 'packages/admin') await copyFile(join(path, 'styles.css'), join(out, 'styles.css'));
+    process.stdout.write(`Built ${manifest.name}\n`);
+  }
+} finally {
+  await rm(declarations, { recursive: true, force: true });
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@nexvary/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./theme.css": "./dist/theme.css",
+    "./fonts/*": "./dist/fonts/*"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ]
+}

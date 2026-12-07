@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
@@ -10,7 +14,44 @@
     "noUncheckedIndexedAccess": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": ["vite/client"]
+    "types": [
+      "vite/client"
+    ],
+    "paths": {
+      "@nexvary/admin": [
+        "./packages/admin/index.ts"
+      ],
+      "@nexvary/auth-ui": [
+        "./packages/auth-ui/index.ts"
+      ],
+      "@nexvary/charts": [
+        "./packages/charts/index.ts"
+      ],
+      "@nexvary/forms": [
+        "./packages/forms/index.ts"
+      ],
+      "@nexvary/i18n": [
+        "./packages/i18n/index.ts"
+      ],
+      "@nexvary/icons": [
+        "./packages/icons/index.ts"
+      ],
+      "@nexvary/inertia": [
+        "./packages/integrations/inertia/index.ts"
+      ],
+      "@nexvary/tables": [
+        "./packages/tables/index.ts"
+      ],
+      "@nexvary/tokens": [
+        "./packages/tokens/index.ts"
+      ],
+      "@nexvary/ui": [
+        "./packages/ui/index.ts"
+      ]
+    }
   },
-  "include": ["apps", "packages"]
+  "include": [
+    "apps",
+    "packages"
+  ]
 }

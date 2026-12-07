@@ -1,0 +1,29 @@
+{
+  "name": "@nexvary/admin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "dependencies": {
+    "@nexvary/ui": "0.0.0",
+    "@nexvary/i18n": "0.0.0",
+    "lucide-react": "0.542.0"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0"
+  }
+}

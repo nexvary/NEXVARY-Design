@@ -2,7 +2,7 @@ import { useState } from 'react';
 import '../../../packages/ui/components.css';
 import { AccountSecurity, AuthFlowCard, RecoveryCodes, authFlowLabel, authFlows,
   type AuthAdapter, type AuthFlow, type SecurityRecord,
-} from '../../../packages/auth-ui';
+} from '../../../packages/auth-ui/index';
 import type { Locale } from './catalog';
 
 const labels = {

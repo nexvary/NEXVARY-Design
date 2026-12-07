@@ -34,3 +34,7 @@ TanStack Table 8.21.3 and the pinned TanStack React Virtual release provide cont
 ## P05 charts
 
 Recharts 3.11.3 (MIT) provides the optional SVG chart renderers. Chart, comparison and projection contracts use React and the shared tokens. The showcase selects chart types inside a lazy route. The standalone app makes no connection to a time-series backend.
+
+## P10 package artifacts
+
+Ten scoped ESM packages use declared module/peer dependencies. The examples use React/Vite, same-origin fixture REST data, and a separate Inertia transport adapter. Composer dependencies for the Laravel example have an independent lock. The showcase does not depend on the optional Inertia package.

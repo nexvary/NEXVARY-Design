@@ -7,8 +7,8 @@ import {
   DatePicker, DateRangePicker, Dialog, Drawer, Dropdown, EmptyState, ErrorState, FileUpload, Input, JSONViewer,
   LoadingState, MultiSelect, OTPInput, PasswordInput, Popover, Progress, Radio, SearchBox, Select, Sheet, Skeleton,
   Slider, Stepper, Switch, Tabs, Textarea, Timeline, Toast, Tooltip, TreeView,
-} from '../../../packages/ui';
-import { validationMessage } from '../../../packages/i18n';
+} from '../../../packages/ui/index';
+import { validationMessage } from '../../../packages/i18n/index';
 import { type Locale } from './catalog';
 
 const language = {

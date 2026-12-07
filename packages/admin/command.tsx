@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { Search, X } from 'lucide-react';
-import { normalizeSearch } from '../i18n';
+import { normalizeSearch } from '@nexvary/i18n';
 import { flattenNavigation, type AdminGroup } from './navigation';
 
 export type CommandLabels = {

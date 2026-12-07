@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
-import { asLocale, dateFormat, direction, normalizeSearch, numberFormat, validationMessage } from '../packages/i18n';
+import { asLocale, dateFormat, direction, normalizeSearch, numberFormat, validationMessage } from '../packages/i18n/index';
 
 test('locale helpers normalize Arabic search and format dates, numbers and validation', () => {
   expect(asLocale('AR-EG')).toBe('ar');

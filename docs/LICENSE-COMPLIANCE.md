@@ -15,6 +15,6 @@ The original repository's Composer manifest declares a proprietary license. No s
 
 ## Supplemental brand assets
 
-Two official background proposals were displayed in the conversation. Downloadable image files and a verified public redistribution grant are pending. The official logo also requires the original file and authorization. Each asset is BLOCKED until its bytes and redistribution scope can be checked. Do not use visually similar substitutes or source-repository artwork.
+Two official background proposals were displayed in the conversation. The owner approved use of the three submitted assets in the public destination. The attachments are displayed inline and the original downloadable files are unavailable in the workspace. The official website publishes a differently lettered seal. Each submitted asset remains BLOCKED pending the corresponding downloadable file. Do not use visually similar substitutes or source-repository artwork.
 
 The listed company contact destinations were supplied for external links. The UI may use package-provided generic platform glyphs under their shipped notice. Those glyphs do not grant rights to the company logo.
