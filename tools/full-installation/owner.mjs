@@ -12,7 +12,7 @@ const windows = process.platform === 'win32';
 const [command, ...arguments_] = process.argv.slice(2);
 const { values } = parseArgs({ args: arguments_, options: {
   target: { type: 'string' }, template: { type: 'string' }, locale: { type: 'string' }, theme: { type: 'string' },
-  modules: { type: 'string' }, 'no-open': { type: 'boolean' }, yes: { type: 'boolean' },
+  modules: { type: 'string' }, 'no-open': { type: 'boolean' }, 'build-only': { type: 'boolean' }, yes: { type: 'boolean' },
 } });
 const allowedModules = ['authentication', 'charts', 'clock', 'diagnostics', 'updates'];
 const appScripts = ['Start-NEXVARY-Design.cmd', 'Stop-NEXVARY-Design.cmd', 'start.sh', 'stop.sh', 'owner.mjs', 'serve.mjs'];
@@ -53,9 +53,9 @@ async function verifyBundle() {
     verified.add(match[2]);
   }
   const manifest = JSON.parse(await readFile(join(root, 'candidate.json'), 'utf8'));
-  if (!/^1\.0\.0-rc\.3$/.test(manifest.version) || !/^nexvary-create-admin-1\.0\.0-rc\.3\.tgz$/.test(manifest.installer?.archive) ||
+  if (!/^1\.0\.0-rc\.[1-9]\d*$/.test(manifest.version) || manifest.installer?.archive !== `nexvary-create-admin-${manifest.version}.tgz` ||
     !['candidate.json', 'SHA256SUMS', manifest.installer.archive, ...appScripts].every((entry) => verified.has(entry))) {
-    throw new Error('The verified bundle lacks the RC.3 installer or supporting files.');
+    throw new Error('The verified bundle lacks the candidate installer or supporting files.');
   }
   console.log(`Verified SHA-256 for ${verified.size} files in the ${manifest.version} bundle.`);
   return manifest;
@@ -125,7 +125,7 @@ async function install(target) {
   if (!(await stat(join(target, 'dist', 'index.html'))).isFile()) throw new Error('The build did not produce an application.');
   for (const file of appScripts) await copyFile(join(location, file), join(target, file));
   if (shortcut) await desktopShortcut(target);
-  await start(target);
+  if (!values['build-only']) await start(target);
 }
 const runState = (target) => join(target, '.nexvary-preview.json');
 async function state(target) {

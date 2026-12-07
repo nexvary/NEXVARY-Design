@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc.4
+
+- Add a one-command Debian 12/13 bootstrap for the existing Full, Minimal and Custom profiles.
+- Verify the signed release checksum and keep a compatible system runtime or use a checked, isolated Node.js runtime.
+- Use a staged build, reusable local preview and persistent diagnostics log. Provide separately approved HTTPS and systemd setup on Debian servers.
+
 ## Unreleased
 
 ## 1.0.0-rc.3

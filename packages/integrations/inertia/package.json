@@ -1,6 +1,6 @@
 {
   "name": "@nexvary/inertia",
-  "version": "1.0.0-rc.3",
+  "version": "1.0.0-rc.4",
   "private": true,
   "type": "module",
   "files": [
@@ -18,7 +18,7 @@
     "**/*.css"
   ],
   "dependencies": {
-    "@nexvary/admin": "1.0.0-rc.3",
+    "@nexvary/admin": "1.0.0-rc.4",
     "@inertiajs/core": "3.11.0"
   }
 }

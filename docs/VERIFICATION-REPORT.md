@@ -160,3 +160,7 @@ The candidate includes 57 original gradient illustrations, 12 semantic controls 
 ## Packed Full Installation
 
 The RC.2 installer checks qualified limited Starter output. A separate RC.3 check installs the candidate using the owner scripts in a clean directory, runs dependency installation and a production build, starts the loopback-only server and drives that server through Chromium. The pinned Linux run passed all four installed-app scenarios, including comparisons against all three unchanged approved screenshots. The run captured 13 images across desktop, tablet and Arabic mobile, opened 34 distinct template routes and exercised all twelve synthetic defensive diagnostic categories. The side-by-side upgrade check preserved the original installed build. The Windows workflow uses the same distribution and tests the Windows launchers, with the visual pixel comparison reserved for pinned Linux. Production adapter and publication approval remain separate.
+
+## RC.4 Debian distribution
+
+The Debian matrix builds the actual candidate, creates an isolated signed distribution and runs the bootstrap on fresh Debian 12 and 13 images. The installed Full application remains running on loopback for the Chromium assertions. Additional scenarios cover missing and existing dependencies, incompatible system Node.js, failed CDN transfers, corrupt signatures and checksums, occupied targets and failed builds. CI fixture signing keys are disposable. See [the Debian installer guide](../tools/debian/README.md) for the separate release signing procedure.

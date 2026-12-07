@@ -376,3 +376,15 @@ RC.2 verified limited starter profiles. The approved full console was absent fro
 | FULL.09 | Local startup | Validate loopback, reuse the expected preview, reject unauthenticated stop, and confirm shutdown. |
 | FULL.10 | Safe upgrade | Refuse an occupied target and exercise a separate installation while preserving the original build. |
 | FULL.11 | Recovery and rollback | Stop the new preview and verify the original output. Keep the managed transaction's interrupted-install, backup and rollback suites green. |
+
+## Debian bootstrap qualification
+
+The RC.4 installer adds an independent qualification on Debian 12 and 13. The original 348 rows and the Full Installation gates still apply.
+
+| ID | Gate | Required evidence |
+| --- | --- | --- |
+| DEBIAN.01 | Capability discovery | Inspect a clean system without writes, install missing packages, and reuse present dependencies. |
+| DEBIAN.02 | Isolated runtime | Exercise a clean machine and a machine with an older system Node.js. Verify the original executable remains available. |
+| DEBIAN.03 | Distribution integrity | Authenticate a signed checksum manifest, reject a tampered archive or signature, and handle an interrupted TLS download. |
+| DEBIAN.04 | Safe repeat and failure | Reuse a completed application, preserve an occupied path, and retry a failed build without overwriting an installation. |
+| DEBIAN.05 | Installed runtime | Launch Full from the distributed ZIP, open all 34 template routes and exercise the 12 labelled diagnostic examples in Chromium. |

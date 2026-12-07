@@ -1,6 +1,6 @@
 {
   "name": "@nexvary/ui",
-  "version": "1.0.0-rc.3",
+  "version": "1.0.0-rc.4",
   "private": true,
   "type": "module",
   "files": [
@@ -19,7 +19,7 @@
     "**/*.css"
   ],
   "dependencies": {
-    "@nexvary/icons": "1.0.0-rc.3",
+    "@nexvary/icons": "1.0.0-rc.4",
     "radix-ui": "1.8.3",
     "react-day-picker": "10.0.2"
   },

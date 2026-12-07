@@ -1,0 +1,94 @@
+name: Debian installer qualification
+
+on:
+  push:
+    branches: ["engineering/**", "main"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: debian-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.20.0"
+      - run: npm ci --ignore-scripts
+      - run: npm run build:packages
+      - run: npm run build:candidate
+      - name: Assemble and sign the exact ZIP for isolated tests
+        shell: bash
+        run: |
+          archive=NEXVARY-Design-v1.0.0-rc.4-Full-Installer.zip
+          python3 scripts/assemble-full-bundle.py package-artifacts full-bundle --zip "$archive"
+          key="$(mktemp)"
+          trap 'rm -f "$key"' EXIT
+          openssl genpkey -algorithm ED25519 -out "$key"
+          bash scripts/sign-debian-distribution.sh "$archive" "$key" debian-qualification
+          chmod a+rX debian-qualification debian-qualification/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: debian-fixtures-${{ github.sha }}
+          path: debian-qualification/
+          if-no-files-found: error
+  install:
+    name: Debian ${{ matrix.debian }} real installation
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - debian: 12
+            image: debian@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+          - debian: 13
+            image: debian@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.20.0"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: debian-fixtures-${{ github.sha }}
+          path: qualification
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - name: Run bootstrap scenarios on clean Debian
+        shell: bash
+        env:
+          NX_DEBIAN_IMAGE: ${{ matrix.image }}
+        run: |
+          mkdir -p debian-evidence
+          docker run --detach --network host --name nexvary-debian \
+            -v "$PWD/qualification:/qualification:ro" -v "$PWD:/repository:ro" \
+            "$NX_DEBIAN_IMAGE" sleep infinity
+          docker exec nexvary-debian bash /repository/tests/debian-installation.sh | tee debian-evidence/bootstrap.log
+      - name: Open the actual finished Debian application in Chromium
+        shell: bash
+        run: |
+          export NX_FULL_URL="$(docker exec nexvary-debian cat /tmp/nexvary-qualification-url)"
+          export NX_FULL_EVIDENCE="$PWD/debian-evidence/screenshots"
+          npx playwright test --config playwright.installed.config.ts --update-snapshots=none
+      - name: Collect Debian installer logs
+        if: always()
+        run: |
+          mkdir -p debian-evidence
+          docker cp nexvary-debian:/tmp/nexvary-qualification/state/nexvary-design debian-evidence/ || true
+          docker rm -f nexvary-debian || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: debian-${{ matrix.debian }}-evidence-${{ github.sha }}
+          path: |
+            debian-evidence/
+            test-results/
