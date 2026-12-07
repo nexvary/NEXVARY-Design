@@ -68,7 +68,7 @@ await writeFile(
 );
 await writeFile(
   join(output, "RELEASE-NOTES.md"),
-  `# NEXVARY Design ${project.version} candidate\n\nCommit: ${commit}\n\nBuild artifacts for engineering review. See CHANGELOG.md and docs/ACCEPTANCE-MATRIX.md at this commit.\n`,
+  `# NEXVARY Design ${project.version} candidate\n\nCommit: ${commit}\n\nBuild artifacts for engineering review. The manifest and checksum file identify the exact build. GitHub Actions records browser, accessibility, dependency and consumer verification for the matching run. See CHANGELOG.md and docs/ACCEPTANCE-MATRIX.md at this commit for scope and open criteria. Connected production services and the stable release require separate validation and owner approval.\n`,
   { flag: "wx" },
 );
 const checksums = [];
