@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useReducer, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, Pie, PieChart, PolarAngleAxis, PolarGrid,
   PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer, Scatter, ScatterChart, XAxis, YAxis,
@@ -109,7 +109,7 @@ function Plot({ kind, points, locale, bounds, options }: Visual) {
   </>;
 
   function canvas(chart: ReactNode, small = false) {
-    return <div className={small ? 'nx-chart-canvas nx-chart-canvas-small' : 'nx-chart-canvas'} aria-hidden="true" dir="ltr">
+    return <div className={small ? 'nx-chart-canvas nx-chart-canvas-small' : 'nx-chart-canvas'} inert dir="ltr">
       <ResponsiveContainer width="100%" height="100%" minWidth={0}>{chart}</ResponsiveContainer>
     </div>;
   }
@@ -185,6 +185,7 @@ export function ChartCard({ title, dataset, kind, locale, bounds = defaultDomain
   title: string; dataset: ChartDataset; kind: ChartKind; locale: ChartLocale; bounds?: ChartDomain; options?: ChartOptions;
 }) {
   const t = words[locale];
+  const headingId = useId();
   const number = useMemo(() => numberFormat(locale), [locale]);
   const points = dataset.points.map((point) => ({
     ...point, value: Number.isFinite(point.value) ? point.value : null,
@@ -213,7 +214,7 @@ export function ChartCard({ title, dataset, kind, locale, bounds = defaultDomain
 
   return <NxCard className="nx-chart-card">
     <div className="nx-chart-header">
-      <h2>{title}</h2>
+      <h2 id={headingId}>{title}</h2>
       {dataset.origin === 'simulated' && <StatusBadge>{t.simulated}</StatusBadge>}
       {state !== 'ready' && <StatusBadge tone={state === 'error' ? 'critical' : 'attention'}>{t[state]}</StatusBadge>}
     </div>
@@ -236,7 +237,7 @@ export function ChartCard({ title, dataset, kind, locale, bounds = defaultDomain
         <li>{t.high} · {percent.format(.67)}–{percent.format(1)}</li>
       </ul>}
       <details className="nx-chart-data"><summary>{t.data}</summary>
-        <table><thead><tr><th scope="col">{t.interval}</th><th scope="col">{t.current}</th>
+        <table aria-labelledby={headingId}><thead><tr><th scope="col">{t.interval}</th><th scope="col">{t.current}</th>
           {comparison && <th scope="col">{t.comparison}</th>}
           {kind === 'scatter' && <th scope="col">{t.scatter}</th>}
           {kind === 'stacked' && <th scope="col">{t.total}</th>}

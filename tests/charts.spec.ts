@@ -14,9 +14,12 @@ test('renders all chart variants with labeled synthetic data and a readable tabl
     await expect(card.getByText('Simulated data', { exact: true })).toBeVisible();
     const rendered = id === 'heatmap' ? '.nx-heatmap-cell' : id === 'gauge' ? 'meter' : '.recharts-surface';
     await expect(card.locator(rendered).first()).toBeVisible();
+    await page.getByRole('checkbox', { name: 'Stream example updates' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(card.getByText('View chart data')).toBeFocused();
   }
-  await card.getByText('View chart data').click();
-  await expect(card.getByRole('table').getByRole('row')).toHaveCount(8);
+  await page.keyboard.press('Enter');
+  await expect(card.getByRole('table', { name: 'Sparkline' }).getByRole('row')).toHaveCount(8);
 });
 
 test('labels unavailable, stale, error, loading and partial data without inventing missing points', async ({ page }) => {
