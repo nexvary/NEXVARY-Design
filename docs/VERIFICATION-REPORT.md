@@ -148,3 +148,7 @@ An isolated Chromium profile ran with 4× CPU throttling, 60 ms emulated network
 | JavaScript heap after sampled actions | 11.1 MiB | 9.8 MiB |
 
 The overview transferred no chart chunk. The chart route transferred 140,664 bytes of JavaScript, and table navigation transferred 49,973 bytes of JavaScript. Task time and heap are browser metrics. Physical low-memory testing, process CPU sampling for the UI and a manual screen-reader review remain open.
+
+## Library completion review
+
+The [criterion ledger](ACCEPTANCE-MATRIX.md) records scoped evidence for 347 of 348 engineering criteria and all 54 critical criteria. Its implementation count independently covers all 347 applicable delivery criteria. The latest checks use isolated administration and identity services, signed update consumers, generated installer targets and passive diagnostic fixtures with local and mTLS transport. Keyboard, focus and contrast have automated browser coverage. P12.07 requires recording a manual assessment with representative assistive technology and remains open. Production deployment qualification is tracked separately.
