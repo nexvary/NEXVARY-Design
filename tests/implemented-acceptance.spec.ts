@@ -1,0 +1,292 @@
+import { expect, test } from '@playwright/test';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createServer, type ViteDevServer } from 'vite';
+
+let server: ViteDevServer;
+let origin: string;
+let cache: string;
+
+test.beforeAll(async () => {
+  cache = await mkdtemp(join(tmpdir(), 'nx-acceptance-vite-'));
+  server = await createServer({ cacheDir: cache, optimizeDeps: { entries: ['tests/fixtures/ui-acceptance/index.html'] }, server: { host: '127.0.0.1', port: 0, watch: null }, logLevel: 'error' });
+  await server.listen();
+  origin = server.resolvedUrls!.local[0]!;
+});
+
+test.afterAll(async () => {
+  await server?.close();
+  if (cache) await rm(cache, { recursive: true, force: true });
+});
+
+function fixture(view: string, dir = 'ltr') {
+  return new URL(`/tests/fixtures/ui-acceptance/index.html?fixture=${view}&dir=${dir}`, origin).href;
+}
+
+test('form contracts cover native callbacks, invalid values, keyboard limits and upload rejection', async ({ page }) => {
+  await page.goto(fixture('fields'));
+  const nativeAction = page.getByRole('button', { name: 'Save selection', exact: true });
+  await nativeAction.click();
+  await nativeAction.press('Enter');
+  await expect(page.getByLabel('Submit count')).toHaveText('2');
+  await expect(page.getByRole('button', { name: 'Saving selection' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Saving selection' })).toHaveAttribute('aria-busy', 'true');
+  await expect(page.getByRole('button', { name: 'Unavailable action' })).toBeDisabled();
+  const code = page.getByRole('textbox', { name: 'Account code' });
+  await code.fill('abc');
+  await expect(code).toHaveValue('abc');
+  await expect(code).toHaveAttribute('aria-invalid', 'true');
+  await expect(code).toHaveAccessibleDescription('Short account code Only digits allowed');
+
+  const select = page.getByRole('combobox', { name: 'Department choice' });
+  await select.focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(select).toHaveValue('engineering');
+  await page.keyboard.press('Escape');
+  await expect(select).toBeFocused();
+  await expect(select.getByRole('option', { name: 'Unavailable' })).toBeDisabled();
+
+  const checkbox = page.getByRole('checkbox', { name: 'All departments' });
+  await expect(checkbox).toBeChecked({ indeterminate: true });
+  await checkbox.press('Space');
+  await expect(checkbox).toBeChecked();
+  expect(await checkbox.evaluate((input: HTMLInputElement) => input.indeterminate)).toBe(false);
+  await checkbox.press('Space');
+  await expect(checkbox).not.toBeChecked();
+
+  const slider = page.getByRole('slider', { name: 'Capacity' });
+  await expect(slider).toHaveAttribute('min', '10');
+  await expect(slider).toHaveAttribute('max', '50');
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveValue('25');
+  await slider.press('Home');
+  await slider.press('ArrowLeft');
+  await expect(slider).toHaveValue('10');
+  await slider.press('End');
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveValue('50');
+
+  const date = page.getByLabel('Review date');
+  await date.fill('2025-12-31');
+  expect(await date.evaluate((input: HTMLInputElement) => input.validity.rangeUnderflow)).toBe(true);
+  await date.fill('2026-02-03');
+  expect(await date.evaluate((input: HTMLInputElement) => input.validity.valid)).toBe(true);
+  await date.fill('');
+  expect(await date.evaluate((input: HTMLInputElement) => input.validity.valueMissing)).toBe(true);
+
+  const upload = page.getByLabel('Evidence');
+  await upload.setInputFiles({ name: 'long.txt', mimeType: 'text/plain', buffer: Buffer.alloc(17) });
+  await expect(upload).toHaveAccessibleDescription('Select a small text file');
+  await upload.setInputFiles({ name: 'valid.txt', mimeType: 'text/plain', buffer: Buffer.alloc(16) });
+  await expect(page.getByLabel('Accepted filename')).toHaveText('valid.txt');
+  await expect(upload).not.toHaveAttribute('aria-invalid', 'true');
+  await upload.setInputFiles({ name: 'invalid.bin', mimeType: 'application/octet-stream', buffer: Buffer.alloc(2) });
+  await expect(page.getByLabel('Accepted filename')).toBeEmpty();
+});
+
+test('calendars cross the year in both directions and the OTP input keeps left-to-right editing', async ({ page }) => {
+  for (const dir of ['ltr', 'rtl']) {
+    await page.goto(fixture('fields', dir));
+    const calendar = page.locator('.nx-calendar');
+    await expect(calendar.getByRole('grid')).toHaveCount(1);
+    const before = await calendar.getByRole('grid').getAttribute('aria-label');
+    await calendar.locator('button.rdp-button_next').click();
+    await expect(calendar.getByRole('grid')).not.toHaveAttribute('aria-label', before!);
+    await expect(calendar.getByRole('grid')).toHaveAccessibleName(/2026|٢٠٢٦/);
+    await calendar.getByRole('grid').getByRole('button').first().click();
+    await expect(calendar.getByRole('gridcell', { selected: true })).toHaveCount(1);
+    const input = page.getByLabel('Verification code');
+    await expect(input).toHaveAttribute('dir', 'ltr');
+    await expect(input).toHaveAttribute('autocomplete', 'one-time-code');
+    await input.focus();
+    await page.keyboard.insertText('1234567');
+    await expect(input).toHaveValue('123456');
+    await input.press('Home');
+    await input.press('ArrowRight');
+    await input.press('Backspace');
+    await expect(input).toHaveValue('23456');
+  }
+});
+
+test('overlays trap and restore focus, mirror drawer placement and enforce deliberate confirmation', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 840 });
+  for (const dir of ['ltr', 'rtl']) {
+    await page.goto(fixture('overlays', dir));
+    const opener = page.getByRole('button', { name: 'Open modal' });
+    await opener.click();
+    const modal = page.getByRole('dialog', { name: 'Example details' });
+    await expect(modal.getByRole('button', { name: 'Focus first' })).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(modal.getByRole('button', { name: 'Dismiss details' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
+
+    await page.getByRole('button', { name: 'Open side drawer' }).click();
+    const bounds = (await modal.boundingBox())!;
+    expect(dir === 'rtl' ? bounds.x + bounds.width : bounds.x).toBe(390 * Number(dir === 'rtl'));
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: 'Open side drawer' })).toBeFocused();
+    const tabs = page.getByRole('tablist', { name: 'Fixture tabs' });
+    await tabs.getByRole('tab', { name: 'First panel' }).focus();
+    await page.keyboard.press(dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight');
+    await expect(tabs.getByRole('tab', { name: 'Second panel' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel', { name: 'Second panel' })).toContainText('Panel two content');
+  }
+
+  await page.getByRole('button', { name: 'Open side sheet' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Example details' });
+  await expect(sheet).toContainText('Save the required change before closing.');
+  await expect(sheet.getByRole('button', { name: 'Dismiss details' })).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole('button', { name: 'Save required change' }).click();
+  await sheet.getByRole('button', { name: 'Dismiss details' }).click();
+  await expect(sheet).toHaveCount(0);
+
+  const single = page.getByRole('region', { name: 'Single accordion' });
+  const multiple = page.getByRole('region', { name: 'Multiple accordion' });
+  await single.getByRole('button', { name: 'Second panel' }).press('Enter');
+  await expect(single.getByRole('button', { name: 'First panel' })).toHaveAttribute('aria-expanded', 'false');
+  await expect(single.getByRole('button', { name: 'Second panel' })).toHaveAttribute('aria-expanded', 'true');
+  await multiple.getByRole('button', { name: 'Second panel' }).press('Enter');
+  await expect(multiple.getByRole('button', { name: 'First panel' })).toHaveAttribute('aria-expanded', 'true');
+  await expect(multiple.getByRole('button', { name: 'Second panel' })).toHaveAttribute('aria-expanded', 'true');
+
+
+  const trigger = page.getByRole('button', { name: 'Request update' });
+  await trigger.click();
+  const confirm = page.getByRole('alertdialog', { name: 'Confirm update' });
+  await expect(confirm.getByRole('button', { name: 'Keep current version' })).toBeFocused();
+  await confirm.getByRole('button', { name: 'Keep current version' }).click();
+  await expect(page.getByLabel('Update count')).toHaveText('0');
+  await trigger.click();
+  await confirm.getByRole('button', { name: 'Perform update' }).evaluate((button: HTMLButtonElement) => {
+    button.click();
+    button.click();
+  });
+  await expect(confirm).toHaveCount(0);
+  await expect(page.getByLabel('Update count')).toHaveText('1');
+  await expect(trigger).toBeFocused();
+
+  await page.goto(fixture('edge'));
+  for (const edge of ['upper left', 'upper right', 'lower left', 'lower right']) {
+    await page.getByRole('button', { name: `Open ${edge} help` }).click();
+    const popover = page.getByRole('dialog', { name: 'Edge help' });
+    await expect(popover).toBeInViewport({ ratio: 0.99 });
+    await page.keyboard.press('Escape');
+  }
+});
+
+test('feedback announces changes and safely recovers from unavailable services and malformed data', async ({ page }) => {
+  await page.addInitScript(() => {
+    let attempted = false;
+    Object.defineProperty(navigator.clipboard, 'writeText', { value: async () => {
+      if (attempted) throw new Error('Fixture clipboard unavailable');
+      attempted = true;
+    } });
+  });
+  await page.goto(fixture('feedback'));
+  await expect(page.getByRole('status').filter({ hasText: 'Routine notification' })).toHaveCount(1);
+  await expect(page.getByRole('alert').filter({ hasText: 'Critical notification' })).toHaveCount(1);
+  const progress = page.getByRole('progressbar', { name: 'Determinate progress' });
+  await expect(progress).toHaveAttribute('value', '30');
+  await expect(progress).toHaveAttribute('max', '80');
+  expect(await page.getByRole('progressbar', { name: 'Waiting progress' }).getAttribute('value')).toBeNull();
+  await expect(page.getByRole('img', { name: 'Example account' })).toContainText('EA');
+  const loader = page.getByRole('status').filter({ hasText: 'Loading report' });
+  await expect(loader.locator('.nx-skeleton')).toHaveAttribute('aria-hidden', 'true');
+  await expect(loader.locator('.nx-skeleton')).toHaveCSS('animation-name', 'nx-loading-pulse');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(loader.locator('.nx-skeleton')).toHaveCSS('animation-name', 'none');
+  await page.getByRole('button', { name: 'Advance to review' }).click();
+  await expect(page.getByText('Review record')).toHaveAttribute('aria-current', 'step');
+  await expect(page.locator('.nx-stepper').getByRole('listitem').first()).toContainText('completed');
+  await expect(page.locator('.nx-timeline time').first()).toHaveAttribute('datetime', '2026-01-01');
+
+  await page.getByRole('button', { name: 'Clear search' }).press('Enter');
+  await expect(page.getByRole('searchbox', { name: 'Search records' })).toHaveValue('');
+  await expect(page.getByText('All records')).toBeVisible();
+  await page.getByRole('button', { name: 'Reset filters' }).click();
+  await expect(page.getByText('Nothing to review')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Retry listing' }).click();
+  await expect(page.getByText('Listing recovered')).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'Service unavailable' })).toHaveCount(0);
+  const resetButton = page.getByRole('button', { name: 'Advance to review' });
+  await expect(resetButton).toHaveCSS('padding-inline-start', '12px');
+  await expect(resetButton).toHaveCSS('border-inline-start-width', '1px');
+  await expect(resetButton).toHaveCSS('border-start-start-radius', '8px');
+  const copy = page.getByRole('button', { name: 'Copy value' });
+  await copy.click();
+  await expect(page.getByRole('status').filter({ hasText: 'Copied value' })).toHaveCount(1);
+  await copy.click();
+  await expect(page.getByRole('status').filter({ hasText: 'Could not copy' })).toHaveCount(1);
+
+  await expect(page.getByRole('alert').filter({ hasText: 'Cannot display document' })).toHaveCount(1);
+  await page.getByRole('button', { name: 'Use valid data' }).click();
+  const json = page.getByLabel('Nested document');
+  await expect(json).toContainText('<script>data</script>');
+  await expect(json.locator('script')).toHaveCount(0);
+  await expect(page.getByRole('alert').filter({ hasText: 'Cannot display document' })).toHaveCount(0);
+
+  for (const [button, text, mode] of [['Send notice', 'Saved successfully', 'polite'], ['Send error', 'Update failed', 'assertive']]) {
+    await page.getByRole('button', { name: button }).click();
+    await expect(page.locator(`[aria-live="${mode}"]`).filter({ hasText: text })).toHaveCount(1);
+    await page.getByRole('button', { name: 'Dismiss notification' }).click();
+    await expect(page.getByRole('button', { name: 'Dismiss notification' })).toHaveCount(0);
+  }
+});
+
+test('semantic tokens drive component surfaces and show authored product metadata', async ({ page }) => {
+  await page.goto(fixture('feedback', 'rtl'));
+  const tokens = await page.locator('html').evaluate((element) => {
+    const styles = getComputedStyle(element);
+    const names = ['font-latin', 'font-rtl', 'text-xs', 'text-sm', 'text-base', 'text-lg', 'space-1', 'space-3',
+      'space-8', 'radius-sm', 'radius-pill', 'border-width', 'shadow', 'brand-gradient', 'overlay', 'z-sticky',
+      'z-overlay', 'positive', 'warning', 'critical', 'muted', 'focus'];
+    return Object.fromEntries(names.map((name) => [name, styles.getPropertyValue('--nx-' + name).trim()]));
+  });
+  for (const value of Object.values(tokens)) expect(value).not.toBe('');
+  expect(parseFloat(tokens['z-overlay']!)).toBeGreaterThan(parseFloat(tokens['z-sticky']!));
+  expect(new Set(['positive', 'warning', 'critical', 'muted'].map((name) => tokens[name])).size).toBe(4);
+  const card = page.getByText('Token-backed content', { exact: true });
+  for (const theme of ['signature', 'light', 'dark', 'command']) {
+    const panel = await page.locator('html').evaluate((element, selectedTheme) => {
+      element.dataset.theme = selectedTheme;
+      const sample = document.createElement('span');
+      element.append(sample);
+      sample.style.backgroundColor = 'var(--nx-panel)';
+      const color = getComputedStyle(sample).backgroundColor;
+      sample.remove();
+      return color;
+    }, theme);
+    await expect(card).toHaveCSS('background-color', panel);
+  }
+  await page.emulateMedia({ forcedColors: 'active' });
+  for (const tone of ['neutral', 'good', 'warning', 'critical']) await expect(page.getByText(tone, { exact: true })).toBeVisible();
+  for (const value of ['Fixture product', '2.3.4', '1.2.3', 'Fixture rights']) await expect(page.getByText(value, { exact: true })).toBeVisible();
+  await expect(page.locator('html')).toHaveCSS('font-family', /Noto Kufi Arabic/);
+  await page.emulateMedia({ forcedColors: 'none' });
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveCSS('font-family', /Inter/);
+  await expect(page.locator('.sidebar .brand-symbol')).toHaveCSS('background-image', /linear-gradient/);
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: 'Skip to content' });
+  await expect(skip).toBeFocused();
+  await expect(skip).toHaveCSS('outline-style', 'solid');
+  await expect(skip).toBeInViewport();
+  const skipOrder = await skip.evaluate((link) => Number(getComputedStyle(link).zIndex));
+  expect(skipOrder).toBe(parseFloat(tokens['z-overlay']!));
+});
+
+test('native Chromium clipboard paste fills and bounds an OTP field', async ({ page, browserName, context }) => {
+  test.skip(browserName !== 'chromium', 'Browser clipboard automation uses Chromium permissions.');
+  await page.goto(fixture('fields', 'rtl'));
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(page.url()).origin });
+  await page.evaluate(() => navigator.clipboard.writeText('78423199'));
+  const input = page.getByLabel('Verification code');
+  await input.focus();
+  await page.keyboard.press('Control+v');
+  await expect(input).toHaveValue('784231');
+});

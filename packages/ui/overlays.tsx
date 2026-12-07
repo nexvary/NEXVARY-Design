@@ -1,23 +1,25 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Accordion as RadixAccordion, AlertDialog, Dialog as RadixDialog, DropdownMenu, Popover as RadixPopover,
   Tabs as RadixTabs, Toast as RadixToast, Tooltip as RadixTooltip } from 'radix-ui';
 import { Button } from './fields';
 
 type DialogProps = {
-  trigger: string; title: string; description: string; close: string; children: ReactNode; disabled?: boolean;
+  trigger: string; title: string; description: string; close: string; children: ReactNode; disabled?: boolean; closeDisabled?: boolean;
 };
 
-function Modal({ trigger, title, description, close, children, disabled, placement }: DialogProps &
+function Modal({ trigger, title, description, close, children, disabled, closeDisabled, placement }: DialogProps &
   { placement: 'center' | 'start' | 'end' }) {
   return <RadixDialog.Root>
     <RadixDialog.Trigger asChild><Button disabled={disabled}>{trigger}</Button></RadixDialog.Trigger>
     <RadixDialog.Portal>
       <RadixDialog.Overlay className="nx-overlay" />
-      <RadixDialog.Content className="nx-overlay-content" data-placement={placement}>
+      <RadixDialog.Content className="nx-overlay-content" data-placement={placement}
+        onEscapeKeyDown={(event) => { if (closeDisabled) event.preventDefault(); }}
+        onInteractOutside={(event) => { if (closeDisabled) event.preventDefault(); }}>
         <RadixDialog.Title>{title}</RadixDialog.Title>
         <RadixDialog.Description>{description}</RadixDialog.Description>
         {children}
-        <RadixDialog.Close asChild><Button>{close}</Button></RadixDialog.Close>
+        <RadixDialog.Close asChild><Button disabled={closeDisabled}>{close}</Button></RadixDialog.Close>
       </RadixDialog.Content>
     </RadixDialog.Portal>
   </RadixDialog.Root>;
@@ -41,8 +43,10 @@ export function ConfirmAction({ trigger, title, description, cancel, confirm, on
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
   async function accept() {
-    if (busy) return;
+    if (inFlight.current) return;
+    inFlight.current = true;
     setBusy(true);
     try {
       await onConfirm();
@@ -50,11 +54,12 @@ export function ConfirmAction({ trigger, title, description, cancel, confirm, on
     } catch {
       onError?.();
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   }
 
-  return <AlertDialog.Root open={open} onOpenChange={(next) => { if (!busy) setOpen(next); }}>
+  return <AlertDialog.Root open={open} onOpenChange={(next) => { if (!inFlight.current) setOpen(next); }}>
     <AlertDialog.Trigger asChild><Button disabled={disabled}>{trigger}</Button></AlertDialog.Trigger>
     <AlertDialog.Portal>
       <AlertDialog.Overlay className="nx-overlay" />
@@ -111,20 +116,26 @@ export function Tabs({ label, sections, dir }: { label: string; sections: readon
   </RadixTabs.Root>;
 }
 
-export function Accordion({ sections, dir }: { sections: readonly Section[]; dir: 'ltr' | 'rtl' }) {
-  return <RadixAccordion.Root type="multiple" dir={dir}>
-    {sections.map((section) => <RadixAccordion.Item className="nx-accordion-row" key={section.id} value={section.id} disabled={section.disabled}>
-      <RadixAccordion.Header><RadixAccordion.Trigger className="nx-control-button">{section.label}</RadixAccordion.Trigger></RadixAccordion.Header>
-      <RadixAccordion.Content className="nx-tab-panel">{section.content}</RadixAccordion.Content>
-    </RadixAccordion.Item>)}
-  </RadixAccordion.Root>;
+type AccordionSelection =
+  | { mode?: 'multiple'; value?: string[]; onChange?: (value: string[]) => void }
+  | { mode: 'single'; value?: string; onChange?: (value: string) => void };
+
+export function Accordion({ sections, dir, ...selection }: { sections: readonly Section[]; dir: 'ltr' | 'rtl' } & AccordionSelection) {
+  const items = sections.map((section) => <RadixAccordion.Item className="nx-accordion-row" key={section.id} value={section.id} disabled={section.disabled}>
+    <RadixAccordion.Header><RadixAccordion.Trigger className="nx-control-button">{section.label}</RadixAccordion.Trigger></RadixAccordion.Header>
+    <RadixAccordion.Content className="nx-tab-panel">{section.content}</RadixAccordion.Content>
+  </RadixAccordion.Item>);
+  if (selection.mode === 'single') {
+    return <RadixAccordion.Root type="single" dir={dir} collapsible value={selection.value} onValueChange={selection.onChange}>{items}</RadixAccordion.Root>;
+  }
+  return <RadixAccordion.Root type="multiple" dir={dir} value={selection.value} onValueChange={selection.onChange}>{items}</RadixAccordion.Root>;
 }
 
-export function Toast({ open, onOpenChange, title, description, close, label }: {
-  open: boolean; onOpenChange: (open: boolean) => void; title: string; description?: string; close: string; label: string;
+export function Toast({ open, onOpenChange, title, description, close, label, urgent }: {
+  open: boolean; onOpenChange: (open: boolean) => void; title: string; description?: string; close: string; label: string; urgent?: boolean;
 }) {
   return <RadixToast.Provider label={label}>
-    <RadixToast.Root open={open} onOpenChange={onOpenChange} className="nx-toast">
+    <RadixToast.Root type={urgent ? "foreground" : "background"} open={open} onOpenChange={onOpenChange} className="nx-toast">
       <RadixToast.Title>{title}</RadixToast.Title>
       {description && <RadixToast.Description>{description}</RadixToast.Description>}
       <RadixToast.Close asChild><Button>{close}</Button></RadixToast.Close>

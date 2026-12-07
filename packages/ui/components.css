@@ -83,3 +83,15 @@
 .status-badge[data-tone="good"] { color: var(--nx-positive); }
 .status-badge[data-tone="attention"] { color: var(--nx-warning); }
 .status-badge[data-tone="critical"] { color: var(--nx-critical); }
+
+.nx-search-clear { display: flex; flex-wrap: wrap; align-items: end; gap: var(--nx-space-2); }
+.nx-search-clear .nx-field { flex: 1 1 12rem; }
+.nx-search-input::-webkit-search-cancel-button { appearance: none; }
+.nx-visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.nx-notice[role="status"] > .nx-skeleton { animation: nx-loading-pulse 1.6s ease-in-out infinite alternate; }
+@keyframes nx-loading-pulse { to { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) {
+  .nx-notice[role="status"] > .nx-skeleton { animation: none; }
+}
+:root[data-motion="reduced"] .nx-notice[role="status"] > .nx-skeleton { animation: none; }
