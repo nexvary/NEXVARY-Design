@@ -4,6 +4,8 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { checkPersistence, memoryIndicators, parsePublicKeyFingerprints, validateBaseline } from './baselines.mjs';
 
+import { reviewNetworkBaseline, validateNetworkBaseline } from './network-baseline.mjs';
+
 const MAX_BYTES = 256 * 1024;
 const TIMEOUT_MS = 1500;
 const fixedInputs = {
@@ -17,7 +19,7 @@ const runPreset = new Map([
   ['accounts', ['accounts']], ['runtime', ['runtime']],
   ['network', ['network']], ['ssh', ['ssh']],
   ['ssh-baseline', ['ssh-baseline']], ['persistence-baseline', ['persistence-baseline']],
-  ['memory-indicators', ['memory-indicators']],
+  ['memory-indicators', ['memory-indicators']], ['network-baseline', ['network-baseline']],
 
 ]);
 
@@ -82,21 +84,28 @@ async function inspect(id, io, signal, baseline) {
     }
     return outcome(id, review ? 'review' : 'completed', review ? 'Medium' : 'Informational', evidence);
   }
-  const snapshot = await Promise.all(fixedInputs[id].map((path) => io.read(path, signal)));
+  const inputs = fixedInputs[id === 'network-baseline' ? 'network' : id];
+  const snapshot = await Promise.all(inputs.map((path) => io.read(path, signal)));
   if (id === 'accounts') {
     const entries = snapshot[0].split('\n').filter((line) => line.length > 0);
     if (!entries.length || entries.some((line) => line.split(':').length !== 7)) return outcome(id, 'unavailable', 'Unknown', {});
     const uidZeroCount = entries.filter((line) => line.split(':')[2] === '0').length;
     return outcome(id, uidZeroCount !== 1 ? 'review' : 'completed', uidZeroCount !== 1 ? 'Medium' : 'Informational', { uidZeroCount });
   }
-  if (id === 'network') {
+  if (id === 'network' || id === 'network-baseline') {
     const tables = snapshot.map((table) => table.trim().split('\n'));
     if (tables.some(([heading]) => !heading?.includes('local_address'))) return outcome(id, 'unavailable', 'Unknown', {});
     const lines = tables.flatMap((table) => table.slice(1));
-    if (lines.some((line) => !/^\s*\d+:\s+[0-9a-f]+:[0-9a-f]+\s+[0-9a-f]+:[0-9a-f]+\s+[0-9a-f]{2}/i.test(line))) {
+    if (lines.some((line) => !/^\s*\d+:\s+[0-9a-f]+:[0-9a-f]{4}\s+[0-9a-f]+:[0-9a-f]{4}\s+[0-9a-f]{2}(?:\s|$)/i.test(line))) {
       return outcome(id, 'unavailable', 'Unknown', {});
     }
-    const tcpListenerCount = lines.filter((line) => line.trim().split(/\s+/)[3] === '0A').length;
+    const listeners = lines.map((line) => line.trim().split(/\s+/)).filter((record) => record[3].toUpperCase() === '0A');
+    const tcpListenerCount = listeners.length;
+    if (id === 'network-baseline') {
+      const ports = new Set(listeners.map((record) => Number.parseInt(record[1].split(':')[1], 16)));
+      const { review, evidence } = reviewNetworkBaseline(baseline, ports);
+      return outcome(id, review ? 'review' : 'completed', review ? 'Medium' : 'Informational', { tcpListenerCount, ...evidence });
+    }
     return outcome(id, 'completed', 'Informational', { tcpListenerCount });
   }
   const loadAverage = Number.parseFloat(snapshot[0]);
@@ -135,7 +144,9 @@ export const localPresetIds = Object.freeze([...runPreset.keys()]);
 export async function runLocalDiagnostics({ preset, authorized, io = localInputs, signal, baseline: configuredBaseline }) {
   if (authorized !== true) throw new Error('Local scope authorization required.');
   if (!runPreset.has(preset)) throw new Error('Operation is not available in this local runner.');
-  const baseline = validateBaseline(preset, configuredBaseline);
+  const baseline = preset === 'network-baseline'
+    ? validateNetworkBaseline(configuredBaseline)
+    : validateBaseline(preset, configuredBaseline);
   const startedAtMs = Date.now();
   const validatedIds = runPreset.get(preset);
   const checks = [];

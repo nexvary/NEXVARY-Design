@@ -78,7 +78,11 @@ function RoleEditor({ data, selected, text, submit }: { data: WorkflowData['role
   </>;
 }
 
-function contentSeed(): Content { return { id: '', version: 0, title: { en: '', ar: '' }, body: { en: '', ar: '' }, published: false }; }
+function contentSeed(): Content {
+  // A new record starts with blank user fields in each supported language.
+  const empty = '';
+  return { id: '', version: 0, title: { en: empty, ar: empty }, body: { en: empty, ar: empty }, published: false };
+}
 
 function ContentEditor({ selected, history, text, submit }: {
   selected: Content; history: WorkflowData['content']['revisions'][string]; text: Text; submit: Submit;

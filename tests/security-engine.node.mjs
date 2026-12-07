@@ -79,3 +79,35 @@ test('bounded file reads reject symbolic links and oversized fixtures', async ()
     await rm(folder, { recursive: true });
   }
 });
+
+test('network baseline evaluates only local snapshots and public TLS validity without disclosing endpoint metadata', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const { mkdtemp, readFile, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { reviewNetworkBaseline, validateNetworkBaseline } = await import('../packages/security-engine/network-baseline.mjs');
+  const folder = await mkdtemp(join(tmpdir(), 'nx-tls-fixture-'));
+  try {
+    execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-subj', '/CN=synthetic.invalid',
+      '-days', '60', '-keyout', join(folder, 'key.pem'), '-out', join(folder, 'cert.pem')], { stdio: 'ignore' });
+    const cert = await readFile(join(folder, 'cert.pem'), 'utf8');
+    const baseline = { expectedTcpPorts: [8080], firewall: { inboundDefault: 'deny', ruleCount: 3 }, tlsCertificates: [cert] };
+    const visited = [];
+    const io = fixture({ read: async (path) => { visited.push(path); return fakeHost[path]; } });
+    const inspect = (approved) => runLocalDiagnostics({ preset: 'network-baseline', authorized: true, io, baseline: approved });
+    const report = await inspect(baseline);
+    assert.equal(report.checks[0].status, 'completed');
+    assert.deepEqual(visited.sort(), ['/proc/net/tcp', '/proc/net/tcp6']);
+    assert.doesNotMatch(JSON.stringify(report), /synthetic\.invalid|CERTIFICATE|8080/);
+    const unknown = await inspect({ ...baseline, expectedTcpPorts: [], firewall: null, tlsCertificates: [] });
+    assert.equal(unknown.checks[0].status, 'review');
+    assert.equal(unknown.checks[0].evidence.unexpectedTcpPortCount, 1);
+    assert.equal(unknown.checks[0].evidence.coverageIncomplete, true);
+    const config = validateNetworkBaseline(baseline);
+    const days = (n) => Date.now() + n * 86_400_000;
+    assert.equal(reviewNetworkBaseline(config, new Set([8080]), days(45)).evidence.expiringTlsCertificates, 1);
+    assert.equal(reviewNetworkBaseline(config, new Set([8080]), days(61)).evidence.expiredTlsCertificates, 1);
+    assert.equal(reviewNetworkBaseline(config, new Set([8080]), days(-1)).evidence.notYetValidTlsCertificates, 1);
+    await assert.rejects(inspect({ ...baseline, tlsCertificates: ['-----BEGIN PRIVATE KEY-----'] }), /public TLS/);
+  } finally { await rm(folder, { recursive: true, force: true }); }
+});

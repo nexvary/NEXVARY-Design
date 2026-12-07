@@ -67,6 +67,15 @@ const reportLabels = {
   keyFileWritableByOthers: { en: 'Key file writable by others', ar: 'ملف المفاتيح قابل للكتابة من الآخرين' },
   uidZeroCount: { en: 'UID-zero accounts', ar: 'الحسابات ذات المعرّف الصفري' },
   tcpListenerCount: { en: 'TCP listeners', ar: 'مستمعو TCP' },
+  unexpectedTcpPortCount: { en: 'Unexpected TCP ports', ar: 'منافذ TCP غير متوقعة' },
+  inboundDefault: { en: 'Default inbound firewall policy', ar: 'سياسة جدار الحماية الافتراضية للاتصالات الواردة' },
+  ruleCount: { en: 'Firewall rules in snapshot', ar: 'قواعد جدار الحماية في اللقطة' },
+  configuredTlsCertificates: { en: 'Public TLS certificates reviewed', ar: 'شهادات TLS العامة التي روجعت' },
+  invalidTlsCertificates: { en: 'Invalid certificate inputs', ar: 'مدخلات شهادات غير صالحة' },
+  expiredTlsCertificates: { en: 'Expired certificates', ar: 'شهادات منتهية الصلاحية' },
+  expiringTlsCertificates: { en: 'Certificates expiring within 30 days', ar: 'شهادات تنتهي صلاحيتها خلال ٣٠ يومًا' },
+  notYetValidTlsCertificates: { en: 'Certificates not yet valid', ar: 'شهادات لم تبدأ صلاحيتها' },
+  coverageIncomplete: { en: 'Incomplete input coverage', ar: 'تغطية المدخلات غير مكتملة' },
   oneMinuteLoad: { en: 'One-minute load', ar: 'الحمل خلال دقيقة' },
   uptimeSeconds: { en: 'Uptime in seconds', ar: 'مدة التشغيل بالثواني' },
   compared: { en: 'Compared', ar: 'عدد العناصر المقارنة' },
@@ -79,7 +88,11 @@ const reportLabels = {
   executableDeleted: { en: 'Deleted executable mappings', ar: 'خرائط قابلة للتنفيذ لملفات محذوفة' },
 };
 const relatedPreset: Readonly<Record<string, string>> = {
-  'ssh-baseline': 'ssh', 'persistence-baseline': 'persistence', 'memory-indicators': 'memory',
+  'network-baseline': 'network', 'ssh-baseline': 'ssh', 'persistence-baseline': 'persistence', 'memory-indicators': 'memory',
+};
+
+const firewallLabels = {
+  deny: { en: 'Deny', ar: 'رفض' }, allow: { en: 'Allow', ar: 'سماح' }, unknown: { en: 'Unknown', ar: 'غير معروف' },
 };
 
 function Evidence({ evidence, locale }: { evidence: Readonly<Record<string, unknown>>; locale: Locale }) {
@@ -87,6 +100,9 @@ function Evidence({ evidence, locale }: { evidence: Readonly<Record<string, unkn
     const value = evidence[key];
     if (typeof value === 'number' && Number.isFinite(value)) return [[label[locale], new Intl.NumberFormat(locale).format(value)]];
     if (typeof value === 'boolean') return [[label[locale], locale === 'ar' ? (value ? 'نعم' : 'لا') : (value ? 'Yes' : 'No')]];
+    if (key === 'inboundDefault' && (value === 'deny' || value === 'allow' || value === 'unknown')) {
+      return [[label[locale], firewallLabels[value][locale]]];
+    }
     return [];
   });
   if (!items.length) return null;
@@ -171,13 +187,16 @@ export function SecurityDiagnostics({ locale, adapters = [] }: {
     <NxCard className="diagnostic-card">
       <div className="diagnostic-modes">
         {modes.map((entry) => <button type="button" className="icon-button" key={entry}
-          aria-pressed={mode === entry} onClick={() => { clear(); setMode(entry); }}>{t[entry]}</button>)}
+          aria-pressed={mode === entry} onClick={() => { clear(); setMode(entry); setPreset('quick'); }}>{t[entry]}</button>)}
       </div>
       {mode !== 'manual' && <>
         <p className="description">{mode === 'demo' ? t.synthetic : adapter ? t.connected : t.disconnected}</p>
         <label className="diagnostic-select">{t.preset}
           <select value={preset} disabled={pending} onChange={(event) => { clear(); setPreset(event.target.value); }}>
             {catalog.presets.map((item) => <option key={item.id} value={item.id}>{item[locale]}</option>)}
+            {adapter?.authorizedPresetIds.includes('network-baseline') && <option value="network-baseline">
+              {locale === 'ar' ? 'خط أساس الشبكة المحلية' : 'Local network baseline'}
+            </option>}
           </select>
         </label>
         {!permitted && <p className="description">{t.unsupported}</p>}

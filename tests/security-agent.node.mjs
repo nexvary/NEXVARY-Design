@@ -76,11 +76,12 @@ test('mTLS accepts configured client scopes only and approvals bind execution an
   const agent = createDiagnosticAgent({
     tls: { ...tls, ca },
     identities: new Map([
-      [identity(clientA), { tenant: 'north', presets: ['accounts'], readReports: true, deleteReports: true }],
+      [identity(clientA), { tenant: 'north', presets: ['accounts', 'network-baseline'], readReports: true, deleteReports: true }],
       [identity(clientB), { tenant: 'south', presets: [], readReports: true }],
     ]),
     io: { read: async (file, signal) => {
       calls++;
+      if (file === '/proc/net/tcp' || file === '/proc/net/tcp6') return 'sl local_address rem_address st\n';
       assert.equal(file, '/etc/passwd');
       if (pause) {
         pause.start();
@@ -91,6 +92,9 @@ test('mTLS accepts configured client scopes only and approvals bind execution an
       }
       return 'root:x:0:0::/root:/bin/bash';
     } },
+    baselineFor: (tenant, preset) => tenant === 'north' && preset === 'network-baseline'
+      ? { expectedTcpPorts: [], firewall: { inboundDefault: 'deny', ruleCount: 2 }, tlsCertificates: [tls.cert.toString()] }
+      : undefined,
     reportStore, audit: (entry) => visited.push(entry),
   });
   await new Promise((done) => agent.listen(0, '127.0.0.1', done));
@@ -121,6 +125,16 @@ test('mTLS accepts configured client scopes only and approvals bind execution an
   assert.equal((await call(clientB, 'DELETE', url)).status, 403);
   assert.equal((await call(clientA, 'DELETE', url)).status, 200);
   assert.equal((await call(clientA, 'GET', url)).status, 404);
+  const posture = await call(clientA, 'POST', '/v1/diagnostics', { preset: 'network-baseline' });
+  assert.equal(posture.status, 200);
+  assert.equal(posture.body.checks[0].evidence.inboundDefault, 'deny');
+  const postureUrl = '/v1/reports/' + posture.body.reportId;
+  const stored = await call(clientA, 'GET', postureUrl);
+  assert.equal(stored.body.report.checks[0].evidence.expiringTlsCertificates, 1);
+  assert.equal((await call(clientB, 'POST', '/v1/diagnostics', { preset: 'network-baseline' })).status, 403);
+  assert.equal((await call(clientB, 'GET', postureUrl)).status, 404);
+  assert.doesNotMatch(JSON.stringify(stored.body), /CERTIFICATE|127\.0\.0\.1/);
+
   const started = Promise.withResolvers();
   const stopped = Promise.withResolvers();
   pause = { start: started.resolve, stop: stopped.resolve };
@@ -131,5 +145,8 @@ test('mTLS accepts configured client scopes only and approvals bind execution an
   clientAbort.abort();
   await interrupted;
   await stopped.promise;
-  assert.deepEqual(visited, [{ tenant: 'north', preset: 'accounts', result: 'reported' }]);
+  assert.deepEqual(visited, [
+    { tenant: 'north', preset: 'accounts', result: 'reported' },
+    { tenant: 'north', preset: 'network-baseline', result: 'reported' },
+  ]);
 });

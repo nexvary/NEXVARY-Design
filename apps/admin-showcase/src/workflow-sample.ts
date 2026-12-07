@@ -23,7 +23,7 @@ export function studio(name: string): ScopeData {
     settings: { id: 'settings', version: 1, name, locale: 'en', theme: 'system', momentaryLock: true,
       integrationLabel: 'Demo integration', notifications: true },
     content: {
-      items: [{ id: 'welcome', version: 1, title: { en: `${name} draft`, ar: '' }, body: { en: 'Welcome', ar: '' }, published: false }],
+      items: [{ id: 'welcome', version: 1, title: { en: `${name} draft`, ar: 'مسودة تجريبية' }, body: { en: 'Welcome', ar: 'مرحبًا' }, published: false }],
       revisions: {},
     },
   };

@@ -49,3 +49,26 @@ These are candidates for isolated integrations. Resource assessments describe ty
 | [Volatility 3](https://github.com/volatilityfoundation/volatility3/blob/develop/LICENSE.txt) | Offline analysis of acquired memory images, including Windows/Linux/macOS profiles where supported | Volatility Software License 1.0 | Analysis can be CPU, disk and RAM intensive. Acquisition requires separate approvals and is unsuitable for routine inline inspection. | Memory images can retain secrets. Keep forensic acquisition and analysis in a separately authorized encrypted evidence environment. |
 
 No candidate is installed by the showcase or local runner.
+
+### Local network baseline
+
+The optional `network-baseline` preset accepts a bounded JSON file selected by an authorized local operator. Supply `expectedTcpPorts`, an aggregate `firewall` snapshot with `inboundDefault` (`deny`, `allow` or `unknown`) and `ruleCount`, and `tlsCertificates` with local public PEM certificates. A missing firewall snapshot can be expressed as `null`. The runner reads the current Linux TCP tables and compares listener ports with the approved list. It checks public certificate validity dates offline. Output contains only counts, the default-policy category, and whether the supplied inputs leave coverage incomplete. A firewall summary must come from the authorized operator. Certificate results cover dates alone. This preset opens no network connections and runs no shell commands.
+
+The research inventory for P06A.11 contains eleven candidates. The existing criterion keeps its ID. Qualification still requires isolated measurements and tool-specific licensing review before redistribution.
+
+### Selected tool measurement
+
+YARA was selected for a one-shot file-rule experiment. The BSD-3-Clause engine permits optional use subject to its notices and any independent conditions attached to redistributed rules and bindings. It remains outside the runtime dependencies and received no production files. The other ten tools remain documented candidates.
+
+The experiment used `yara-python==4.5.4` in a disposable Python 3.12 environment on Linux x86-64 as UID 1000. It compiled a rule matching a synthetic ASCII marker at byte offset zero, then scanned each of three 1 MiB synthetic files 20 times per run with a two-second timeout per match. The expected fixture and one benign near-match both began with the marker. The clean control did not. Three independent process runs measured wall-clock and process CPU with `perf_counter` and `getrusage`, peak RSS with `ru_maxrss`, and physical bytes with the `read_bytes` and `write_bytes` counters in `/proc/self/io`. Scan timing excluded fixture creation and rule compilation.
+
+| Measure | Observed across three runs |
+| --- | --- |
+| Duration per 60 scans | 78.83–89.93 ms |
+| Process CPU time | 79.23–90.28 ms |
+| Process CPU relative to wall time | 100.4–100.6% |
+| Peak RSS for the Python process and binding | 19,512–20,508 KiB |
+| Physical disk I/O during scans | 0 bytes read and written in these warm-cache runs |
+| Rule outcome | All 20 expected and all 20 benign near-matches matched in each run. The clean control matched zero times. |
+
+The broad marker produced a deliberate false positive. A match therefore warrants review against an approved source and rule provenance. These measurements cover warm-cache file scans on one Linux workspace. Cold storage, other platforms, representative rule sets and resource profiles for other tools remain unqualified.
