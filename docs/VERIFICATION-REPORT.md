@@ -100,3 +100,7 @@ The acceptance fixture mounts the exported primitives in isolation. Six Chromium
 ## F02 administrative workflows
 
 Four Chromium tests cover the 34 template configurations and the common request lifecycle. Tests exercise empty, permission-denied, offline, invalid, partial and stale responses, plus filter recovery, cancellation and suppression of late results. The billing fixture verifies currency in both locales. The health fixture verifies the stale timestamp and removes the data after an offline response. The webhook record was returned to PARTIAL because earlier linked evidence exercised billing instead of webhook delivery.
+
+## F03 isolated identity integration
+
+The same-origin adapter and the browser-driven TLS identity fixture passed both targeted Chromium tests. Secure HttpOnly SameSite cookies, invalid origins, stripped response details, no browser credential persistence, server-side tenant denial, session revocation/expiry, lockout, TOTP replay prevention, recovery code single use and password reset expiry/rotation were checked with synthetic data.

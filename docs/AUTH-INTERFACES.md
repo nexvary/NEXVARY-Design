@@ -11,3 +11,9 @@ An `AuthAdapter` accepts a typed operation and an abort signal and returns a bou
 - Configure role IDs and capabilities through host data. The supplied names are examples, and displayed access state is part of presentation.
 - Denials and faults use bounded messages without showing raw service errors. For recovery workflows, hosts should return a neutral outcome that preserves account privacy.
 - Use the preview to test operation and permission affordances with fictional data. Product-specific integration must verify account and organization scoping before enabling live actions.
+
+## Same-origin HTTP adapter
+
+`createSameOriginAuthAdapter` accepts an application-owned root-relative HTTPS endpoint and a callback that returns the current anti-CSRF token. The adapter submits a typed action with same-origin credentials, rejects redirects, requests fresh responses and returns a fixed result enum. The host decides account identity, tenant membership, action eligibility, rate limits and the lifetime of all cookies and tokens. Keep secrets in memory during the request or in host-issued Secure HttpOnly cookies as appropriate.
+
+The Playwright identity fixture uses a loopback HTTPS server, an ephemeral local test certificate and synthetic identities. It tests login, logout, TOTP replay denial, one-time recovery codes, password reset expiry and reuse, session expiry and revocation, lockout, cross-tenant denial and audit redaction. It is a verification fixture. A product needs its own managed identity service, audited WebAuthn ceremonies, enrollment, policy and delivery infrastructure.

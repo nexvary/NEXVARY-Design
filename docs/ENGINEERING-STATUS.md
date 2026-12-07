@@ -42,3 +42,5 @@ F00 closes the six official-background criteria and re-verifies the corporate se
 F01 reviewed the 39 remaining IMPLEMENTED entries after F00. It verified 37 and retained two partial native-control criteria in the [acceptance matrix](ACCEPTANCE-MATRIX.md).
 
 F02 verifies common administrative template request behavior and strengthens billing and system health evidence. Product-specific mutation and backend scenarios remain open.
+
+F03 verifies the same-origin identity service contract and several isolated HTTPS workflows. Product WebAuthn, device and enrollment journeys remain open.
