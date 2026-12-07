@@ -29,6 +29,9 @@ test('templates distinguish errors, absence and authorized example actions', asy
   await expect(detail).toHaveCount(0);
   await expect(page.getByRole('cell', { name: 'Ready', exact: true })).toBeVisible();
 
+  await page.getByRole('button', { name: 'العربية' }).click();
+  await expect(page.getByText('٢٩٫٠٠ دولارًا أمريكيًا · تجريبي')).toBeVisible();
+  await page.getByRole('button', { name: 'English' }).click();
   const scenario = page.getByRole('combobox', { name: 'Example scenario' });
   await scenario.selectOption('empty');
   await expect(page.getByText('No records to display.')).toBeVisible();
@@ -67,6 +70,13 @@ test('templates distinguish permission denial, offline, invalid, partial and sta
   await expect(main.locator('time')).toHaveAttribute('datetime', '2026-01-01T10:42:00.000Z');
   await main.getByRole('button', { name: 'Details', exact: true }).click();
   await expect(main.getByRole('button', { name: 'Acknowledge record' })).toHaveCount(0);
+
+  await main.getByRole('combobox', { name: 'Template', exact: true }).selectOption('system-health');
+  await expect(main.getByText('Simulated monitor')).toBeVisible();
+  await expect(main.locator('time')).toHaveAttribute('datetime', '2026-01-01T10:42:00.000Z');
+  await scenario.selectOption('offline');
+  await expect(main.getByRole('alert')).toContainText('The record service is offline.');
+  await expect(main.getByText('Simulated monitor')).toHaveCount(0);
 });
 
 test('template loading can be canceled and a replaced request never revives old records', async ({ page }) => {
