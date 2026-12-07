@@ -48,3 +48,5 @@ F03 verifies the same-origin identity service contract and several isolated HTTP
 F04 adds optional defensive baseline comparisons and process-map indications, a mutually authenticated agent, encrypted report history and bounded local scheduling. Isolation tests passed on Debian and Ubuntu. Full host runtime, semantic SSH and network posture, and independently authorized production validation remain open.
 
 F05 adds selectable installer profiles, clock and authentication configuration and journaled recovery. Live update integration and in-place modification of existing host files remain separate from sidecar generation.
+
+F06 verifies signed central update proposals and exercises the install, migrate, verify and rollback cycle in two isolated consumers. The installed Update Center can show application-owned release availability; production signing and rollout remain owner-controlled.

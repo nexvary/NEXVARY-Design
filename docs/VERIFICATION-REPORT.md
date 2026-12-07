@@ -112,3 +112,7 @@ Eleven tests passed on the local Linux runner, on pinned Ubuntu 24.04 and on Deb
 ## F05 installer qualification
 
 The installer tests check profile selection, host compatibility, clock validation, authentication path validation, protected writes and explicit recovery from a synthetic interrupted journal. Recovery preserves a live process and edited generated data. React/Vite, React/REST and Laravel/Inertia remain buildable through packed local executables. Windows runs the fixture-based installer suite in its own GitHub Actions job.
+
+## F06 isolated consumer updates
+
+Both metrics and activity applications installed a real packaged localization dependency, migrated synthetic state, verified the upgraded package, rejected a signed but broken candidate without changing the active pointer, and rolled back. The negative unit fixture also rejects retained-package tampering before switching the active release. The generated admin UI checked a same-origin release feed with mutation controls disabled.
