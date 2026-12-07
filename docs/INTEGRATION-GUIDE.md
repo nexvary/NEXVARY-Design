@@ -20,3 +20,5 @@ The independent consumers live in [React + Vite](../examples/react-vite), [React
 | [NEXVARY Mail Center](integrations/NEXVARY-Mail-Center.md) |
 | [NEXVARY Panel](integrations/NEXVARY-Panel.md) |
 | [P-Urban](integrations/P-Urban.md) |
+
+The independently installed React/Vite consumer includes a lazy analytics route for CX Cloud, NRI, Mail Center, Panel, Web Platform and P-Urban fixtures. It imports `ChartCard` and `@nexvary/charts/styles.css` from the installed package. The examples contain synthetic product-shaped scenarios and can switch the chart data to Arabic. They run entirely inside this repository; integration into external product repositories still requires separate authorization.

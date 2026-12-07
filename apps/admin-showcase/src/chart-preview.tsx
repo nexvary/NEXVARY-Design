@@ -1,3 +1,4 @@
+import '../../../packages/charts/styles.css';
 import { useCallback, useState } from 'react';
 import { Activity } from 'lucide-react';
 import {

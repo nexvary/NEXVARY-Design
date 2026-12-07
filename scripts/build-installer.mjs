@@ -25,7 +25,7 @@ for (const example of examples) {
   if (!files.length) throw new Error(`Missing tracked template for ${example}`);
   for (const input of files) {
     if (
-      ["main.tsx", "package-contract.ts"].includes(relative(examplePath, input))
+      ["main.tsx", "package-contract.ts", "analytics.tsx"].includes(relative(examplePath, input))
     )
       continue;
     const output = join(destination, example, relative(examplePath, input));

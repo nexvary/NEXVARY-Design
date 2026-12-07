@@ -1,6 +1,6 @@
 # Engineering acceptance matrix
 
-348 unique criteria. 241 verified (69.3% of the matrix). Partially met, implemented without verification, blocked, deferred and unstarted criteria contribute zero to the verified total.
+348 unique criteria. 242 verified (69.5% of the matrix). Partially met, implemented without verification, blocked, deferred and unstarted criteria contribute zero to the verified total.
 
 Use VERIFIED only after an observed test or reproducible check. The evidence and commit identify what was checked. For any subsequent change that invalidates evidence, update the affected status before the next milestone report.
 
@@ -237,7 +237,7 @@ Use VERIFIED only after an observed test or reproducible check. The evidence and
 | P10.02 | P10 | Build @nexvary/admin with route adapter interfaces | High | VERIFIED | Mount shell from package and exercise route changes. | Ten scoped tarballs built and installed in three clean consumers | npm run build:packages; npm run verify:consumers | 616be085fe2005ff00bc69ee332d70ea507bbb4f | — |
 | P10.03 | P10 | Build @nexvary/tokens with distributed style and types | High | VERIFIED | Install and import CSS independently. | Ten scoped tarballs built and installed in three clean consumers | npm run build:packages; npm run verify:consumers | 616be085fe2005ff00bc69ee332d70ea507bbb4f | — |
 | P10.04 | P10 | Build @nexvary/icons with notice preservation | High | VERIFIED | Verify packed assets and production build notices. | Asset and font notices present in the icons/tokens package artifacts | scripts/build-packages.mjs; artifact notice comparison | 616be085fe2005ff00bc69ee332d70ea507bbb4f | — |
-| P10.05 | P10 | Build @nexvary/charts with valid bundle and React peers | High | PARTIAL | Render a packaged chart in a sample app. | Packaged chart exports built and installed | scripts/build-packages.mjs; charts.spec.ts | 616be085fe2005ff00bc69ee332d70ea507bbb4f | Render a packaged chart inside an independent consumer; the showcase tests source rendering. |
+| P10.05 | P10 | Build @nexvary/charts with valid bundle and React peers | High | VERIFIED | Render a packaged chart in a sample app. | Installed ChartCard from the packed package and rendered six profiles from a lazy entry with Arabic tabular values. | verify-consumers.mjs; examples/react-vite/analytics.tsx | c07c781bdcb28eac8e96a0a944cabce4409c7408 | — |
 | P10.06 | P10 | Build @nexvary/tables with typed reusable data controls | High | VERIFIED | Type-check a packaged consumer. | Ten scoped tarballs built and installed in three clean consumers | npm run build:packages; npm run verify:consumers | 616be085fe2005ff00bc69ee332d70ea507bbb4f | — |
 | P10.07 | P10 | Build @nexvary/forms with typed validation integration | High | VERIFIED | Type-check form configuration and verify submission fixture. | Ten scoped tarballs built and installed in three clean consumers | npm run build:packages; npm run verify:consumers | 616be085fe2005ff00bc69ee332d70ea507bbb4f | — |
 | P10.08 | P10 | Build @nexvary/i18n with Arabic and English data | High | VERIFIED | Install package and test locale resolution. | Ten scoped tarballs built and installed in three clean consumers | npm run build:packages; npm run verify:consumers | 616be085fe2005ff00bc69ee332d70ea507bbb4f | — |

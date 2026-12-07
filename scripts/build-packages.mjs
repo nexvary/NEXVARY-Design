@@ -37,6 +37,7 @@ try {
       await mkdir(join(out, 'licenses'), { recursive: true });
       await copyFile('public/licenses/LICENSE-REDIRECT-ICONS.txt', join(out, 'licenses/LICENSE-REDIRECT-ICONS.txt'));
     }
+    if (workspace === 'packages/charts') await copyFile(join(path, 'styles.css'), join(out, 'styles.css'));
     if (workspace === 'packages/ui') await copyFile(join(path, 'components.css'), join(out, 'styles.css'));
     if (workspace === 'packages/admin') {
       for (const name of ['styles.css', 'brand.css']) await copyFile(join(path, name), join(out, name));
