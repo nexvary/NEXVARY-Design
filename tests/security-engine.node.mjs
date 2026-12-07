@@ -59,3 +59,23 @@ test('deadline produces timed-out status rather than a clean result', async () =
   const report = await runLocalDiagnostics({ preset: 'runtime', authorized: true, io: hanging });
   assert.equal(report.checks[0].status, 'timed-out');
 });
+
+test('bounded file reads reject symbolic links and oversized fixtures', async () => {
+  const { mkdtemp, rm, symlink, writeFile } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { localInputs } = await import('../packages/security-engine/engine.mjs');
+  const folder = await mkdtemp(join(tmpdir(), 'nx-engine-input-'));
+  try {
+    const file = join(folder, 'fixture');
+    const alias = join(folder, 'alias');
+    await writeFile(file, 'synthetic');
+    await symlink(file, alias);
+    assert.equal(await localInputs.read(file), 'synthetic');
+    await assert.rejects(localInputs.read(alias));
+    await writeFile(file, Buffer.alloc(257 * 1024));
+    await assert.rejects(localInputs.read(file), /limit/);
+  } finally {
+    await rm(folder, { recursive: true });
+  }
+});

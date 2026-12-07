@@ -28,3 +28,5 @@ P09 adds [shared localization helpers and a translation gate](LOCALIZATION.md). 
 P10 builds ten local packages and includes independent React/Vite, REST and Laravel/Inertia sample applications. Product guides are linked from the [integration guide](INTEGRATION-GUIDE.md).
 
 P11 adds [interactive documentation](SHOWCASE.md) in the showcase, covering the component examples, design tokens, icon filters and integration guidance.
+
+P12 uses three browser engines, screenshot baselines and payload budgets. See [quality checks](QUALITY.md) and the verification report for exact coverage and outstanding accessibility work.

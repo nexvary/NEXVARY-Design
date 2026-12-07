@@ -9,7 +9,13 @@ export default defineConfig({
   testDir: './tests',
   reporter: 'list',
   use: { baseURL, trace: 'retain-on-failure' },
-  projects: [{ name: 'chromium', use: { ...desktop, launchOptions: { executablePath } } }],
+  projects: [
+    { name: 'chromium', use: { ...desktop, launchOptions: { executablePath } } },
+    ...(process.env.NX_BROWSER_MATRIX === '1' ? [
+      { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+      { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+    ] : []),
+  ],
   webServer: {
     command: `npm run preview -- --host 127.0.0.1 --port ${port} --strictPort`,
     url: baseURL,
