@@ -93,3 +93,24 @@ test('opt-in bulk action applies only to selected examples', async ({ page }) =>
   await expect(page.getByRole('cell', { name: 'Demo account 2', exact: true })).toBeVisible();
   await expect(button).toBeDisabled();
 });
+
+test('a wide table exposes a visible keyboard scroll region without an extra desktop tab stop', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 840 });
+  await page.goto('/#tables');
+  const scroller = page.getByRole('region', { name: 'Synthetic accounts table', exact: true });
+  await expect(scroller).toHaveAttribute('tabindex', '0');
+  await scroller.focus();
+  await expect(scroller).toBeFocused();
+  await expect(scroller).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => scroller.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+  await expect(scroller.getByRole('table')).toHaveAccessibleName('Synthetic accounts table');
+  await page.getByRole('button', { name: 'العربية' }).click();
+  const rtl = page.getByRole('region', { name: 'جدول حسابات اصطناعية', exact: true });
+  await rtl.focus();
+  await expect(rtl).toHaveCSS('direction', 'rtl');
+  await expect(rtl.getByRole('columnheader').first()).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(rtl).toHaveCount(0);
+  await expect(page.getByRole('table', { name: 'جدول حسابات اصطناعية', exact: true })).toBeVisible();
+});
