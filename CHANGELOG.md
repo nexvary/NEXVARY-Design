@@ -26,3 +26,4 @@
 - F04 adds optional defensive baselines, process-map heuristics, mTLS inspection and tenant-scoped encrypted reporting.
 - F05 adds installer profiles, configurable clock and identity, and durable no-overwrite installation recovery.
 - F06 adds signed central release discovery, staged activation, consumer verification and rollback.
+- F07 ships styles with the chart package and verifies six analytics profiles using installed tarballs.

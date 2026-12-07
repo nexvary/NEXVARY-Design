@@ -50,3 +50,5 @@ F04 adds optional defensive baseline comparisons and process-map indications, a 
 F05 adds selectable installer profiles, clock and authentication configuration and journaled recovery. Live update integration and in-place modification of existing host files remain separate from sidecar generation.
 
 F06 verifies signed central update proposals and exercises the install, migrate, verify and rollback cycle in two isolated consumers. The installed Update Center can show application-owned release availability; production signing and rollout remain owner-controlled.
+
+F07 renders the installed ChartCard and its shipped styles in six product-shaped fixtures. All fifteen P10 package and integration criteria now have documented verification.

@@ -116,3 +116,7 @@ The installer tests check profile selection, host compatibility, clock validatio
 ## F06 isolated consumer updates
 
 Both metrics and activity applications installed a real packaged localization dependency, migrated synthetic state, verified the upgraded package, rejected a signed but broken candidate without changing the active pointer, and rolled back. The negative unit fixture also rejects retained-package tampering before switching the active release. The generated admin UI checked a same-origin release feed with mutation controls disabled.
+
+## F07 installed consumers
+
+The ten scoped tarballs installed and built in independent React/Vite, React/REST and Laravel/Inertia consumers. Chromium opened the lazy charts route, rendered six product-specific fixture drawings from the installed charts distribution and checked Arabic tabular values. This closes P10.05 and retains the existing three-target consumer verification.
