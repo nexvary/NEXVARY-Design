@@ -23,3 +23,4 @@
 - F01 verifies shared component semantics and adds controlled accordion modes, dismissal protection, explicit search clearing and completed-step announcements.
 - F02 adds typed administrative response states, cancellation, retry and scoped action handling.
 - F03 adds a strict same-origin HTTP identity adapter and isolated TLS integration tests.
+- F04 adds optional defensive baselines, process-map heuristics, mTLS inspection and tenant-scoped encrypted reporting.

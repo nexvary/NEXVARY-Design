@@ -12,7 +12,23 @@ node packages/security-engine/cli.mjs --authorized-local quick
 
 Trusted local operator scope is asserted at the command line. The runner is separate from the browser build. It invokes no shell or network client. It uses a fixed set of local reads and reports aggregate observations about UID-zero accounts, Linux TCP listeners, load and uptime, and current-account SSH authorization file permissions. The SSH check reads metadata only. Its permission indicator does not audit authorized-key contents, SSH configuration, account histories or key provenance. A missing or unrecognized input yields unavailable and access refusal yields denied.
 
-The runner records a per-check reporting deadline and caps each file snapshot at 256 KiB. A reporting deadline does not cancel an in-flight OS read. It emits aggregate, redacted JSON to stdout. Operator-controlled output storage, encryption, history, retention, signed reports, scheduling and agent transport require separate authorized integrations. The local runner has no automatic remediation, root requirement, installation step, memory capture, credential collection or upload.
+The runner caps each snapshot at 256 KiB and each per-check reporting deadline at 1.5 seconds. Canceled or timed-out checks remain distinguishable. The read loop checks the cancellation signal between reads. An individual kernel read may finish before it can observe cancellation.
+
+## Approved baselines and optional runtime indicators
+
+- `ssh-baseline` reads the current account's regular authorized-key file and compares SHA-256 fingerprints with an operator-supplied JSON array. Reports contain counts of recognized, new, missing and unparsed entries. Private keys, comments, options and raw key bytes are excluded. Review changes with the owner. A new public key alone does not establish compromise.
+- `persistence-baseline` accepts a JSON object containing only approved `scheduler`, `legacy-startup` and `ssh-server` entries. Values are SHA-256 of authorized file bytes or `null` for expected absence. It reports aggregate changes and unreadable inputs. Service units, broader account baselines and system package history require additional collectors.
+- `memory-indicators` reads the current process's Linux mapping metadata and counts anonymous executable or deleted executable mappings. It does not read memory contents, capture a dump, inspect other processes or identify malware. Optional forensic tooling requires separate authorization.
+- Supply the local baseline JSON as the final argument for a baseline preset. A scheduled run requires an explicitly enabled operation plus an interval between one minute and one day and a finite run count. Scheduled results and review notices go to the supplied local callbacks.
+
+## Optional authenticated agent and report store
+
+The standalone agent requires mTLS, a trusted private CA, a pinned client certificate fingerprint and a per-client tenant and preset allowlist. It accepts an operation ID only. The agent enforces capped concurrency, request sizes, deadlines and cancellation on disconnect. Deploy it behind a private, least-privilege service boundary and separately approve each tenant's scope. No agent or report service is connected to the default showcase. A browser adapter should call its product backend, which then enforces its own identity and authorization before connecting to the agent.
+
+The optional report store encrypts allowlisted evidence using AES-256-GCM and tenant-bound authenticated data. The storage directory must be private and the key must be externally provisioned. Report listing, retrieval and deletion from the agent use permissions bound to the peer certificate. Access to expired reports removes them. Hosts with physical deletion deadlines must also arrange periodic tenant-scoped sweeps. The library does not provision PKI, keys, alert transport or production hosts.
+
+The runner performs read-only checks and offers no automatic remediation. The pinned Ubuntu and Debian test environments use simulated host inputs, temporary test certificates and isolated loopback traffic. No production machine was inspected.
+
 
 ## Optional open-source tools
 

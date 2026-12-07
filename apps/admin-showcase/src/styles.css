@@ -441,3 +441,7 @@ td:first-of-type { max-inline-size: 29ch; }
 .nx-docs-links, .nx-icon-gallery { display: flex; flex-wrap: wrap; list-style: none; padding: 0; margin: 0; gap: var(--nx-space-2); }
 .nx-docs-links .icon-button { text-decoration: none; }
 .nx-icon-gallery li { display: inline-grid; justify-items: center; gap: var(--nx-space-1); min-inline-size: 100px; padding: var(--nx-space-2); color: var(--nx-accent-foreground); border: var(--nx-border-width) solid var(--nx-border); border-radius: var(--nx-radius-sm); font-size: var(--nx-text-xs); }
+
+.diagnostic-evidence { display: grid; gap: var(--nx-space-1); margin: 0; }
+.diagnostic-evidence div { display: flex; justify-content: space-between; gap: var(--nx-space-3); }
+.diagnostic-evidence dd { margin: 0; font-variant-numeric: tabular-nums; }

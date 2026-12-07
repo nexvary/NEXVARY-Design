@@ -44,3 +44,5 @@ F01 reviewed the 39 remaining IMPLEMENTED entries after F00. It verified 37 and 
 F02 verifies common administrative template request behavior and strengthens billing and system health evidence. Product-specific mutation and backend scenarios remain open.
 
 F03 verifies the same-origin identity service contract and several isolated HTTPS workflows. Product WebAuthn, device and enrollment journeys remain open.
+
+F04 adds optional defensive baseline comparisons and process-map indications, a mutually authenticated agent, encrypted report history and bounded local scheduling. Isolation tests passed on Debian and Ubuntu. Full host runtime, semantic SSH and network posture, and independently authorized production validation remain open.

@@ -2,6 +2,7 @@ import { constants } from 'node:fs';
 import { open, lstat } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { checkPersistence, memoryIndicators, parsePublicKeyFingerprints, validateBaseline } from './baselines.mjs';
 
 const MAX_BYTES = 256 * 1024;
 const TIMEOUT_MS = 1500;
@@ -15,9 +16,13 @@ const runPreset = new Map([
   ['quick', ['accounts', 'runtime', 'network', 'ssh']],
   ['accounts', ['accounts']], ['runtime', ['runtime']],
   ['network', ['network']], ['ssh', ['ssh']],
+  ['ssh-baseline', ['ssh-baseline']], ['persistence-baseline', ['persistence-baseline']],
+  ['memory-indicators', ['memory-indicators']],
+
 ]);
 
-async function boundedRead(path) {
+async function boundedRead(path, signal, encoding = 'utf8') {
+  signal?.throwIfAborted();
   const handle = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   try {
     const stats = await handle.stat();
@@ -25,25 +30,39 @@ async function boundedRead(path) {
     const buffer = Buffer.alloc(MAX_BYTES + 1);
     let total = 0;
     while (total < buffer.length) {
+      signal?.throwIfAborted();
       const { bytesRead } = await handle.read(buffer, total, buffer.length - total, null);
       if (!bytesRead) break;
       total += bytesRead;
     }
     if (total > MAX_BYTES) throw new Error('limit');
-    return buffer.toString('utf8', 0, total);
+    return encoding === null ? buffer.subarray(0, total) : buffer.toString(encoding, 0, total);
   } finally {
     await handle.close();
   }
 }
 
-export const localInputs = { read: boundedRead, lstat, home: homedir };
+export const localInputs = { read: boundedRead, readBytes: (path, signal) => boundedRead(path, signal, null), lstat, home: homedir };
 
 function outcome(id, status, severity, evidence) {
   return { id, status, severity, confidence: status === 'review' || status === 'completed' ? 'bounded' : 'unknown', evidence };
 }
 
-async function inspect(id, io) {
-  if (id === 'ssh') {
+async function inspect(id, io, signal, baseline) {
+  signal.throwIfAborted();
+  if (id === 'persistence-baseline') {
+    const evidence = await checkPersistence(baseline, io.readBytes ?? io.read, signal);
+    if (evidence.unavailable && !evidence.compared) return outcome(id, 'unavailable', 'Unknown', evidence);
+    const review = evidence.changed || evidence.unavailable;
+    return outcome(id, review ? 'review' : 'completed', review ? 'Medium' : 'Informational', evidence);
+  }
+  if (id === 'memory-indicators') {
+    const evidence = memoryIndicators(await io.read('/proc/self/maps', signal));
+    if (!evidence) return outcome(id, 'unavailable', 'Unknown', {});
+    const review = evidence.executableAnonymous || evidence.executableDeleted;
+    return outcome(id, review ? 'review' : 'completed', review ? 'Low' : 'Informational', evidence);
+  }
+  if (id === 'ssh' || id === 'ssh-baseline') {
     const base = join(io.home(), '.ssh');
     const directory = await io.lstat(base);
     if (!directory.isDirectory() || directory.isSymbolicLink()) return outcome(id, 'unavailable', 'Unknown', {});
@@ -51,12 +70,19 @@ async function inspect(id, io) {
     if (!file.isFile() || file.isSymbolicLink()) return outcome(id, 'unavailable', 'Unknown', {});
     const directoriesWritableByOthers = Boolean(directory.mode & 0o022);
     const keyFileWritableByOthers = Boolean(file.mode & 0o022);
-    const review = directoriesWritableByOthers || keyFileWritableByOthers;
-    return outcome(id, review ? 'review' : 'completed', review ? 'Medium' : 'Informational', {
-      directoriesWritableByOthers, keyFileWritableByOthers,
-    });
+    let review = directoriesWritableByOthers || keyFileWritableByOthers;
+    const evidence = { directoriesWritableByOthers, keyFileWritableByOthers };
+    if (id === 'ssh-baseline') {
+      const keys = await io.read(join(base, 'authorized_keys'), signal);
+      const { fingerprints, unparsed } = parsePublicKeyFingerprints(keys);
+      const added = [...fingerprints].filter((fingerprint) => !baseline.has(fingerprint)).length;
+      const missing = [...baseline].filter((fingerprint) => !fingerprints.has(fingerprint)).length;
+      Object.assign(evidence, { compared: fingerprints.size, added, missing, unparsed });
+      review ||= Boolean(added || missing || unparsed);
+    }
+    return outcome(id, review ? 'review' : 'completed', review ? 'Medium' : 'Informational', evidence);
   }
-  const snapshot = await Promise.all(fixedInputs[id].map((path) => io.read(path)));
+  const snapshot = await Promise.all(fixedInputs[id].map((path) => io.read(path, signal)));
   if (id === 'accounts') {
     const entries = snapshot[0].split('\n').filter((line) => line.length > 0);
     if (!entries.length || entries.some((line) => line.split(':').length !== 7)) return outcome(id, 'unavailable', 'Unknown', {});
@@ -81,29 +107,42 @@ async function inspect(id, io) {
   return outcome(id, 'completed', 'Informational', { oneMinuteLoad: loadAverage, uptimeSeconds: Math.floor(uptimeSeconds) });
 }
 
-async function boundedCheck(id, io) {
+async function boundedCheck(id, io, outerSignal, baseline) {
+  const deadline = new AbortController();
+  const effective = outerSignal ? AbortSignal.any([deadline.signal, outerSignal]) : deadline.signal;
   let timer;
+  let abort;
   try {
-    const inspection = inspect(id, io);
-    const timeout = new Promise((resolve) => {
-      timer = setTimeout(() => resolve(outcome(id, 'timed-out', 'Unknown', {})), TIMEOUT_MS);
+    effective.throwIfAborted();
+    const cancellation = new Promise((resolve) => {
+      abort = () => resolve(outcome(id, outerSignal?.aborted ? 'canceled' : 'timed-out', 'Unknown', {}));
+      effective.addEventListener('abort', abort, { once: true });
+      timer = setTimeout(() => deadline.abort(), TIMEOUT_MS);
     });
-    return await Promise.race([inspection, timeout]);
+    return await Promise.race([cancellation, inspect(id, io, effective, baseline)]);
   } catch (error) {
-    const status = error?.code === 'EACCES' || error?.code === 'EPERM' ? 'denied' : 'unavailable';
+    const status = effective.aborted ? (outerSignal?.aborted ? 'canceled' : 'timed-out')
+      : error?.code === 'EACCES' || error?.code === 'EPERM' ? 'denied' : 'unavailable';
     return outcome(id, status, 'Unknown', {});
   } finally {
     if (timer !== undefined) clearTimeout(timer);
+    if (abort) effective.removeEventListener('abort', abort);
   }
 }
 
-export async function runLocalDiagnostics({ preset, authorized, io = localInputs }) {
+export const localPresetIds = Object.freeze([...runPreset.keys()]);
+
+export async function runLocalDiagnostics({ preset, authorized, io = localInputs, signal, baseline: configuredBaseline }) {
   if (authorized !== true) throw new Error('Local scope authorization required.');
   if (!runPreset.has(preset)) throw new Error('Operation is not available in this local runner.');
+  const baseline = validateBaseline(preset, configuredBaseline);
   const startedAtMs = Date.now();
   const validatedIds = runPreset.get(preset);
   const checks = [];
-  for (const id of validatedIds) checks.push(await boundedCheck(id, io));
+  for (const id of validatedIds) {
+    checks.push(await boundedCheck(id, io, signal, baseline));
+    if (signal?.aborted) break;
+  }
   return {
     schemaVersion: 1, scope: 'authorized-local-host', preset,
     startedAt: new Date(startedAtMs).toISOString(), durationMs: Date.now() - startedAtMs, checks,

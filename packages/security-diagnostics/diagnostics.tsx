@@ -6,7 +6,7 @@ import { NxCard, StatusBadge } from '../ui/primitives';
 type Locale = 'en' | 'ar';
 type ConnectedMode = 'local' | 'agent';
 type Mode = 'demo' | 'manual' | ConnectedMode;
-type ResultStatus = 'completed' | 'review' | 'denied' | 'unavailable' | 'timed-out';
+type ResultStatus = 'completed' | 'review' | 'denied' | 'unavailable' | 'timed-out' | 'canceled';
 type Severity = 'Critical' | 'High' | 'Medium' | 'Low' | 'Informational' | 'Unknown';
 type Report = {
   scope: ConnectedMode | 'demo';
@@ -16,6 +16,7 @@ type Report = {
     status: ResultStatus;
     severity: Severity;
     confidence: 'bounded' | 'unknown';
+    evidence?: Readonly<Record<string, unknown>>;
   }[];
 };
 
@@ -35,7 +36,7 @@ const words = {
     executionError: 'Diagnostics could not be completed.', results: 'Results', scope: 'Scope',
     duration: 'Duration', success: 'Completed', review: 'Needs review', inaccessible: 'Unavailable or denied',
     confidence: 'Confidence', bounded: 'Bounded evidence', unknown: 'Unknown',
-    status: { completed: 'Completed', review: 'Needs review', denied: 'Denied', unavailable: 'Unavailable', 'timed-out': 'Timed out' },
+    status: { completed: 'Completed', review: 'Needs review', denied: 'Denied', unavailable: 'Unavailable', 'timed-out': 'Timed out', canceled: 'Canceled' },
     severity: { Critical: 'Critical', High: 'High', Medium: 'Medium', Low: 'Low', Informational: 'Informational', Unknown: 'Unknown' },
     reviewLimit: 'A completed check describes the evidence it could read. It does not establish that a host is free of compromise.',
     permissions: 'Permissions', user: 'Local user', owner: 'Current account owner', risk: 'Risk', low: 'Low',
@@ -50,13 +51,44 @@ const words = {
     executionError: 'تعذر إكمال الفحص.', results: 'النتائج', scope: 'النطاق',
     duration: 'المدة', success: 'مكتملة', review: 'تتطلب مراجعة', inaccessible: 'متعذرة أو مرفوضة',
     confidence: 'مستوى الثقة', bounded: 'أدلة محدودة', unknown: 'غير معروف',
-    status: { completed: 'مكتمل', review: 'يتطلب مراجعة', denied: 'مرفوض', unavailable: 'غير متاح', 'timed-out': 'انتهت المهلة' },
+    status: { completed: 'مكتمل', review: 'يتطلب مراجعة', denied: 'مرفوض', unavailable: 'غير متاح', 'timed-out': 'انتهت المهلة', canceled: 'أُلغي' },
     severity: { Critical: 'حرج', High: 'عالٍ', Medium: 'متوسط', Low: 'منخفض', Informational: 'معلوماتي', Unknown: 'غير معروف' },
     reviewLimit: 'يصف الفحص المكتمل الأدلة التي أمكن قراءتها. اكتماله لا يثبت خلو الجهاز من الاختراق.',
     permissions: 'الصلاحيات', user: 'مستخدم محلي', owner: 'مالك الحساب الحالي', risk: 'المخاطر', low: 'منخفض',
     readOnly: 'للقراءة فقط', unsupported: 'نوع الفحص غير متاح في هذا الوضع.',
   },
 };
+
+const reportLabels = {
+  directoriesWritableByOthers: { en: 'Directory writable by others', ar: 'المجلد قابل للكتابة من الآخرين' },
+  keyFileWritableByOthers: { en: 'Key file writable by others', ar: 'ملف المفاتيح قابل للكتابة من الآخرين' },
+  uidZeroCount: { en: 'UID-zero accounts', ar: 'الحسابات ذات المعرّف الصفري' },
+  tcpListenerCount: { en: 'TCP listeners', ar: 'مستمعو TCP' },
+  oneMinuteLoad: { en: 'One-minute load', ar: 'الحمل خلال دقيقة' },
+  uptimeSeconds: { en: 'Uptime in seconds', ar: 'مدة التشغيل بالثواني' },
+  compared: { en: 'Compared', ar: 'عدد العناصر المقارنة' },
+  added: { en: 'New identifiers', ar: 'معرّفات جديدة' },
+  missing: { en: 'Missing identifiers', ar: 'معرّفات مفقودة' },
+  unparsed: { en: 'Unparsed entries', ar: 'مدخلات تعذر تفسيرها' },
+  changed: { en: 'Changed artifacts', ar: 'عناصر تغيّرت' },
+  unavailable: { en: 'Unavailable artifacts', ar: 'عناصر غير متاحة' },
+  executableAnonymous: { en: 'Anonymous executable mappings', ar: 'خرائط مجهولة قابلة للتنفيذ' },
+  executableDeleted: { en: 'Deleted executable mappings', ar: 'خرائط قابلة للتنفيذ لملفات محذوفة' },
+};
+const relatedPreset: Readonly<Record<string, string>> = {
+  'ssh-baseline': 'ssh', 'persistence-baseline': 'persistence', 'memory-indicators': 'memory',
+};
+
+function Evidence({ evidence, locale }: { evidence: Readonly<Record<string, unknown>>; locale: Locale }) {
+  const items = Object.entries(reportLabels).flatMap(([key, label]) => {
+    const value = evidence[key];
+    if (typeof value === 'number' && Number.isFinite(value)) return [[label[locale], new Intl.NumberFormat(locale).format(value)]];
+    if (typeof value === 'boolean') return [[label[locale], locale === 'ar' ? (value ? 'نعم' : 'لا') : (value ? 'Yes' : 'No')]];
+    return [];
+  });
+  if (!items.length) return null;
+  return <dl className="diagnostic-evidence">{items.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
+}
 
 const modes: Mode[] = ['demo', 'manual', 'local', 'agent'];
 
@@ -174,8 +206,9 @@ export function SecurityDiagnostics({ locale, adapters = [] }: {
       <p>{t.scope} · {t[report.scope]} · {t.duration} · {number.format(report.durationMs)}</p>
       <p>{t.success} {report.checks.filter((check) => check.status === 'completed').length} · {t.review} {report.checks.filter((check) => check.status === 'review').length} · {t.inaccessible} {report.checks.filter((check) => !['completed', 'review'].includes(check.status)).length}</p>
       <ul className="diagnostic-results">{report.checks.map((check, index) => <li key={`${check.id}-${index}`}>
-        <strong>{catalog.presets.find((item) => item.id === check.id)?.[locale] ?? t.unknown}</strong>
+        <strong>{catalog.presets.find((item) => item.id === (relatedPreset[check.id] ?? check.id))?.[locale] ?? t.unknown}</strong>
         <span>{t.status[check.status] ?? t.unknown} · {t.severity[check.severity] ?? t.unknown} · {t.confidence} {t[check.confidence] ?? t.unknown}</span>
+        {check.evidence && <Evidence evidence={check.evidence} locale={locale} />}
       </li>)}</ul>
       <p className="description">{t.reviewLimit}</p>
     </NxCard>}

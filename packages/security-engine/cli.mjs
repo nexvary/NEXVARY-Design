@@ -1,13 +1,15 @@
-import { runLocalDiagnostics } from './engine.mjs';
+import { localInputs, localPresetIds, runLocalDiagnostics } from './engine.mjs';
 
 try {
-  const [authorization, preset, ...extra] = process.argv.slice(2);
-  if (process.platform !== 'linux' || authorization !== '--authorized-local' || !preset || extra.length) {
-    throw new Error('Usage on an authorized Linux host: node packages/security-engine/cli.mjs --authorized-local <quick|accounts|runtime|network|ssh>');
+  const [authorization, preset, baselinePath, ...extra] = process.argv.slice(2);
+  if (process.platform !== 'linux' || authorization !== '--authorized-local' || !localPresetIds.includes(preset)
+    || extra.length || (preset.endsWith('-baseline') !== Boolean(baselinePath))) {
+    throw new Error('Usage on an authorized Linux host: node packages/security-engine/cli.mjs --authorized-local <preset> [approved-baseline.json]');
   }
-  const report = await runLocalDiagnostics({ preset, authorized: true });
+  const baseline = baselinePath ? JSON.parse(await localInputs.read(baselinePath)) : undefined;
+  const report = await runLocalDiagnostics({ preset, authorized: true, baseline });
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
-} catch (error) {
-  process.stderr.write(`${error.message}\n`);
+} catch {
+  process.stderr.write('The requested local inspection or its approved configuration is unavailable.\n');
   process.exitCode = 1;
 }

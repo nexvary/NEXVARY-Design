@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test:browser": "playwright test",
     "preview": "vite preview --host 0.0.0.0",
-    "test:engine": "node --test tests/security-engine.node.mjs",
+    "test:engine": "node --test tests/security-engine.node.mjs tests/security-baselines.node.mjs tests/security-agent.node.mjs",
     "check:translations": "node scripts/check-translations.mjs",
     "build:packages": "node scripts/build-packages.mjs",
     "verify:consumers": "node scripts/verify-consumers.mjs",
