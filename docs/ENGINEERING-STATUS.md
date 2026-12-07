@@ -20,3 +20,5 @@ P05 adds a [chart and metric preview](CHARTS.md) with explicit provenance labels
 P06 adds optional [identity and access UI contracts](AUTH-INTERFACES.md) backed by synthetic adapter tests. Product-side enrollment, WebAuthn ceremonies, antiforgery and authorization require independent integration verification.
 
 P07 registers [34 administrative templates](ADMIN-TEMPLATES.md) with synthetic scenarios. Product mutations and criterion-specific business journey tests remain open.
+
+P08 adds a [unified update center](UPDATE-CENTER.md) with local mock progress and confirmation paths. Central package verification, compatibility enforcement and live product rollout remain release-service and packaging work.
