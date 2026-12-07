@@ -7,3 +7,4 @@ test-results/
 examples/*/vendor/
 examples/*/composer-cache/
 examples/*/public/build/
+package-artifacts/

@@ -1,0 +1,78 @@
+name: Engineering verification
+
+on:
+  push:
+    branches: ["engineering/**", "main"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: engineering-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    container: mcr.microsoft.com/playwright@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run check:translations
+      - run: npm run build
+      - run: npm run check:budgets
+      - run: npm run test:engine
+      - run: npm run check:licenses
+      - run: npm audit --audit-level=high
+      - name: Scan destination history
+        shell: bash
+        run: |
+          scan_dir="$(mktemp -d)"
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz -o "$scan_dir/gitleaks.tar.gz"
+          printf '%s  %s\n' a65b5253807a68ac0cafa4414031fd740aeb55f54fb7e55f386acb52e6a840eb "$scan_dir/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$scan_dir/gitleaks.tar.gz" -C "$scan_dir" gitleaks
+          "$scan_dir/gitleaks" git --log-opts='--all' --redact=100 --no-banner .
+      - name: Browser matrix
+        run: npm run test:browser -- --workers=3
+        env:
+          NX_BROWSER_MATRIX: "1"
+      - name: Visual baselines
+        run: npm run test:browser -- --project=chromium --output=test-results/visual tests/visual.spec.ts
+        env:
+          NX_VISUAL: "1"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: failure()
+        with:
+          name: nexvary-test-results-${{ github.sha }}
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+      - run: npm run build:packages
+      - run: npm run verify:consumers
+      - run: npm run build:candidate
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: nexvary-candidate-${{ github.sha }}
+          path: package-artifacts/
+          if-no-files-found: error
+
+  laravel-protocol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - name: Verify isolated Laravel/Inertia response
+        shell: bash
+        run: |
+          example="$PWD/examples/laravel-inertia"
+          image='composer@sha256:b09bccd91a78fe8a9ab4b33d707b862e8fe54fec17782e32683ad2a69c46867d'
+          docker run --rm -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer -v "$example:/app" -w /app "$image" install --no-interaction --no-scripts --prefer-dist
+          docker run --rm -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer -v "$example:/app" -w /app "$image" audit --locked
+          docker run --rm --network none -u "$(id -u):$(id -g)" -v "$example:/app" -w /app --entrypoint php "$image" verify.php
