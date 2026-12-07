@@ -10,6 +10,7 @@ import { UpdateCenter, type UpdateReport } from '../../../packages/admin-updates
 import { AdminTemplate } from '../../../packages/admin/templates/template';
 import { SecurityDiagnostics } from '../../../packages/security-diagnostics/diagnostics';
 import diagnosticsCatalog from '../../../packages/security-diagnostics/catalog.json';
+import { ChartEvidence } from './chart-evidence';
 import { DeveloperAbout } from '../../../packages/identity/developer-about';
 import '../../../packages/tokens/theme.css';
 import '../../../packages/ui/components.css';
@@ -49,6 +50,7 @@ function Fixture() {
   const twoSteps = [{ id: 'find', label: 'Find record' }, { id: 'review', label: 'Review record' }];
 
   switch (params.get('fixture')) {
+    case 'charts': return <ChartEvidence />;
     case 'api-key-metadata': {
       const facts = { scope: 'reports:read', expiresAt: '2026-01-03T10:42:00.000Z', rawKey: 'synthetic-raw-material' };
       return <AdminTemplate template="api-keys" locale="en" service={{ mode: 'service', scopeKey: 'test-scope',

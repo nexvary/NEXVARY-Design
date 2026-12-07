@@ -359,3 +359,91 @@ test('API key listings render only explicit metadata and leave storage free of k
     session: Object.values(sessionStorage) }));
   expect(JSON.stringify(result)).not.toContain('synthetic-raw-material');
 });
+
+
+test('chart scales, category labels and diverging stack totals match the configured data', async ({ page }) => {
+  await page.goto(fixture('charts'));
+  const select = page.getByRole('combobox', { name: 'Fixture chart' });
+  const card = page.locator('.nx-chart-card');
+  const chart = card.locator('.nx-chart-canvas');
+  const area = chart.locator('.recharts-area-area');
+  await expect(area).toBeVisible();
+  const baseline = await area.getAttribute('d');
+  await expect(chart.locator('.recharts-yAxis-tick-labels')).toContainText('0');
+  await page.getByRole('checkbox', { name: 'Use series minimum' }).check();
+  await expect(area).not.toHaveAttribute('d', baseline!);
+  const minimumLabels = chart.locator('.recharts-yAxis-tick-labels .recharts-cartesian-axis-tick-value');
+  await expect(minimumLabels.first()).toHaveText('10');
+
+  await select.selectOption('bar');
+  await expect(chart.locator('.recharts-xAxis-tick-labels')).toContainText('Category 1');
+  const summary = card.getByText('View chart data', { exact: true });
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  await expect(card.getByRole('rowheader', { name: 'Category 24' })).toBeVisible();
+
+  await select.selectOption('stacked');
+  await expect(chart.locator('.recharts-bar').first()).toBeVisible();
+  await expect(card.getByRole('columnheader', { name: 'Total', exact: true })).toBeVisible();
+  await expect(card.getByRole('row').filter({ hasText: 'North' }).getByRole('cell').last()).toHaveText('40');
+  await expect(card.getByRole('row').filter({ hasText: 'South' }).getByRole('cell').last()).toHaveText('5');
+  await expect(card.getByRole('row').filter({ hasText: 'East' }).getByRole('cell').last()).toHaveText('Unavailable');
+
+  await select.selectOption('radar');
+  await expect(chart.locator('.recharts-polar-radius-axis')).toContainText('60');
+  await expect(chart.locator('.recharts-polar-angle-axis')).toContainText('North');
+  await expect(card.getByRole('row').filter({ hasText: 'North' }).getByRole('cell').first()).toHaveText('30');
+
+  await select.selectOption('scatter');
+  await expect(chart.locator('.recharts-xAxis-tick-labels')).toContainText('4,000');
+  await expect(chart.locator('.recharts-yAxis-tick-labels')).toContainText('40');
+  await expect(chart.locator('.recharts-scatter-symbol')).toHaveCount(2);
+  await expect(card.getByRole('row').filter({ hasText: 'South' }).getByRole('cell').last()).toHaveText('2,000');
+});
+
+test('chart legends expose proportions, donut total and heatmap strength in text', async ({ page }) => {
+  await page.goto(fixture('charts'));
+  const select = page.getByRole('combobox', { name: 'Fixture chart' });
+  const card = page.locator('.nx-chart-card');
+  await select.selectOption('pie');
+  const key = card.getByRole('list', { name: 'Category' });
+  await expect(key.getByRole('listitem')).toHaveText(['North · 50%', 'South · 16.7%', 'East · 33.3%']);
+  await expect(card.getByText(/Total.*60/)).toBeVisible();
+  await card.getByText('View chart data', { exact: true }).click();
+  await expect(card.getByRole('columnheader', { name: 'Share of total' })).toBeVisible();
+  await expect(card.getByRole('row').filter({ hasText: 'West' }).getByRole('cell').last()).toHaveText('Unavailable');
+
+  await select.selectOption('donut');
+  await expect(card.locator('.nx-donut-plot').getByText(/Total.*60/)).toBeVisible();
+  await expect(card.locator('.nx-donut-total')).not.toHaveAttribute('aria-hidden', 'true');
+
+  await select.selectOption('heatmap');
+  await expect(card.getByRole('list', { name: 'Intensity key' })).toContainText('High · 67%–100%');
+  await expect(card.getByRole('columnheader', { name: 'Intensity' })).toBeVisible();
+  await expect(card.getByRole('row').filter({ hasText: 'East' }).getByRole('cell').last()).toHaveText('67%');
+  await expect(card.getByRole('row').filter({ hasText: 'West' }).getByRole('cell').last()).toHaveText('Unavailable');
+});
+
+test('live charts reject older readings and show stale state by time and forced colors', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-01T10:00:00.000Z') });
+  await page.clock.pauseAt(new Date('2026-01-01T10:00:00.000Z'));
+  await page.goto(fixture('charts'));
+  await page.emulateMedia({ forcedColors: 'active' });
+  const card = page.locator('.nx-chart-card');
+  const compare = page.locator('.metric-card');
+  await expect(compare).toContainText('Comparison +10 · Prior value 20');
+  await page.getByRole('checkbox', { name: 'Missing prior' }).check();
+  await expect(compare).toContainText('Comparison Unavailable · Prior value Unavailable');
+  await expect(card.getByText('Stale data', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Receive newer snapshot' }).click();
+  await expect(card.getByText('Current source')).toBeVisible();
+  await expect(card.locator('time')).toHaveAttribute('datetime', '2026-01-01T10:00:00.800Z');
+  await page.getByRole('button', { name: 'Receive older snapshot' }).click();
+  await expect(card.getByText('Late old source')).toHaveCount(0);
+  await page.clock.fastForward(1799);
+  await expect(card.getByText('Stale data', { exact: true })).toHaveCount(0);
+  await page.clock.fastForward(2);
+  await expect(card.getByText('Stale data', { exact: true })).toBeVisible();
+  await card.getByText('View chart data', { exact: true }).click();
+  await expect(card.getByRole('cell', { name: '42', exact: true })).toBeVisible();
+});

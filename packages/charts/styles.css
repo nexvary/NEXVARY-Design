@@ -9,3 +9,7 @@
 .nx-heatmap-cell bdi { font-size: var(--nx-text-xs); }
 .nx-gauge { display: grid; gap: var(--nx-space-2); max-inline-size: 400px; }
 .nx-gauge meter { inline-size: 100%; block-size: 25px; }
+.nx-donut-plot { position: relative; }
+.nx-donut-total { position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; margin: 0; text-align: center; }
+.nx-donut-total strong { display: block; font-variant-numeric: tabular-nums; }
+.nx-chart-key { display: flex; flex-wrap: wrap; gap: var(--nx-space-2) var(--nx-space-4); margin: 0; padding-inline-start: var(--nx-space-4); }
