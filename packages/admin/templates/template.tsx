@@ -1,3 +1,4 @@
+import { Icon } from '@nexvary/icons';
 import { useEffect, useRef, useState } from 'react';
 import { dateFormat, normalizeSearch } from '@nexvary/i18n';
 import { Alert, Button, ConfirmAction, EmptyState, ErrorState, LoadingState, NxCard, SearchBox, StatusBadge } from '@nexvary/ui';
@@ -140,7 +141,7 @@ function LoadedTemplate({ template, locale, service }: { template: TemplateId; l
   const timestamp = state.state === 'ready' && state.result.updatedAt ? new Date(state.result.updatedAt) : undefined;
 
   return <NxCard className="nx-template-card">
-    <div className="nx-chart-header"><h2>{title}</h2>{service.mode === 'example' && <StatusBadge>{text.sample}</StatusBadge>}</div>
+    <div className="nx-chart-header"><h2><Icon name={definition.icon} size={20} /> {title}</h2>{service.mode === 'example' && <StatusBadge>{text.sample}</StatusBadge>}</div>
     {state.state === 'ready' && state.result.sourceLabel && <p className="description">{text.source} <bdi>{state.result.sourceLabel}</bdi>
       {timestamp && Number.isFinite(timestamp.valueOf()) && <> · <time dateTime={timestamp.toISOString()}>
         {dateFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(timestamp)}

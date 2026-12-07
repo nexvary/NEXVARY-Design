@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Maximize, Minimize } from 'lucide-react';
+import { Icon } from '@nexvary/icons';
 
 export function FullscreenButton({ enter, exit, unavailable }: { enter: string; exit: string; unavailable: string }) {
   const [enabled, setEnabled] = useState<boolean>();
@@ -27,7 +27,7 @@ export function FullscreenButton({ enter, exit, unavailable }: { enter: string; 
 
   return <>
     <button type="button" className="icon-button" disabled={enabled !== true} onClick={() => void toggle()}>
-      {active ? <Minimize aria-hidden="true" size={17} /> : <Maximize aria-hidden="true" size={17} />}
+      {active ? <Icon name="minimize" size={17} /> : <Icon name="maximize" size={17} />}
       {active ? exit : enter}
     </button>
     {(enabled === false || refused) && <p role="status">{unavailable}</p>}

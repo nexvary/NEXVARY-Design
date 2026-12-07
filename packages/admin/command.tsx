@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
-import { Search, X } from 'lucide-react';
+import { Icon } from '@nexvary/icons';
 import { normalizeSearch } from '@nexvary/i18n';
 import { flattenNavigation, type AdminGroup } from './navigation';
 
@@ -76,20 +76,20 @@ export function AdminCommand({ groups, labels, onNavigate }: {
 
   return <>
     <button ref={trigger} type="button" className="command-trigger icon-button" aria-label={labels.open}
-      aria-haspopup="dialog" onClick={open}><Search size={17} aria-hidden="true" /><span>{labels.open}</span></button>
+      aria-haspopup="dialog" onClick={open}><Icon name="search" size={17} /><span>{labels.open}</span></button>
     <dialog ref={dialog} className="command-dialog" aria-label={labels.open} onKeyDown={keyboard} onCancel={(event) => {
       event.preventDefault();
       dismiss();
     }}>
       <div className="command-heading">
         <label className="search-field">
-          <Search size={18} aria-hidden="true" />
+          <Icon name="search" size={18} />
           <span className="sr-only">{labels.query}</span>
           <input ref={search} type="search" value={query} placeholder={labels.query}
             onChange={(event) => setQuery(event.target.value)} />
         </label>
         <button type="button" className="icon-button" aria-label={labels.close} onClick={dismiss}>
-          <X aria-hidden="true" size={18} />
+          <Icon name="close" size={18} />
         </button>
       </div>
       {visible.length ? <ul className="nav-items command-results">{visible.map((link) => <li key={link.id}>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Activity, Copy, ShieldCheck } from 'lucide-react';
+import { Icon, type IconName } from '@nexvary/icons';
 import catalog from './catalog.json';
 import { NxCard, StatusBadge } from '../ui/primitives';
 
@@ -122,6 +122,13 @@ function Evidence({ evidence, locale }: { evidence: Readonly<Record<string, unkn
   return <dl className="diagnostic-evidence">{items.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
 }
 
+const diagnosticIcons: Readonly<Partial<Record<string, IconName>>> = {
+  'system-health': 'pulse', 'ssh-baseline': 'terminal', 'privilege-review': 'roles', 'file-permissions': 'folder',
+  'runtime-baseline': 'clock', 'memory-indicators': 'memory', 'persistence-baseline': 'history', 'service-inventory': 'service',
+  'network-baseline': 'network', 'firewall-posture': 'firewall', 'tls-posture': 'certificate', 'software-integrity': 'integrity',
+  accounts: 'users', ssh: 'key', network: 'network', runtime: 'clock', quick: 'shield',
+};
+
 const modes: Mode[] = ['demo', 'manual', 'local', 'agent'];
 
 const illustration: DiagnosticsReport = {
@@ -204,7 +211,7 @@ export function SecurityDiagnostics({ locale, adapters = [] }: {
       </div>
       {mode !== 'manual' && <>
         <p className="description">{mode === 'demo' ? t.synthetic : adapter ? t.connected : t.disconnected}</p>
-        <label className="diagnostic-select">{t.preset}
+        <label className="diagnostic-select"><span><Icon name={diagnosticIcons[preset] ?? 'shield'} size={16} /> {t.preset}</span>
           <select value={preset} disabled={pending} onChange={(event) => { clear(); setPreset(event.target.value); }}>
             {catalog.presets.map((item) => <option key={item.id} value={item.id}>{item[locale]}</option>)}
             {catalog.categories.filter((item) => adapter?.authorizedPresetIds.includes(item.id))
@@ -214,7 +221,7 @@ export function SecurityDiagnostics({ locale, adapters = [] }: {
         {!permitted && <p className="description">{t.unsupported}</p>}
         <div className="diagnostic-modes">
           <button type="button" className="primary-button" disabled={!permitted || pending} onClick={() => void run()}>
-            <Activity size={18} aria-hidden="true" />{t.run}
+            <Icon name="pulse" size={18} />{t.run}
           </button>
           {pending && <button type="button" className="icon-button" onClick={() => { clear(); setFeedback(t.canceled); }}>{t.cancel}</button>}
         </div>
@@ -228,20 +235,20 @@ export function SecurityDiagnostics({ locale, adapters = [] }: {
         <p><bdi>{command.systems}</bdi> · {t.permissions} · {command.permission === 'owner' ? t.owner : t.user}</p>
         <p>{t.risk} · {t.low} · {t.readOnly}</p>
         <pre dir="ltr"><code>{command.command}</code></pre>
-        <button type="button" className="icon-button" onClick={() => void copy(command.command)}><Copy size={16} aria-hidden="true" />{t.copy}</button>
+        <button type="button" className="icon-button" onClick={() => void copy(command.command)}><Icon name="copy" size={16} />{t.copy}</button>
         <p>{command.result[locale]}</p>
         <p className="description">{command.limits[locale]}</p>
       </NxCard>)}
     </div>}
     {report && <NxCard className="diagnostic-card">
-      <div className="diagnostic-summary"><ShieldCheck aria-hidden="true" size={18} /><h2>{t.results}</h2>
+      <div className="diagnostic-summary"><Icon name="shield" size={18} /><h2>{t.results}</h2>
         <StatusBadge>{report.scope === 'demo' ? t.synthetic : t[report.scope]}</StatusBadge>
         {report.freshness === 'stale' && <StatusBadge tone="attention">{t.stale}</StatusBadge>}
       </div>
       <p>{t.scope} · {t[report.scope]} · {t.duration} · {number.format(report.durationMs)}</p>
       <p>{t.success} {report.checks.filter((check) => check.status === 'completed').length} · {t.review} {report.checks.filter((check) => check.status === 'review').length} · {t.inaccessible} {report.checks.filter((check) => !['completed', 'review'].includes(check.status)).length}</p>
       <ul className="diagnostic-results">{report.checks.map((check, index) => <li key={`${check.id}-${index}`}>
-        <strong>{[...catalog.categories, ...catalog.presets].find((item) => item.id === check.id)?.[locale] ?? t.unknown}</strong>
+        <strong><Icon name={diagnosticIcons[check.id] ?? 'shield'} size={16} /> {[...catalog.categories, ...catalog.presets].find((item) => item.id === check.id)?.[locale] ?? t.unknown}</strong>
         <span>{t.status[check.status] ?? t.unknown} · {t.severity[check.severity] ?? t.unknown} · {t.confidence} {t[check.confidence] ?? t.unknown}</span>
         {check.evidence && <Evidence evidence={check.evidence} locale={locale} />}
       </li>)}</ul>

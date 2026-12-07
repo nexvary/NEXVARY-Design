@@ -1,5 +1,5 @@
 import { useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
-import { ChevronRight, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { Icon } from '@nexvary/icons';
 import { AdminCommand, type CommandLabels } from './command';
 import { AdminNav, allowedNavigation, type AdminGroup } from './navigation';
 
@@ -44,7 +44,6 @@ export function AdminShell(props: ShellProps) {
     navigationLabel, permissions = noPermissions, skipLabel, title } = props;
   const allowed = allowedNavigation(groups, permissions);
   const collapsed = collapsible?.collapsed ?? false;
-  const SidebarIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
   function navigate(id: string) {
     drawer.current?.close();
@@ -96,7 +95,7 @@ export function AdminShell(props: ShellProps) {
       <div className="drawer-heading">
         {brand}
         <button ref={drawerDismiss} type="button" className="icon-button" aria-label={closeLabel} onClick={() => drawer.current?.close()}>
-          <X aria-hidden="true" size={18} />
+          <Icon name="close" size={18} />
         </button>
       </div>
       {nav()}
@@ -110,10 +109,10 @@ export function AdminShell(props: ShellProps) {
               drawer.current?.showModal();
               drawerDismiss.current?.focus();
             }}>
-            <Menu aria-hidden="true" size={18} />
+            <Icon name="menu" size={18} />
           </button>
           {collapsible && <button type="button" className="icon-button desktop-toggle" aria-label={collapsible.label}
-            aria-pressed={collapsed} onClick={collapsible.toggle}><SidebarIcon aria-hidden="true" size={18} /></button>}
+            aria-pressed={collapsed} onClick={collapsible.toggle}><Icon name={collapsed ? 'panel-open' : 'panel-close'} size={18} directional /></button>}
           <span>{title}</span>
           {organization && <span className="admin-organization">{organization}</span>}
         </div>
@@ -129,7 +128,7 @@ export function AdminShell(props: ShellProps) {
             {breadcrumbs.items.map((item, index) => {
               const current = index === breadcrumbs.items.length - 1;
               return <li key={index}>
-                {index > 0 && <ChevronRight aria-hidden="true" size={14} className="admin-breadcrumb-arrow" />}
+                {index > 0 && <Icon name="chevron-right" size={14} className="admin-breadcrumb-arrow" />}
                 {current ? <span aria-current="page"><bdi>{item.label}</bdi></span> : item.href ?
                   <a href={item.href} onClick={(event) => {
                     if (item.destination && event.button === 0 && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {

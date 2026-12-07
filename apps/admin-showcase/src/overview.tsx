@@ -1,6 +1,5 @@
 import { useId, useState } from 'react';
-import { ArrowUpRight, ShieldCheck, TriangleAlert } from 'lucide-react';
-import { AdminIcon } from '../../../packages/icons/admin-icon';
+import { AdminIcon, Icon } from '@nexvary/icons';
 import { MetricTile, NxCard, StatusBadge } from '../../../packages/ui/primitives';
 import { l, pages, type Locale } from './catalog';
 
@@ -46,8 +45,8 @@ export function Overview({ locale }: { locale: Locale }) {
     <section className="metrics-grid" aria-label={t(text.activity)}>
       <MetricTile label={t(text.signIns)} value={number.format(1284)} detail={t(text.tracked)} icon={<AdminIcon name="identity" />} />
       <MetricTile label={t(text.sessions)} value={number.format(24)} detail={t(text.current)} icon={<AdminIcon name="sessions" />} />
-      <MetricTile label={t(text.protection)} value={new Intl.NumberFormat(locale, { style: 'percent' }).format(.94)} detail={t(text.enrolled)} icon={<ShieldCheck size={18} aria-hidden="true" />} />
-      <MetricTile label={t(text.pending)} value={number.format(3)} detail={t(text.review)} icon={<TriangleAlert size={18} aria-hidden="true" />} />
+      <MetricTile label={t(text.protection)} value={new Intl.NumberFormat(locale, { style: 'percent' }).format(.94)} detail={t(text.enrolled)} icon={<Icon name="shield" size={18} />} />
+      <MetricTile label={t(text.pending)} value={number.format(3)} detail={t(text.review)} icon={<Icon name="warning" size={18} />} />
     </section>
     <div className="overview-grid">
       <NxCard className="trend-card">
@@ -83,16 +82,16 @@ export function Overview({ locale }: { locale: Locale }) {
         </details>
       </NxCard>
       <NxCard className="posture-card">
-        <div className="card-heading"><div><h2>{t(text.controls)}</h2><p>{t(pages.identity.title)}</p></div><ShieldCheck aria-hidden="true" size={22} /></div>
+        <div className="card-heading"><div><h2>{t(text.controls)}</h2><p>{t(pages.identity.title)}</p></div><Icon name="shield" size={22} /></div>
         <ul className="posture-list">{pages.identity.rows.map((item) => <li key={item.name.en}>
           <div><strong>{t(item.name)}</strong><small>{t(item.detail)}</small></div>
           <StatusBadge tone={item.tone}>{t(item.status)}</StatusBadge>
         </li>)}</ul>
-        <a className="text-link" href="#identity">{t(text.details)}<ArrowUpRight aria-hidden="true" size={16} /></a>
+        <a className="text-link" href="#identity">{t(text.details)}<Icon name="external-link" size={16} /></a>
       </NxCard>
     </div>
     <NxCard className="audit-card">
-      <div className="card-heading"><h2>{t(text.audit)}</h2><a className="text-link" href="#audit">{t(text.allEvents)}<ArrowUpRight aria-hidden="true" size={16} /></a></div>
+      <div className="card-heading"><h2>{t(text.audit)}</h2><a className="text-link" href="#audit">{t(text.allEvents)}<Icon name="external-link" size={16} /></a></div>
       <ul className="audit-list">{pages.audit.rows.map((item) => <li key={item.name.en}>
         <span className="metric-icon"><AdminIcon name="audit" size={17} /></span>
         <div><strong>{t(item.name)}</strong><small><bdi>{t(item.detail)}</bdi></small></div>

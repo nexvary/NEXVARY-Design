@@ -1,3 +1,4 @@
+import { Icon } from '@nexvary/icons';
 import { useId, useState, type ReactNode } from 'react';
 import { Avatar as RadixAvatar } from 'radix-ui';
 import { Button } from './fields';
@@ -150,7 +151,7 @@ export function CopyButton({ value, copy, success, failure, disabled }: {
     }
   }
   return <div className="nx-action-row">
-    <Button disabled={disabled} onClick={() => void write()}>{copy}</Button>
+    <Button disabled={disabled} onClick={() => void write()}><Icon name="copy" size={16} /> {copy}</Button>
     <span role="status">{status}</span>
   </div>;
 }

@@ -80,6 +80,7 @@ jobs:
             playwright-report/
           if-no-files-found: ignore
       - run: npm run build:packages
+      - run: python3 scripts/audit-static-assets.py --packaged-icons
       - run: npm run verify:consumers
       - run: npm run verify:updates
       - run: npm run build:candidate

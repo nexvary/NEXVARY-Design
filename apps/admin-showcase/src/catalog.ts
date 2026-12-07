@@ -1,4 +1,4 @@
-import type { AdminIconName } from '../../../packages/icons/admin-icon';
+import type { AdminIconName } from '@nexvary/icons';
 import { developerLabel } from '../../../packages/identity/company';
 import type { Tone } from '../../../packages/ui/primitives';
 

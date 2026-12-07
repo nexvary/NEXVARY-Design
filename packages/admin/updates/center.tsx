@@ -1,3 +1,4 @@
+import { Icon, type IconName } from '@nexvary/icons';
 import { useEffect, useRef, useState } from 'react';
 import { Button, ConfirmAction, NxCard, Progress, StatusBadge } from '@nexvary/ui';
 
@@ -55,6 +56,8 @@ const ar: Record<keyof typeof en, string> = {
 };
 
 const failureCodes: readonly UpdateFailure[] = ['transport', 'integrity', 'storage', 'permission'];
+const stepIcons = { download: 'download', verification: 'certificate', backup: 'backup',
+  installation: 'package', health: 'pulse', rollback: 'restore' } as const satisfies Record<UpdateStep, IconName>;
 const stepIds: UpdateStep[] = ['download', 'verification', 'backup', 'installation', 'health', 'rollback'];
 
 export function UpdateCenter({ locale, initial, source }: { locale: UpdateLocale; initial: UpdateReport; source?: UpdateSource }) {
@@ -132,7 +135,7 @@ export function UpdateCenter({ locale, initial, source }: { locale: UpdateLocale
 
   return <div className="nx-update-center">
     <NxCard className="nx-template-card">
-      <div className="nx-chart-header"><h2>{t.title}</h2>{source?.mode === 'example' && <StatusBadge>{t.sample}</StatusBadge>}</div>
+      <div className="nx-chart-header"><h2><Icon name="package" size={20} /> {t.title}</h2>{source?.mode === 'example' && <StatusBadge>{t.sample}</StatusBadge>}</div>
       <dl className="developer-details">
         <div><dt>{t.current}</dt><dd><bdi>{report.installed}</bdi></dd></div>
         <div><dt>{t.available}</dt><dd><bdi>{report.available ?? t.unknown}</bdi></dd></div>
@@ -143,7 +146,7 @@ export function UpdateCenter({ locale, initial, source }: { locale: UpdateLocale
           onChange={(event) => setChannel(event.target.value as ReleaseChannel)}>
           {releaseChannels.map((entry) => <option key={entry} value={entry}>{t[entry]}</option>)}
         </select></label>
-        <Button onClick={() => void check()} loading={checking} loadingLabel={t.checking} disabled={busy || !source}>{t.check}</Button>
+        <Button onClick={() => void check()} loading={checking} loadingLabel={t.checking} disabled={busy || !source}><Icon name="search" size={16} /> {t.check}</Button>
         {(['install', 'rollback'] as const).map((action) => <ConfirmAction key={action} trigger={t[action]}
           title={action === 'install' ? t.installPrompt : t.rollbackPrompt} description={t.approval}
           cancel={t.cancel} confirm={t[action]} disabled={busy || channel !== report.channel || !source?.run ||
@@ -161,7 +164,7 @@ export function UpdateCenter({ locale, initial, source }: { locale: UpdateLocale
         const { status = 'unavailable', progress } = stage ?? {};
         const percentage = typeof progress === 'number' && Number.isFinite(progress) ? Math.max(0, Math.min(100, progress)) : undefined;
         const reason = stage?.reason && failureCodes.includes(stage.reason) ? stage.reason : undefined;
-        return <li key={id} aria-label={t[id]}><strong>{t[id]}</strong>
+        return <li key={id} aria-label={t[id]}><strong><Icon name={stepIcons[id]} size={16} /> {t[id]}</strong>
           {percentage !== undefined && <Progress label={t[id]} value={percentage} />}
           <StatusBadge tone={status === 'passed' ? 'good' : status === 'failed' ? 'critical' : 'neutral'}>{t[status] ?? t.unavailable}</StatusBadge>
           {status === 'failed' && reason && <span>{t[reason]}</span>}
@@ -169,7 +172,7 @@ export function UpdateCenter({ locale, initial, source }: { locale: UpdateLocale
       })}</ul>
     </NxCard>
     <NxCard className="nx-template-card">
-      <h2>{t.history}</h2>
+      <h2><Icon name="history" size={20} /> {t.history}</h2>
       {!report.history.length && <p>{t.unavailable}</p>}
       <ul className="nx-security-records">{report.history.map((entry) => {
         const recordedAt = new Date(entry.recordedAt);

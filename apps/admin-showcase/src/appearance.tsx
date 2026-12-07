@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Palette } from 'lucide-react';
+import { Icon } from '@nexvary/icons';
 import { defaultAppearance, appearanceStorageKey, parseAppearance, themes, backgrounds, type Appearance, type BackgroundLevel, type Theme } from '../../../packages/tokens/preferences';
 import { NxCard } from '../../../packages/ui/primitives';
 import { l, type Locale } from './catalog';
@@ -84,7 +84,7 @@ export function AppearanceSettings({ locale, value, onChange }: {
   onChange: (value: Appearance) => void;
 }) {
   return <NxCard className="appearance-controls">
-    <div className="appearance-heading"><Palette size={18} aria-hidden="true" /><h2>{labels.title[locale]}</h2></div>
+    <div className="appearance-heading"><Icon name="palette" size={18} /><h2>{labels.title[locale]}</h2></div>
     <div className="appearance-options">
       <label>{labels.background[locale]}<select value={value.background}
         onChange={(event) => onChange({ ...value, background: event.target.value as BackgroundLevel })}>

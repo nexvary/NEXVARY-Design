@@ -1,3 +1,4 @@
+import { Icon, type IconName } from '@nexvary/icons';
 import { useEffect, useRef, useState } from 'react';
 import { ConfirmAction } from '@nexvary/ui';
 import { NxCard, StatusBadge } from '@nexvary/ui';
@@ -39,6 +40,8 @@ const words = {
 
 const eventTime = (record: SecurityRecord) => Date.parse(record.event?.occurredAt ?? '');
 
+const recordIcons = { session: 'device', 'trusted-device': 'device', passkey: 'fingerprint', notification: 'bell', audit: 'audit' } as const satisfies Record<SecurityRecord['category'], IconName>;
+
 export function AccountSecurity({ locale, records, roles, revoke, enrollment, markNotificationRead }: {
   locale: AuthLocale; records: readonly SecurityRecord[]; roles: readonly RoleDefinition[];
   revoke?: (id: string) => Promise<void>;
@@ -77,10 +80,10 @@ export function AccountSecurity({ locale, records, roles, revoke, enrollment, ma
   }
 
   return <NxCard className="nx-auth-card">
-    <h2>{t.title}</h2>
+    <h2><Icon name="shield" size={20} /> {t.title}</h2>
     {!records.length && <p>{t.empty}</p>}
     <ul className="nx-security-records">{records.filter(({ category }) => category !== 'audit').map((record) => <li key={record.id}>
-      <div><strong><bdi>{record.label}</bdi></strong><small>{t[record.category]}{record.detail && <> · <bdi>{record.detail}</bdi></>}</small></div>
+      <div><strong><Icon name={recordIcons[record.category]} size={16} /> <bdi>{record.label}</bdi></strong><small>{t[record.category]}{record.detail && <> · <bdi>{record.detail}</bdi></>}</small></div>
       {record.active && <StatusBadge tone="good">{t.active}</StatusBadge>}
       {record.category === 'trusted-device' && record.trust && <StatusBadge>{t[record.trust]}</StatusBadge>}
       {record.category === 'notification' && <>
@@ -109,7 +112,7 @@ export function AccountSecurity({ locale, records, roles, revoke, enrollment, ma
         <strong><bdi>{record.label}</bdi></strong>{eventDetails(record)}
       </li>)}</ol>
     </section>}
-    <h2>{t.roles}</h2>
+    <h2><Icon name="roles" size={20} /> {t.roles}</h2>
     <ul className="nx-security-records">{roles.map((role) => <li key={role.id}>
       <strong><bdi>{role.label}</bdi></strong><span><bdi>{role.capabilities.join(', ')}</bdi></span>
     </li>)}</ul>

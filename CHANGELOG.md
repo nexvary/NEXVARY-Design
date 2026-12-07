@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.0.0-rc.2
+
+- Centralized original gradient SVG icons, semantic controls and attributed platform marks in `@nexvary/icons`. The showcase, libraries and generated installer applications use the shared catalog.
+- Fixed TypeScript direction selection in generated English starter applications.
+
 ## 1.0.0-rc.1
 
 - Completed all twelve defensive diagnostic categories and added independent evidence for the public admin template, chart, table, identity and signed update workflows.

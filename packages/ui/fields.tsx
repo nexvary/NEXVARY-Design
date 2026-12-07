@@ -1,3 +1,4 @@
+import { Icon } from '@nexvary/icons';
 import { useId, useState, type ComponentProps, type ReactNode } from 'react';
 import { DayPicker, formatDay, labelDayButton } from 'react-day-picker';
 
@@ -12,19 +13,20 @@ export function Button({ loading, loadingLabel, variant = 'secondary', children,
 }
 
 type FieldLabel = { label: string; error?: string };
+type FieldAdornment = { labelIcon?: ReactNode };
 
-export function Field({ label, error, children }: FieldLabel & { children: (id: string, describedBy: string | undefined) => ReactNode }) {
+export function Field({ label, error, labelIcon, children }: FieldLabel & FieldAdornment & { children: (id: string, describedBy: string | undefined) => ReactNode }) {
   const id = useId();
   const errorId = error ? `${id}-error` : undefined;
   return <div className="nx-field">
-    <label htmlFor={id}>{label}</label>
+    <label htmlFor={id}>{labelIcon}{label}</label>
     {children(id, errorId)}
     {error && <p id={errorId} className="nx-field-error">{error}</p>}
   </div>;
 }
 
-export function Input({ label, error, ...props }: FieldLabel & Omit<ComponentProps<'input'>, 'id'>) {
-  return <Field label={label} error={error}>{(id, description) => <input {...props} id={id}
+export function Input({ label, error, labelIcon, ...props }: FieldLabel & FieldAdornment & Omit<ComponentProps<'input'>, 'id'>) {
+  return <Field label={label} error={error} labelIcon={labelIcon}>{(id, description) => <input {...props} id={id}
     aria-invalid={error ? true : props['aria-invalid']} aria-describedby={[props['aria-describedby'], description].filter(Boolean).join(' ') || undefined} />}</Field>;
 }
 
@@ -132,7 +134,7 @@ export function PasswordInput({ label, showLabel, hideLabel, ...props }: FieldLa
   const [visible, setVisible] = useState(false);
   return <div className="nx-password">
     <Input {...props} label={label} type={visible ? 'text' : 'password'} />
-    <Button onClick={() => setVisible(!visible)} disabled={props.disabled} aria-pressed={visible}>{visible ? hideLabel : showLabel}</Button>
+    <Button onClick={() => setVisible(!visible)} disabled={props.disabled} aria-pressed={visible}><Icon name={visible ? 'lock' : 'eye'} size={16} /> {visible ? hideLabel : showLabel}</Button>
   </div>;
 }
 
@@ -146,7 +148,7 @@ export function FileUpload({ label, acceptedTypes, maximumBytes, invalidFile, on
   onFiles: (files: readonly File[]) => void; disabled?: boolean; multiple?: boolean;
 }) {
   const [error, setError] = useState(false);
-  return <Input label={label} error={error ? invalidFile : undefined} disabled={disabled} type="file"
+  return <Input label={label} labelIcon={<><Icon name="upload" size={16} /> </>} error={error ? invalidFile : undefined} disabled={disabled} type="file"
     accept={acceptedTypes.join(',') || undefined} multiple={multiple} onChange={(event) => {
       const values = [...(event.currentTarget.files ?? [])];
       const valid = values.every((file) => file.size <= maximumBytes &&

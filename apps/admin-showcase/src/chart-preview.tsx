@@ -1,6 +1,6 @@
 import '../../../packages/charts/styles.css';
 import { useCallback, useState } from 'react';
-import { Activity } from 'lucide-react';
+import { Icon } from '@nexvary/icons';
 import {
   ChartCard, ComparisonMetric, chartKinds, useLiveChart,
   type ChartDataset, type ChartPoint, type ChartState,
@@ -69,7 +69,7 @@ export function ChartPreview({ locale }: { locale: Locale }) {
       <label><input type="checkbox" checked={stream} onChange={(event) => setStream(event.target.checked)} /> {t.stream}</label>
     </div>
     <ComparisonMetric locale={locale} label={t.metric} value={(range === 'weekly' ? 412 : 620) + tick}
-      previous={360} provenance={initial} icon={<Activity size={18} aria-hidden="true" />} />
+      previous={360} provenance={initial} icon={<Icon name="analytics" size={18} />} />
     <ChartCard locale={locale} title={t[kind]} kind={kind} dataset={{
       origin: 'simulated', source: t.sample, state, points: state === 'empty' ? [] : values,
     }} />

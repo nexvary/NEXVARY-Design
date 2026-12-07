@@ -163,7 +163,6 @@ Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin 
   const files = await fileTree(join(dist, settings.backend));
   const packageManifest = JSON.parse(files.get("package.json").toString());
   packageManifest.name = slug;
-  packageManifest.dependencies["lucide-react"] = "0.542.0";
   const archives = values.artifacts
     ? await loadArchives(values.artifacts, packages, manifest.version)
     : undefined;

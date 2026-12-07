@@ -1,6 +1,6 @@
 {
   "name": "@nexvary/tables",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "private": true,
   "type": "module",
   "files": [
@@ -19,8 +19,8 @@
     "**/*.css"
   ],
   "dependencies": {
-    "@nexvary/i18n": "1.0.0-rc.1",
-    "@nexvary/ui": "1.0.0-rc.1",
+    "@nexvary/i18n": "1.0.0-rc.2",
+    "@nexvary/ui": "1.0.0-rc.2",
     "@tanstack/react-table": "8.21.3",
     "@tanstack/react-virtual": "3.14.32"
   },

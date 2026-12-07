@@ -13,6 +13,7 @@ for (const [path, item] of missing)
   );
 for (const name of [
   "LICENSE-REDIRECT-ICONS.txt",
+  "FONT-AWESOME-BRANDS.txt",
   "kufi-OFL.txt",
   "NEXVARY-BRAND.txt",
 ]) {
