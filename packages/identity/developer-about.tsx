@@ -41,7 +41,7 @@ export function DeveloperAbout({ locale, product }: { locale: DeveloperLocale; p
   return <div className="developer-grid">
     <NxCard className="developer-card">
       {product.approvedLogo && <img className="developer-logo" src={product.approvedLogo.src}
-        alt={product.approvedLogo.alt} decoding="async" />}
+        alt={product.approvedLogo.alt} loading="lazy" decoding="async" />}
       <h2><bdi>{company.name}</bdi></h2>
       <p className="description">{company.description[locale]}</p>
       <div className="developer-actions">

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, ChevronRight, CircleHelp, Languages, Search } from 'lucide-react';
+import { nexvaryCompany } from '../../../packages/identity/company';
 import { asLocale, direction, normalizeSearch } from '../../../packages/i18n/index';
 import { NxDigitalClock } from '../../../packages/admin/digital-clock';
 import { AdminShell, type AdminGroup } from '../../../packages/admin/shell';
@@ -195,6 +196,10 @@ export function App() {
         name: 'NEXVARY Design',
         version: packageMetadata.version,
         designVersion: packageMetadata.version,
+        approvedLogo: {
+          src: `${import.meta.env.BASE_URL}${nexvaryCompany.seal.path}`,
+          alt: nexvaryCompany.seal.alt[locale],
+        },
         licenseText: locale === 'ar' ? 'حقوق المواد والأصول محفوظة لأصحابها وفق إشعارات الترخيص المرفقة.' :
           'Rights remain with the respective owners under the accompanying license notices.',
       }} />
