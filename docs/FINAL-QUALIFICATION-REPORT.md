@@ -6,7 +6,9 @@ The engineering series applies the official assets, closes previously implemente
 
 **NO-GO for v1.0.0-rc.1 and the stable release.** The review artifacts intentionally retain the existing engineering version. The candidate directory includes ten library tarballs, the installer, version and source commit metadata, release notes, distribution hashes and a CycloneDX SBOM.
 
-The verified browser engines, package consumers, role scopes and release review cases are recorded in the [verification report](VERIFICATION-REPORT.md). Use the [acceptance matrix](ACCEPTANCE-MATRIX.md) for the exact count and [readiness gates](RELEASE-READINESS-MATRIX.md) for release decisions. Critical criteria still require product-owned service and domain qualification. Manual screen-reader and physical low-memory coverage remains open. Production certificates, signing keys, identity services and integrated product environments require owner-managed configuration and qualification.
+The [acceptance matrix](ACCEPTANCE-MATRIX.md) records 347 of 347 applicable implementation criteria and 347 of 348 engineering criteria, including all 54 critical criteria. The [verification report](VERIFICATION-REPORT.md) links the browser, package, authorization and release evidence. The manual accessibility assessment with a representative screen reader remains open under P12.07. See the [readiness gates](RELEASE-READINESS-MATRIX.md) for the release decision.
+
+Production certificates, signing keys, identity services, physical device performance and integrated product environments have independent, deployment-specific qualification. Isolated consumers provide the library integration evidence.
 
 ## Verified engineering progression
 
@@ -22,7 +24,7 @@ The verified browser engines, package consumers, role scopes and release review 
 | F07 installed product-shaped consumers | [Draft #26](https://github.com/nexvary/NEXVARY-Design/pull/26) |
 | F08 keyboard and runtime review | [Draft #27](https://github.com/nexvary/NEXVARY-Design/pull/27) |
 | F09 failure artifacts | [Draft #28](https://github.com/nexvary/NEXVARY-Design/pull/28) |
+| F10 isolated diagnostics and release review | [Draft #29](https://github.com/nexvary/NEXVARY-Design/pull/29) |
+| Library completion from `4aec19c` | [Draft #30](https://github.com/nexvary/NEXVARY-Design/pull/30) |
 
 See the [security review](FINAL-SECURITY-REVIEW.md) for the controls exercised and residual boundaries.
-
-The review verifies **247 of 348 criteria (71.0%)**, up from **180 of 348 (51.7%)**. Forty-four of 54 critical criteria are verified. Ten critical items remain in progress, tracked with the other open requirements in the acceptance matrix.
