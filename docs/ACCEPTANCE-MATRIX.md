@@ -1,6 +1,6 @@
 # Engineering acceptance matrix
 
-348 unique criteria. 133 verified (38.2% of the matrix). Partially met, implemented without verification, blocked, deferred and unstarted criteria contribute zero to the verified total.
+348 unique criteria. 134 verified (38.5% of the matrix). Partially met, implemented without verification, blocked, deferred and unstarted criteria contribute zero to the verified total.
 
 Use VERIFIED only after an observed test or reproducible check. The evidence and commit identify what was checked. For any subsequent change that invalidates evidence, update the affected status before the next milestone report.
 
@@ -302,7 +302,7 @@ Use VERIFIED only after an observed test or reproducible check. The evidence and
 | P02A.04 | P02A | Copy the approved email and expose a contact action | High | VERIFIED | Stub the clipboard and assert user feedback and the mailto target. | bilingual developer page | supplement-identity.spec.ts: bilingual developer page | d1ee2f1bf93e66f838623d439b09fe437ee027d9 | — |
 | P02A.05 | P02A | Render localized company description and attribution | High | VERIFIED | Check the English and Arabic headings and attribution. | bilingual developer page | supplement-identity.spec.ts: bilingual developer page | d1ee2f1bf93e66f838623d439b09fe437ee027d9 | — |
 | P02A.06 | P02A | Display product identity, version, design version and rights text | High | IMPLEMENTED | Render metadata supplied by a test consumer. | DeveloperAbout component | — | d1ee2f1bf93e66f838623d439b09fe437ee027d9 | Resolve the stated dependency or run the full check. |
-| P02A.07 | P02A | Display the official approved NEXVARY logo | Critical | BLOCKED | Verify logo bytes, authority, accessible name and image layout. | Owner approved public use; the submitted logo file bytes are unavailable. | — | — | Resolve the stated dependency or run the full check. |
+| P02A.07 | P02A | Display the official approved NEXVARY logo | Critical | VERIFIED | Verify logo bytes, authority, accessible name and image layout. | Owner-approved site seal matched the published WebP and rendered locally in EN/AR | supplement-identity.spec.ts: approved destinations and seal | 727e4acfec3bf38e5811c7a9036f05f6c299e6cf | — |
 | P02A.08 | P02A | Sample About layout in the two reading directions and all requested viewport widths | High | PARTIAL | Run isolated browser layout and contrast coverage. | Arabic and English checked; About width/contrast sweeps pending. | — | d1ee2f1bf93e66f838623d439b09fe437ee027d9 | Resolve the stated dependency or run the full check. |
 | P01A.01 | P01A | Publish the exact approved WebP or AVIF day background | Critical | BLOCKED | Compare an optimized file against the supplied image and verify rights. | Owner approved public use; the submitted background file bytes are unavailable. | — | — | Resolve the stated dependency or run the full check. |
 | P01A.02 | P01A | Publish the exact approved WebP or AVIF night background | Critical | BLOCKED | Compare an optimized file against the supplied image and verify rights. | Owner approved public use; the submitted background file bytes are unavailable. | — | — | Resolve the stated dependency or run the full check. |
