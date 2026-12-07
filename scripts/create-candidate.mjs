@@ -1,7 +1,23 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+
+function npm(args, options) {
+  // npm.cmd is a shell shim on Windows. Use the JavaScript CLI with argv intact.
+  const npmCli = process.env.npm_execpath;
+  if (npmCli || process.platform === "win32")
+    return execFileSync(
+      process.execPath,
+      [
+        npmCli ??
+          join(dirname(process.execPath), "node_modules/npm/bin/npm-cli.js"),
+        ...args,
+      ],
+      options,
+    );
+  return execFileSync("npm", args, options);
+}
 
 const project = JSON.parse(await readFile("package.json", "utf8"));
 const commit = execFileSync("git", ["rev-parse", "HEAD"], {
@@ -21,7 +37,7 @@ for (const workspace of project.workspaces) {
   if (manifest.version !== project.version)
     throw new Error(`Package version mismatch: ${manifest.name}`);
   const [artifact] = JSON.parse(
-    execFileSync("npm", ["pack", "--json", "--pack-destination", output], {
+    npm(["pack", "--json", "--pack-destination", output], {
       cwd: resolve(workspace),
       encoding: "utf8",
     }),
@@ -54,7 +70,7 @@ if (
   );
 }
 const [installerArchive] = JSON.parse(
-  execFileSync("npm", ["pack", "--json", "--pack-destination", output], {
+  npm(["pack", "--json", "--pack-destination", output], {
     cwd: installerPath,
     encoding: "utf8",
   }),
@@ -63,6 +79,8 @@ for (const required of [
   "cli.mjs",
   "dist/packages.json",
   "dist/NEXVARY-BRAND.txt",
+  "dist/full/apps/admin-showcase/src/main.tsx",
+  "dist/full/public/brand/nexvary-corporate-seal.webp",
 ]) {
   if (!installerArchive.files.some(({ path }) => path === required))
     throw new Error(`Installer missing ${required}`);
@@ -74,8 +92,7 @@ const installer = {
   integrity: installerArchive.integrity,
 };
 
-const sbom = execFileSync(
-  "npm",
+const sbom = npm(
   [
     "sbom",
     "--sbom-format",

@@ -1,5 +1,7 @@
 # Universal admin installer
 
+The owner distribution provides Install, Start and Stop launchers for Windows and Linux. The `--template full` profile generates the complete standalone reference console. `--template custom` and existing profiles retain the smaller starter and sidecar paths. See the [Full Installation guide](FULL-INSTALLATION.md).
+
 Use a matching candidate directory from the release engineering workflow. Build and pack the local installer with:
 
 ```sh
@@ -7,7 +9,7 @@ npm run build:installer
 npm pack --pack-destination /path/to/candidate ./tools/create-admin
 ```
 
-Install the tarball into a dedicated tooling folder with `npm install --ignore-scripts ./nexvary-create-admin-1.0.0-rc.2.tgz` and invoke its executable:
+Install the tarball into a dedicated tooling folder with `npm install --ignore-scripts ./nexvary-create-admin-1.0.0-rc.3.tgz` and invoke its executable:
 
 ```sh
 node_modules/.bin/create-admin --target ./admin --backend react-vite --locale ar

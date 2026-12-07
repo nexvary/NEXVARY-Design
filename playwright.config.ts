@@ -8,6 +8,7 @@ const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: './tests',
+  testIgnore: '**/full-installed.spec.ts',
   snapshotPathTemplate: snapshotRoot ? `${snapshotRoot}/{arg}-{projectName}-{platform}{ext}` : undefined,
   reporter: 'list',
   use: { baseURL, trace: 'retain-on-failure' },

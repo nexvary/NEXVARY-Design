@@ -156,3 +156,7 @@ The [criterion ledger](ACCEPTANCE-MATRIX.md) records scoped evidence for 348 of 
 ## Shared full-color icon catalog
 
 The candidate includes 57 original gradient illustrations, 12 semantic controls and four attributed platform marks. Package verification checked 73 passive SVG assets and their local gradient references. Browser regression samples cover the entire rendered catalog, all 34 administrative templates, the twelve defensive diagnostic categories and the mobile RTL drawer. The new visual baselines use the existing pinned Playwright image. The earlier background and seal asset checks remain byte-for-byte comparisons. See the [icon guide](ICONS.md).
+
+## Packed Full Installation
+
+The RC.2 installer checks qualified limited Starter output. A separate RC.3 check installs the candidate using the owner scripts in a clean directory, runs dependency installation and a production build, starts the loopback-only server and drives that server through Chromium. The pinned Linux run passed all four installed-app scenarios, including comparisons against all three unchanged approved screenshots. The run captured 13 images across desktop, tablet and Arabic mobile, opened 34 distinct template routes and exercised all twelve synthetic defensive diagnostic categories. The side-by-side upgrade check preserved the original installed build. The Windows workflow uses the same distribution and tests the Windows launchers, with the visual pixel comparison reserved for pinned Linux. Production adapter and publication approval remain separate.

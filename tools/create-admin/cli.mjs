@@ -21,7 +21,7 @@ const directory = dirname(fileURLToPath(import.meta.url));
 const dist = join(directory, "dist");
 const enums = {
   mode: ["create", "integrate"],
-  template: ["essential", "operations", "analytics"],
+  template: ["essential", "operations", "analytics", "custom", "full"],
   backend: ["react-vite", "react-rest", "laravel-inertia"],
   locale: ["en", "ar"],
   theme: ["signature", "light", "dark", "command", "system"],
@@ -31,6 +31,8 @@ const string = { type: "string" };
 const boolean = { type: "boolean" };
 const templateModules = {
   essential: [],
+  custom: [],
+  full: Object.keys(optionalPackages),
   operations: ["authentication", "updates", "clock"],
   analytics: ["charts", "clock"],
 };
@@ -70,7 +72,7 @@ async function main() {
     process.stdout
       .write(`create-admin --target PATH [--mode create|integrate] [--backend react-vite|react-rest|laravel-inertia]
   [--name PRODUCT] [--slug PACKAGE] [--logo PATH] [--locale en|ar] [--theme signature|light|dark|command|system]
-  [--template essential|operations|analytics] [--clock-zone IANA_ZONE] [--clock-format h12|h23] [--auth-path /LOCAL/PATH] [--update-path /LOCAL/PATH]
+  [--template essential|operations|analytics|custom|full] [--clock-zone IANA_ZONE] [--clock-format h12|h23] [--auth-path /LOCAL/PATH] [--update-path /LOCAL/PATH]
   [--modules authentication,charts,clock,diagnostics,updates] [--channel stable|beta|development|enterprise]
   [--replace-managed] [--dry-run | --apply --artifacts CANDIDATE_DIRECTORY]
 create-admin --target GENERATED_PATH --rollback [--apply]
@@ -108,12 +110,17 @@ Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin 
       throw new Error(`Unsupported ${key}: ${value}`);
     settings[key] = value;
   }
+  const full = settings.template === "full";
+  if (full && (settings.backend !== "react-vite" || settings.mode !== "create" || values.modules || values.logo ||
+    values["auth-path"] || values["update-path"])) {
+    throw new Error("Full creates the complete React/Vite console as a standalone application. Use custom for module, logo, endpoint or host integration options.");
+  }
   const selected = [
     ...new Set(
       values.modules?.split(",") ?? templateModules[settings.template],
     ),
   ];
-  const timeZone = values["clock-zone"] ?? "";
+  const timeZone = values["clock-zone"] ?? (full ? "Africa/Cairo" : "");
   const hourCycle = values["clock-format"] ?? "h23";
   if (values["clock-zone"]) new Intl.DateTimeFormat("en", { timeZone });
   if (!["h12", "h23"].includes(hourCycle))
@@ -140,7 +147,8 @@ Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin 
   for (const name of selected)
     if (!Object.hasOwn(optionalPackages, name))
       throw new Error(`Unsupported module: ${name}`);
-  settings.modules = ["admin-core", "about", ...selected];
+  settings.modules = ["admin-core", "about", ...selected, ...(full
+    ? ["tables", "templates", "workflows", "documentation", "security-center", "backup-recovery"] : [])];
   const destination =
     settings.mode === "integrate" ? join(target, "nexvary-admin") : target;
   if (settings.mode === "integrate") await checkHost(target, settings.backend);
@@ -158,9 +166,9 @@ Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin 
 
   const manifest = await readJson(join(directory, "package.json"));
   const manifests = await readJson(join(dist, "packages.json"));
-  const packages = packageNames(manifests, selected, settings.backend);
+  const packages = full ? manifests.map(({ name }) => name).sort() : packageNames(manifests, selected, settings.backend);
   settings.designVersion = manifest.version;
-  const files = await fileTree(join(dist, settings.backend));
+  const files = await fileTree(join(dist, full ? "full" : settings.backend));
   const packageManifest = JSON.parse(files.get("package.json").toString());
   packageManifest.name = slug;
   const archives = values.artifacts
@@ -176,7 +184,7 @@ Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin 
   }
 
   let logo;
-  if (values.logo) {
+  if (!full && values.logo) {
     const input = resolve(values.logo);
     await safePath(input);
     const extension = extname(input).toLowerCase();
@@ -192,7 +200,7 @@ Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin 
     files.set(logo, await readFile(input));
   }
 
-  if (selected.includes("diagnostics")) {
+  if (!full && selected.includes("diagnostics")) {
     for (const name of ["diagnostics.tsx", "catalog.json"])
       files.set(name, await readFile(join(dist, name)));
     const tsconfig = JSON.parse(files.get("tsconfig.json").toString());
@@ -200,7 +208,7 @@ Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin 
     files.set("tsconfig.json", json(tsconfig));
   }
 
-  if (selected.includes("updates")) {
+  if (!full && selected.includes("updates")) {
     for (const name of ["update-center.tsx", "update-client.ts"])
       files.set(name, await readFile(join(dist, name)));
   }
@@ -222,35 +230,36 @@ Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin 
         .replace('lang="en"', htmlPreferences(settings)),
     );
   }
-  for (const name of [
-    "company.ts",
-    "developer-about.tsx",
-    "nexvary-corporate-seal.webp",
-    "NEXVARY-BRAND.txt",
-  ]) {
-    files.set(name, await readFile(join(dist, name)));
+  if (full) {
+    files.set("README.md", "# NEXVARY Design full console\n\nRun npm install --ignore-scripts, npm run build, then npm run preview.\nRoutes use hashes, including #templates/roles. Authentication, updates and diagnostics use labelled local examples. See the distribution installation and integration guides for adapter contracts.\n");
+  } else {
+    for (const name of [
+      "company.ts",
+      "developer-about.tsx",
+      "nexvary-corporate-seal.webp",
+      "NEXVARY-BRAND.txt",
+    ]) {
+      files.set(name, await readFile(join(dist, name)));
+    }
+    files.set("installer.css", await readFile(join(directory, "installer.css")));
+    files.set("main.tsx", mainSource(settings.backend, selected, logo));
+    files.set(
+      "README.md",
+      [
+        "# Admin starter",
+        "",
+        "Run `npm install --ignore-scripts` followed by `npm run build`.",
+        settings.backend === "laravel-inertia"
+          ? "Run `composer install --no-scripts` and then `php -S 127.0.0.1:8000 -t public public/router.php`. The example routes live in routes/web.php."
+          : "Run `npm run dev` to start the local Vite development server.",
+        "",
+        "settings.ts records the locale, theme, template, modules, clock and preferred candidate channel. When an authentication path is configured, provide a current value in the nx-csrf-token meta element from the application server.",
+        "In integration mode this starter lives in a sidecar directory. Connect its frontend, routes and adapters to the host application as needed.",
+      ].join("\n") + "\n",
+    );
   }
-  files.set("installer.css", await readFile(join(directory, "installer.css")));
   files.set("package.json", json(packageManifest));
-  files.set(
-    "settings.ts",
-    `export const settings = ${JSON.stringify(settings, null, 2)} as const;\n`,
-  );
-  files.set("main.tsx", mainSource(settings.backend, selected, logo));
-  files.set(
-    "README.md",
-    [
-      "# Admin starter",
-      "",
-      "Run `npm install --ignore-scripts` followed by `npm run build`.",
-      settings.backend === "laravel-inertia"
-        ? "Run `composer install --no-scripts` and then `php -S 127.0.0.1:8000 -t public public/router.php`. The example routes live in routes/web.php."
-        : "Run `npm run dev` to start the local Vite development server.",
-      "",
-      "settings.ts records the locale, theme, template, modules, clock and preferred candidate channel. When an authentication path is configured, provide a current value in the nx-csrf-token meta element from the application server.",
-      "In integration mode this starter lives in a sidecar directory. Connect its frontend, routes and adapters to the host application as needed.",
-    ].join("\n") + "\n",
-  );
+  files.set("settings.ts", `export const settings = ${JSON.stringify(settings, null, 2)} as const;\n`);
   let previous;
   if (values.apply) {
     if (!archives)
@@ -268,6 +277,7 @@ Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin 
       ...(replacing && { backup: previous ?? join(backup, "previous") }),
       packages,
       modules: settings.modules,
+      omittedModules: Object.keys(optionalPackages).filter((name) => !selected.includes(name)),
       template: settings.template,
       files: [...files.keys()].sort(),
     }),

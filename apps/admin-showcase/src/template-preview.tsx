@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
+import { installation } from './installation';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AdminTemplate, TemplateServiceError, type TemplateService } from '../../../packages/admin/templates/template';
 import { localizeTemplate, templateCatalog, templateDomains, type TemplateId } from '../../../packages/admin/templates/catalog';
 import '../../../packages/ui/components.css';
@@ -59,9 +60,19 @@ function waitForExample(signal: AbortSignal) {
 const ids = Object.keys(templateCatalog) as TemplateId[];
 const domains = Object.keys(templateDomains) as Array<keyof typeof templateDomains>;
 
+function readTemplate(): TemplateId {
+  const id = location.hash.split('/')[1];
+  return ids.find((candidate) => candidate === id) ?? 'dashboard';
+}
+
 export function TemplatePreview({ locale }: { locale: Locale }) {
   const t = locales[locale];
-  const [id, setId] = useState<TemplateId>('dashboard');
+  const [id, setId] = useState(readTemplate);
+  useEffect(() => {
+    const restore = () => { if (location.hash.startsWith('#templates')) setId(readTemplate()); };
+    window.addEventListener('hashchange', restore);
+    return () => window.removeEventListener('hashchange', restore);
+  }, []);
   const [scenario, setScenario] = useState<typeof scenarios[number]>('standard');
   const [allow, setAllow] = useState(false);
   const [allowOperations, setAllowOperations] = useState(false);
@@ -103,21 +114,21 @@ export function TemplatePreview({ locale }: { locale: Locale }) {
 
   return <div className="nx-template-preview">
     <div className="nx-chart-controls">
-      <label>{t.template} <select value={id} onChange={(event) => setId(event.target.value as TemplateId)}>
+      <label>{t.template} <select value={id} onChange={(event) => { location.hash = `templates/${event.target.value}`; }}>
         {domains.map((domain) => <optgroup key={domain} label={localizeTemplate(templateDomains[domain], locale)}>
           {ids.filter((id) => templateCatalog[id].domain === domain).map((id) =>
             <option key={id} value={id}>{localizeTemplate(templateCatalog[id].title, locale)}</option>)}
         </optgroup>)}
       </select></label>
-      <label>{t.scenario} <select value={scenario} onChange={(event) => setScenario(event.target.value as typeof scenario)}>
+      {!installation?.templates && <><label>{t.scenario} <select value={scenario} onChange={(event) => setScenario(event.target.value as typeof scenario)}>
         {scenarios.map((value) => <option key={value} value={value}>{t[value]}</option>)}
       </select></label>
       <label><input type="checkbox" checked={allow} onChange={(event) => setAllow(event.target.checked)} /> {t.allow}</label>
       {operationalTemplates[id]?.actions && <label><input type="checkbox" checked={allowOperations}
-        onChange={(event) => setAllowOperations(event.target.checked)} /> {t.operations}</label>}
+        onChange={(event) => setAllowOperations(event.target.checked)} /> {t.operations}</label>}</>}
     </div>
-    <AdminTemplate template={id} locale={locale} service={service} />
-    {workflow && scenario === 'standard' && <AdministrativeWorkflow
+    <AdminTemplate template={id} locale={locale} service={installation?.templates ?? service} />
+    {!installation?.templates && workflow && scenario === 'standard' && <AdministrativeWorkflow
       workflow={workflow} scope={sampleScope} locale={locale} client={workflows} />}
 
   </div>;

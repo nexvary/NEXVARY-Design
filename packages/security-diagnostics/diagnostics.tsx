@@ -141,9 +141,10 @@ const illustration: DiagnosticsReport = {
   ],
 };
 
-export function SecurityDiagnostics({ locale, adapters = [] }: {
+export function SecurityDiagnostics({ locale, adapters = [], categoryExamples = false }: {
   locale: Locale;
   adapters?: readonly DiagnosticsAdapter[];
+  categoryExamples?: boolean;
 }) {
   const [mode, setMode] = useState<Mode>('demo');
   const [preset, setPreset] = useState('quick');
@@ -154,7 +155,7 @@ export function SecurityDiagnostics({ locale, adapters = [] }: {
   const t = words[locale];
   const number = new Intl.NumberFormat(locale, { style: 'unit', unit: 'millisecond' });
   const adapter = adapters.find((entry) => entry.mode === mode);
-  const permitted = mode === 'demo' ? preset === 'quick' : Boolean(adapter?.authorizedPresetIds.includes(preset));
+  const permitted = mode === 'demo' ? (preset === 'quick' || categoryExamples && catalog.categories.some(({ id }) => id === preset)) : Boolean(adapter?.authorizedPresetIds.includes(preset));
 
   useEffect(() => () => request.current?.abort(), []);
 
@@ -171,7 +172,8 @@ export function SecurityDiagnostics({ locale, adapters = [] }: {
     setFeedback('');
     setReport(undefined);
     if (mode === 'demo') {
-      setReport(illustration);
+      setReport(preset === 'quick' ? illustration : { scope: 'demo', durationMs: 0,
+        checks: [{ id: preset, status: 'review', severity: 'Informational', confidence: 'unknown' }] });
       return;
     }
     if (!adapter) return;
@@ -214,7 +216,7 @@ export function SecurityDiagnostics({ locale, adapters = [] }: {
         <label className="diagnostic-select"><span><Icon name={diagnosticIcons[preset] ?? 'shield'} size={16} /> {t.preset}</span>
           <select value={preset} disabled={pending} onChange={(event) => { clear(); setPreset(event.target.value); }}>
             {catalog.presets.map((item) => <option key={item.id} value={item.id}>{item[locale]}</option>)}
-            {catalog.categories.filter((item) => adapter?.authorizedPresetIds.includes(item.id))
+            {catalog.categories.filter((item) => (categoryExamples && mode === 'demo') || adapter?.authorizedPresetIds.includes(item.id))
               .map((item) => <option value={item.id} key={item.id}>{item[locale]}</option>)}
           </select>
         </label>
