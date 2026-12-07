@@ -22,3 +22,5 @@ P06 adds optional [identity and access UI contracts](AUTH-INTERFACES.md) backed 
 P07 registers [34 administrative templates](ADMIN-TEMPLATES.md) with synthetic scenarios. Product mutations and criterion-specific business journey tests remain open.
 
 P08 adds a [unified update center](UPDATE-CENTER.md) with local mock progress and confirmation paths. Central package verification, compatibility enforcement and live product rollout remain release-service and packaging work.
+
+P09 adds [shared localization helpers and a translation gate](LOCALIZATION.md). The local check complements the browser direction and language tests.

@@ -13,3 +13,4 @@
 - P06 adds adapter-driven identity flow templates, account security inventory and explicit recovery code reveal, with an isolated bilingual demonstration.
 - P07 adds 34 bilingual administrative template configurations with collection, summary and settings layouts and a typed service interface.
 - P08 adds release channel selection, version/check status, verification, backup, maintenance, staged installation and rollback presentation through a typed release adapter.
+- P09 centralizes locale, direction, Arabic search normalization, validation messages and formatters, and adds an executable translation-parity check.

@@ -3,6 +3,7 @@ import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, Pie, PieChart, PolarAngleAxis, PolarGrid,
   PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer, Scatter, ScatterChart, XAxis, YAxis,
 } from 'recharts';
+import { dateFormat, numberFormat } from '../i18n';
 import { MetricTile, NxCard, StatusBadge } from '../ui/primitives';
 
 export const chartKinds = ['line', 'area', 'bar', 'stacked', 'pie', 'donut', 'radar', 'scatter', 'heatmap', 'gauge', 'sparkline'] as const;
@@ -49,7 +50,7 @@ const words = {
 type Visual = { kind: ChartKind; points: ChartPoint[]; locale: ChartLocale; bounds: readonly [number, number] };
 
 function Plot({ kind, points, locale, bounds }: Visual) {
-  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const number = numberFormat(locale, { maximumFractionDigits: 2 });
   const t = words[locale];
   const showComparison = points.some(({ comparison }) => typeof comparison === 'number');
   const axes = <>
@@ -133,7 +134,7 @@ export function ChartCard({ title, dataset, kind, locale, bounds = [0, 100] }: {
   title: string; dataset: ChartDataset; kind: ChartKind; locale: ChartLocale; bounds?: readonly [number, number];
 }) {
   const t = words[locale];
-  const number = useMemo(() => new Intl.NumberFormat(locale), [locale]);
+  const number = useMemo(() => numberFormat(locale), [locale]);
   const points = dataset.points.map((point) => ({
     ...point, value: Number.isFinite(point.value) ? point.value : null,
     comparison: Number.isFinite(point.comparison) ? point.comparison : undefined,
@@ -157,7 +158,7 @@ export function ChartCard({ title, dataset, kind, locale, bounds = [0, 100] }: {
     {(dataset.source || timestamp) && <p className="nx-chart-meta">
       {dataset.source && <span>{t.source} <bdi>{dataset.source}</bdi></span>}
       {timestamp && <span>{t.last} <time dateTime={timestamp.toISOString()}>
-        <bdi>{new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(timestamp)}</bdi>
+        <bdi>{dateFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(timestamp)}</bdi>
       </time></span>}
     </p>}
     {visible ? <>
@@ -181,11 +182,11 @@ export function ComparisonMetric({ locale, label, value, previous, provenance, i
   locale: ChartLocale; label: string; value: number; previous: number; provenance: Provenance; icon?: ReactNode;
 }) {
   const t = words[locale];
-  const type = new Intl.NumberFormat(locale);
-  const change = new Intl.NumberFormat(locale, { signDisplay: 'always' }).format(value - previous);
+  const type = numberFormat(locale);
+  const change = numberFormat(locale, { signDisplay: 'always' }).format(value - previous);
   const updated = provenance.origin === 'service' && provenance.updatedAt ? new Date(provenance.updatedAt) : undefined;
   const last = updated && Number.isFinite(updated.valueOf()) ?
-    ` · ${t.last} ${new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(updated)}` : '';
+    ` · ${t.last} ${dateFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(updated)}` : '';
   return <MetricTile label={label} value={type.format(value)}
     detail={`${t.comparison} ${change} · ${provenance.origin === 'simulated' ? t.simulated : provenance.source}${last}`} icon={icon} />;
 }

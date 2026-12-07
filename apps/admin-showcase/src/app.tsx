@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, ChevronRight, CircleHelp, Languages, Search } from 'lucide-react';
+import { asLocale, direction, normalizeSearch } from '../../../packages/i18n';
 import { NxDigitalClock } from '../../../packages/admin/digital-clock';
 import { AdminShell, type AdminGroup } from '../../../packages/admin/shell';
 import { AdminIcon, type AdminIconName } from '../../../packages/icons/admin-icon';
@@ -46,7 +47,7 @@ function readPage(): AdminIconName {
 
 function readLocale(): Locale {
   try {
-    return window.localStorage.getItem('nx-showcase-locale') === 'ar' ? 'ar' : 'en';
+    return asLocale(window.localStorage.getItem('nx-showcase-locale'));
   } catch {
     return 'en';
   }
@@ -112,7 +113,7 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.lang = locale;
-    document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.dir = direction(locale);
     try {
       window.localStorage.setItem('nx-showcase-locale', locale);
     } catch {
@@ -199,10 +200,6 @@ export function App() {
       }} />
     </Suspense> : active === 'overview' ? <Overview locale={locale} /> : <PageContent key={active} id={active} locale={locale} />}
   </AdminShell>;
-}
-
-function normalizeSearch(value: string, locale: Locale) {
-  return value.normalize('NFKD').toLocaleLowerCase(locale).replace(/[\p{M}\u0640]/gu, '').trim();
 }
 
 function PageContent({ id, locale }: { id: Exclude<AdminIconName, 'overview'>; locale: Locale }) {

@@ -54,3 +54,7 @@ The production build and 51 Chromium tests passed. The template test selected an
 ## P08 update center verification
 
 The production build and 53 Chromium tests passed. Two update tests exercised four channel choices, the mock check and installed/available versions, explicit capability/confirmation, cancellation, install and rollback history, package-verification progress, rejected channel restoration and safe Arabic presentation. Only the synthetic release adapter was invoked.
+
+## P09 localization verification
+
+The translation gate inspected 16 bilingual maps and 516 translation value pairs. A deliberately incomplete temporary catalog failed the check with missing-key and empty-value diagnostics. The production build and all 56 Chromium tests passed, including Arabic search across diacritics, tatweel and number variants; localized number, date and error formatting; and responsive RTL/LTR changes.

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { dateFormat, normalizeSearch } from '../i18n';
 import { Button, ConfirmAction, EmptyState, ErrorState, LoadingState, SearchBox } from '../ui';
 import { NxCard, StatusBadge } from '../ui/primitives';
 import { localizeTemplate, templateCatalog, type TemplateId, type TemplateLocale } from './catalog';
@@ -60,8 +61,7 @@ function LoadedTemplate({ template, locale, service }: { template: TemplateId; l
   const title = localizeTemplate(definition.title, locale);
   const context = localizeTemplate(definition.context, locale);
   const candidates = state.state === 'ready' ? state.result.records : [];
-  const normalize = (value: string) => value.normalize('NFKD').toLowerCase().replace(/[\p{M}\u0640]/gu, '');
-  const records = candidates.filter((record) => normalize(`${record.label} ${record.context}`).includes(normalize(search.trim())));
+  const records = candidates.filter((record) => normalizeSearch(`${record.label} ${record.context}`, locale).includes(normalizeSearch(search, locale)));
   const allowAction = service.permittedActions?.has(template) && service.acknowledge;
   const timestamp = state.state === 'ready' && state.result.updatedAt ? new Date(state.result.updatedAt) : undefined;
 
@@ -69,7 +69,7 @@ function LoadedTemplate({ template, locale, service }: { template: TemplateId; l
     <div className="nx-chart-header"><h2>{title}</h2>{service.mode === 'example' && <StatusBadge>{text.sample}</StatusBadge>}</div>
     {state.state === 'ready' && state.result.sourceLabel && <p className="description">{text.source} <bdi>{state.result.sourceLabel}</bdi>
       {timestamp && Number.isFinite(timestamp.valueOf()) && <> · <time dateTime={timestamp.toISOString()}>
-        {new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(timestamp)}
+        {dateFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(timestamp)}
       </time></>}
     </p>}
     {state.state === 'loading' && <LoadingState label={text.loading} />}
