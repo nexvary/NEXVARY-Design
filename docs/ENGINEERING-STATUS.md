@@ -7,7 +7,7 @@
 
 ## Supplemental directive
 
-The verified starting revision is `79ecac1426f740e66f1d7581e5b66c4b0657f962` (draft PR #3). The continuation covers company identity, background configuration and the clock independently of original application code. The official image and logo asset gates remain BLOCKED pending source files and confirmation of public redistribution. Optional diagnostics, security tooling, agent acceptance, P14 and central updates have their own gates in the matrix.
+The verified starting revision is `79ecac1426f740e66f1d7581e5b66c4b0657f962` (draft PR #3). The continuation covers company identity, background configuration and the clock independently of original application code. The official image and logo asset gates remain BLOCKED pending downloadable source files; public-use approval was received. Optional diagnostics, security tooling, agent acceptance, P14 and central updates have their own gates in the matrix.
 
 The supplemental diagnostics draft adds the optional browser module and an initial four-check Linux runner. The local engine is fixture-verified. Connected agents, production authorization, report lifecycle, and other inspection categories remain tracked.
 
@@ -24,3 +24,5 @@ P07 registers [34 administrative templates](ADMIN-TEMPLATES.md) with synthetic s
 P08 adds a [unified update center](UPDATE-CENTER.md) with local mock progress and confirmation paths. Central package verification, compatibility enforcement and live product rollout remain release-service and packaging work.
 
 P09 adds [shared localization helpers and a translation gate](LOCALIZATION.md). The local check complements the browser direction and language tests.
+
+P10 builds ten local packages and includes independent React/Vite, REST and Laravel/Inertia sample applications. Product guides are linked from the [integration guide](INTEGRATION-GUIDE.md).

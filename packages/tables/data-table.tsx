@@ -6,8 +6,8 @@ import {
   type PaginationState, type RowSelectionState, type SortingState, type VisibilityState,
 } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { normalizeSearch, numberFormat } from '../i18n';
-import { Checkbox } from '../ui';
+import { normalizeSearch, numberFormat } from '@nexvary/i18n';
+import { Checkbox } from '@nexvary/ui';
 import { makeCsv, saveDataset, type ExportDataset } from './export';
 
 export type TableQuery = {

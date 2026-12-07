@@ -77,3 +77,9 @@
 .nx-code { margin: 0; padding: var(--nx-space-2); background: var(--nx-background); border: var(--nx-border-width) solid var(--nx-border); border-radius: var(--nx-radius-sm); color: var(--nx-silver); overflow: auto; max-inline-size: 100%; }
 .nx-calendar { max-inline-size: 100%; overflow: auto; }
 .nx-calendar .rdp-root { --rdp-accent-color: var(--nx-accent-foreground); --rdp-accent-background-color: var(--nx-accent-surface); --rdp-today-color: var(--nx-accent-foreground); }
+
+.nx-card { min-inline-size: 0; color: var(--nx-text); background: var(--nx-panel); border: var(--nx-border-width) solid var(--nx-border); border-radius: var(--nx-radius); }
+.status-badge { display: inline-flex; gap: var(--nx-space-1); padding: 3px 8px; border: var(--nx-border-width) solid var(--nx-border); border-radius: var(--nx-radius-pill); color: var(--nx-silver); }
+.status-badge[data-tone="good"] { color: var(--nx-positive); }
+.status-badge[data-tone="attention"] { color: var(--nx-warning); }
+.status-badge[data-tone="critical"] { color: var(--nx-critical); }

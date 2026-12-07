@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { dateFormat, normalizeSearch, numberFormat } from '../../../packages/i18n';
+import { dateFormat, normalizeSearch, numberFormat } from '../../../packages/i18n/index';
 import type { ColumnDef, ColumnFiltersState } from '@tanstack/react-table';
 import { DataTable, type TableQuery } from '../../../packages/tables/data-table';
 import { NxCard, StatusBadge } from '../../../packages/ui/primitives';

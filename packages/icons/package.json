@@ -1,0 +1,27 @@
+{
+  "name": "@nexvary/icons",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./redirects/*": "./dist/assets/redirects/*"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "dependencies": {
+    "lucide-react": "0.542.0"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0"
+  }
+}

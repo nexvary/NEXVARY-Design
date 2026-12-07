@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, ChevronRight, CircleHelp, Languages, Search } from 'lucide-react';
-import { asLocale, direction, normalizeSearch } from '../../../packages/i18n';
+import { asLocale, direction, normalizeSearch } from '../../../packages/i18n/index';
 import { NxDigitalClock } from '../../../packages/admin/digital-clock';
 import { AdminShell, type AdminGroup } from '../../../packages/admin/shell';
 import { AdminIcon, type AdminIconName } from '../../../packages/icons/admin-icon';

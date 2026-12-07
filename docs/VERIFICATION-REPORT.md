@@ -58,3 +58,7 @@ The production build and 53 Chromium tests passed. Two update tests exercised fo
 ## P09 localization verification
 
 The translation gate inspected 16 bilingual maps and 516 translation value pairs. A deliberately incomplete temporary catalog failed the check with missing-key and empty-value diagnostics. The production build and all 56 Chromium tests passed, including Arabic search across diacritics, tatweel and number variants; localized number, date and error formatting; and responsive RTL/LTR changes.
+
+## P10 integration verification
+
+Ten scoped ESM packages built with declarations, were packed with integrity metadata and installed into three independent example directories. React/Vite navigation and the REST fixture passed Chromium smoke tests. The Laravel/Inertia frontend built from the same local packages and a PHP 8.5/Composer 2.9 container verified the Inertia report response. The destination built from a clean frozen install without prebuilt packages. All 57 showcase Chromium tests passed and npm/Composer reported zero vulnerabilities at verification time.

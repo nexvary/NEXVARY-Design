@@ -4,3 +4,6 @@ playwright-report/
 test-results/
 *.local
 .env*
+examples/*/vendor/
+examples/*/composer-cache/
+examples/*/public/build/

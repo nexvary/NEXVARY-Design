@@ -3,8 +3,8 @@ import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, Pie, PieChart, PolarAngleAxis, PolarGrid,
   PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer, Scatter, ScatterChart, XAxis, YAxis,
 } from 'recharts';
-import { dateFormat, numberFormat } from '../i18n';
-import { MetricTile, NxCard, StatusBadge } from '../ui/primitives';
+import { dateFormat, numberFormat } from '@nexvary/i18n';
+import { MetricTile, NxCard, StatusBadge } from '@nexvary/ui';
 
 export const chartKinds = ['line', 'area', 'bar', 'stacked', 'pie', 'donut', 'radar', 'scatter', 'heatmap', 'gauge', 'sparkline'] as const;
 export type ChartKind = typeof chartKinds[number];

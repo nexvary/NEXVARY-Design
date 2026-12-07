@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, ConfirmAction, Progress } from '../ui';
+import { Button, ConfirmAction, Progress } from '../ui/index';
 import { NxCard, StatusBadge } from '../ui/primitives';
 
 export const releaseChannels = ['stable', 'beta', 'development', 'enterprise'] as const;

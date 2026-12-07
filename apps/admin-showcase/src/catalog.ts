@@ -2,10 +2,10 @@ import type { AdminIconName } from '../../../packages/icons/admin-icon';
 import { developerLabel } from '../../../packages/identity/company';
 import type { Tone } from '../../../packages/ui/primitives';
 
-import { localize as l, type Localized } from '../../../packages/i18n';
+import { localize as l, type Localized } from '../../../packages/i18n/index';
 
 export { l };
-export type { Locale, Localized } from '../../../packages/i18n';
+export type { Locale, Localized } from '../../../packages/i18n/index';
 
 export const groups = {
   operations: l('Operations', 'العمليات'),
