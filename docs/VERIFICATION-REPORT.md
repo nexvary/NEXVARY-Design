@@ -104,3 +104,7 @@ Four Chromium tests cover the 34 template configurations and the common request 
 ## F03 isolated identity integration
 
 The same-origin adapter and the browser-driven TLS identity fixture passed both targeted Chromium tests. Secure HttpOnly SameSite cookies, invalid origins, stripped response details, no browser credential persistence, server-side tenant denial, session revocation/expiry, lockout, TOTP replay prevention, recovery code single use and password reset expiry/rotation were checked with synthetic data.
+
+## F04 defensive diagnostics
+
+Eleven tests passed on the local Linux runner, on pinned Ubuntu 24.04 and on Debian 12 with OpenSSL 3.0.22. The isolated fixtures exercise SHA-256 public key and persistence baselines, optional process mapping indicators, mTLS authorization, cross-tenant report denial, encrypted report tampering, expiration, deletion, concurrency, client disconnection, read-size/time limits and bounded local scheduling. No production hosts or inspection targets were accessed.
