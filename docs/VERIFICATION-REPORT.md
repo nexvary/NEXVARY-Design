@@ -96,3 +96,7 @@ Three independent package consumers built with all ten tarballs. The installed R
 ## F01 implemented criteria
 
 The acceptance fixture mounts the exported primitives in isolation. Six Chromium checks passed locally. The pinned three-engine run passed 16 checks, with two intentional skips for native clipboard permission automation on Firefox/WebKit. The checks exercise semantic tokens, forms, accessible constraints, Arabic and English calendars, overlays, feedback, appearance and product identity. Native touch picker operation and keyboard editing of the native date widget remain partial.
+
+## F02 administrative workflows
+
+Four Chromium tests cover the 34 template configurations and the common request lifecycle. Tests exercise empty, permission-denied, offline, invalid, partial and stale responses, plus filter recovery, cancellation and suppression of late results. The billing fixture verifies currency in both locales. The health fixture verifies the stale timestamp and removes the data after an offline response. The webhook record was returned to PARTIAL because earlier linked evidence exercised billing instead of webhook delivery.
