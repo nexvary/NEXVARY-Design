@@ -99,7 +99,7 @@ function Fixture() {
     default:
       return <><h1>Feedback</h1>
         <Card>Token-backed content</Card>
-        {(['neutral', 'good', 'warning', 'critical'] as const).map((tone) => <Badge key={tone} tone={tone}>{tone}</Badge>)}
+        {(['neutral', 'good', 'attention', 'critical'] as const).map((tone) => <Badge key={tone} tone={tone}>{tone === 'attention' ? 'warning' : tone}</Badge>)}
         <Alert title="Routine notification" /><Alert title="Critical notification" urgent />
         <Progress label="Determinate progress" value={30} maximum={80} /><Progress label="Waiting progress" />
         <Skeleton /><LoadingState label="Loading report" />
