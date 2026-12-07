@@ -152,3 +152,7 @@ The overview transferred no chart chunk. The chart route transferred 140,664 byt
 ## Library completion review
 
 The [criterion ledger](ACCEPTANCE-MATRIX.md) records scoped evidence for 348 of 348 engineering criteria and all 54 critical criteria. Its implementation count independently covers all 347 applicable delivery criteria. The latest checks use isolated administration and identity services, signed update consumers, generated installer targets and passive diagnostic fixtures with local and mTLS transport. Keyboard, focus and contrast have automated browser coverage. The standalone [accessibility review](ACCESSIBILITY-PERFORMANCE-REVIEW.md) records the representative exercise with Orca under P12.07. Production deployment qualification is tracked separately.
+
+## Shared full-color icon catalog
+
+The candidate includes 57 original gradient illustrations, 12 semantic controls and four attributed platform marks. Package verification checked 73 passive SVG assets and their local gradient references. Browser regression samples cover the entire rendered catalog, all 34 administrative templates, the twelve defensive diagnostic categories and the mobile RTL drawer. The new visual baselines use the existing pinned Playwright image. The earlier background and seal asset checks remain byte-for-byte comparisons. See the [icon guide](ICONS.md).
