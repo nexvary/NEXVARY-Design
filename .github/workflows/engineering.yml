@@ -86,6 +86,20 @@ jobs:
       - run: npm run build:candidate
       - run: cd package-artifacts && sha256sum -c SHA256SUMS
       - run: npm run verify:installer
+      - name: Qualify packed Full Installation on Linux
+        run: |
+          python3 scripts/assemble-full-bundle.py package-artifacts full-bundle
+          NX_FULL_VISUAL=1 NX_FULL_PREVIEW=full-preview node scripts/verify-full.mjs
+          python3 scripts/assemble-full-bundle.py package-artifacts full-bundle --evidence full-evidence --preview full-preview --zip NEXVARY-Design-v1.0.0-rc.3-Full-Installer.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: nexvary-full-qualification-linux-${{ github.sha }}
+          path: |
+            NEXVARY-Design-v1.0.0-rc.3-Full-Installer.zip
+            full-evidence/
+            test-results/
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: nexvary-candidate-${{ github.sha }}
@@ -108,7 +122,7 @@ jobs:
 
   installer-windows:
     runs-on: windows-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -117,3 +131,18 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build:installer
       - run: npm run test:installer
+      - run: npm run build:packages
+      - run: npm run build:candidate
+      - run: npx playwright install chromium
+      - name: Qualify packed Full Installation on Windows
+        run: |
+          python scripts/assemble-full-bundle.py package-artifacts full-bundle
+          node scripts/verify-full.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: nexvary-full-qualification-windows-${{ github.sha }}
+          path: |
+            full-evidence/
+            test-results/
+          if-no-files-found: ignore

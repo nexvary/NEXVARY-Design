@@ -1,3 +1,4 @@
+import { buildFullProfile } from './build-full-profile.mjs';
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
@@ -55,3 +56,5 @@ for (const [source, name] of [
         : bytes;
   await writeFile(join(destination, name), content);
 }
+
+await buildFullProfile(join(destination, "full"));

@@ -6,6 +6,7 @@ export * from './workflows/workflow-http';
 export * from './workflows/view';
 export * from './templates/catalog';
 export * from './templates/template';
+export { domains as templateOperations } from './templates/domain';
 export type { TemplateAction, TemplateActionRequest, TemplateFacts } from './templates/domain';
 export { TemplateActionError } from './templates/domain-view';
 export type { TemplateActionResult } from './templates/domain-view';

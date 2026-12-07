@@ -63,6 +63,8 @@ for (const required of [
   "cli.mjs",
   "dist/packages.json",
   "dist/NEXVARY-BRAND.txt",
+  "dist/full/apps/admin-showcase/src/main.tsx",
+  "dist/full/public/brand/nexvary-corporate-seal.webp",
 ]) {
   if (!installerArchive.files.some(({ path }) => path === required))
     throw new Error(`Installer missing ${required}`);

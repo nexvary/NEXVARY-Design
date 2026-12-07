@@ -1,3 +1,4 @@
+import { installation } from './installation';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { nexvaryCompany } from '../../../packages/identity/company';
 import { asLocale, direction, normalizeSearch } from '../../../packages/i18n/index';
@@ -44,15 +45,15 @@ const redirectIcons = Object.entries(import.meta.glob<string>(
 ));
 
 function readPage(): AdminIconName {
-  const hash = window.location.hash.slice(1);
+  const hash = window.location.hash.slice(1).split('/')[0];
   return pageIds.find((page) => page === hash) ?? 'overview';
 }
 
 function readLocale(): Locale {
   try {
-    return asLocale(window.localStorage.getItem('nx-showcase-locale'));
+    return asLocale(window.localStorage.getItem('nx-showcase-locale') ?? installation?.locale);
   } catch {
-    return 'en';
+    return installation?.locale ?? 'en';
   }
 }
 
@@ -195,7 +196,7 @@ export function App() {
       : active === 'charts' ? <Suspense fallback={null}><ChartPreview locale={locale} /></Suspense>
       : active === 'tables' ? <Suspense fallback={null}><TablePreview locale={locale} /></Suspense>
       : active === 'components' ? <Suspense fallback={null}><ComponentPreview locale={locale} /></Suspense>
-      : active === 'diagnostics' ? <Suspense fallback={null}><SecurityDiagnostics locale={locale} /></Suspense>
+      : active === 'diagnostics' ? <Suspense fallback={null}><SecurityDiagnostics locale={locale} adapters={installation?.diagnostics} categoryExamples={Boolean(installation)} /></Suspense>
       : active === 'developer' ? <Suspense fallback={null}>
       <DeveloperAbout locale={locale} product={{
         name: 'NEXVARY Design',

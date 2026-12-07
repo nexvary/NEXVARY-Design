@@ -1,3 +1,4 @@
+import { installation } from './installation';
 import { useState } from 'react';
 import { defaultClock, validTimeZone, type ClockOptions } from '../../../packages/admin/digital-clock';
 import { NxCard } from '../../../packages/ui/primitives';
@@ -17,9 +18,10 @@ const text = {
 };
 
 function readClock(): ClockOptions {
+  const defaults = installation ? { ...defaultClock, ...installation.clock } : defaultClock;
   try {
     const value: Partial<ClockOptions> | null = JSON.parse(localStorage.getItem(key) ?? 'null');
-    if (!value) return defaultClock;
+    if (!value) return defaults;
     return {
       visible: value.visible !== false,
       hourCycle: value.hourCycle === 'h12' ? 'h12' : 'h23',
@@ -28,7 +30,7 @@ function readClock(): ClockOptions {
       showDate: value.showDate !== false,
     };
   } catch {
-    return defaultClock;
+    return defaults;
   }
 }
 

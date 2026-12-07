@@ -1,3 +1,5 @@
+import { installation } from './installation';
+import packageMetadata from '../../../package.json';
 import { useRef, useState } from 'react';
 import '../../../packages/ui/components.css';
 import { UpdateCenter, type ReleaseChannel, type UpdateReport, type UpdateSource, type UpdateStep } from '../../../packages/admin/updates/center';
@@ -23,8 +25,10 @@ export function UpdatePreview({ locale }: { locale: Locale }) {
   const t = words[locale];
   const [grant, setGrant] = useState(false);
   const [fail, setFail] = useState(false);
-  const lastReport = useRef(initial);
-  const previous = useRef(initial.installed);
+  const [first] = useState(() => installation
+    ? { ...initial, installed: packageMetadata.version, channel: installation.channel } : initial);
+  const lastReport = useRef(first);
+  const previous = useRef(first.installed);
   const source: UpdateSource = {
     mode: 'example',
     cancellableDownload: true,
@@ -78,6 +82,6 @@ export function UpdatePreview({ locale }: { locale: Locale }) {
       <label><input type="checkbox" checked={grant} onChange={(event) => setGrant(event.target.checked)} /> {t.grant}</label>
       <label><input type="checkbox" checked={fail} onChange={(event) => setFail(event.target.checked)} /> {t.fail}</label>
     </div>
-    <UpdateCenter locale={locale} initial={initial} source={source} />
+    <UpdateCenter locale={locale} initial={first} source={source} />
   </div>;
 }

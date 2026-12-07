@@ -1,3 +1,4 @@
+import { installation } from './installation';
 import { useEffect, useState } from 'react';
 import { Icon } from '@nexvary/icons';
 import { defaultAppearance, appearanceStorageKey, parseAppearance, themes, backgrounds, type Appearance, type BackgroundLevel, type Theme } from '../../../packages/tokens/preferences';
@@ -28,9 +29,10 @@ const backgroundNames = {
 
 export function readAppearance(): Appearance {
   const theme = new URLSearchParams(location.search).get('theme');
-  let stored = defaultAppearance;
+  let stored = installation ? { ...defaultAppearance, theme: installation.theme } : defaultAppearance;
   try {
-    stored = parseAppearance(localStorage.getItem(appearanceStorageKey));
+    const raw = localStorage.getItem(appearanceStorageKey);
+    if (raw) stored = parseAppearance(raw);
   } catch {
     // Storage access can be disabled by the browser.
   }

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.0.0-rc.3
+
+- Added a Full installation profile that uses the approved NEXVARY console with packaged libraries and direct routes for all 34 administrative templates.
+- Added local owner installers for Windows and Linux, loopback Start and Stop launchers, and installed-application verification against the approved visual baselines.
+- Added labelled examples for all twelve diagnostic categories in the Full console and preserved disconnected behavior for real inspection modes.
+
 ## 1.0.0-rc.2
 
 - Centralized original gradient SVG icons, semantic controls and attributed platform marks in `@nexvary/icons`. The showcase, libraries and generated installer applications use the shared catalog.
