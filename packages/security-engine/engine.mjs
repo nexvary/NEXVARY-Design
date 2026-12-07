@@ -46,10 +46,16 @@ async function boundedRead(path, signal, encoding = 'utf8') {
   }
 }
 
-export const localInputs = { read: boundedRead, readBytes: (path, signal) => boundedRead(path, signal, null), lstat, home: homedir };
+export const localInputs = { read: boundedRead, readBytes: (path, signal) => boundedRead(path, signal, null), lstat, home: homedir, uid: () => process.geteuid?.() };
 
 function outcome(id, status, severity, evidence) {
   return { id, status, severity, confidence: status === 'review' || status === 'completed' ? 'bounded' : 'unknown', evidence };
+}
+
+function readUidZeroAccounts(contents) {
+  const entries = contents.split('\n').filter(Boolean).map((line) => line.split(':'));
+  if (!entries.length || entries.some((entry) => entry.length !== 7 || !entry[0] || !/^\d+$/.test(entry[2]))) return undefined;
+  return entries.filter((entry) => Number(entry[2]) === 0).map(([name]) => name);
 }
 
 async function inspect(id, io, signal, baseline) {
@@ -89,11 +95,25 @@ async function inspect(id, io, signal, baseline) {
       Object.assign(evidence, { compared: fingerprints.size, added, missing, unparsed });
       review ||= Boolean(added || missing || unparsed);
       if (baseline.configuration) {
-        const accounts = await inspect('accounts', io, signal);
+        const accounts = readUidZeroAccounts(await io.read('/etc/passwd', signal));
         const { policyChanged, policyMissing } = baseline.configuration;
-        const accountCoverageIncomplete = accounts.status === 'unavailable';
-        Object.assign(evidence, baseline.configuration, accounts.evidence, { accountCoverageIncomplete });
-        review ||= Boolean(policyChanged || policyMissing || accountCoverageIncomplete || accounts.status === 'review');
+        const accountCoverageIncomplete = accounts === undefined;
+        Object.assign(evidence, baseline.configuration, { accountCoverageIncomplete });
+        if (accounts) {
+          evidence.uidZeroCount = accounts.length;
+          const expected = baseline.approvedAccounts;
+          if (expected) {
+            evidence.unexpectedUidZeroCount = accounts.filter((name) => !expected.has(name)).length;
+            evidence.missingUidZeroCount = [...expected].filter((name) => !accounts.includes(name)).length;
+            review ||= Boolean(evidence.unexpectedUidZeroCount || evidence.missingUidZeroCount);
+          } else review ||= accounts.length !== 1;
+        }
+        const uid = io.uid?.();
+        if (Number.isInteger(uid) && Number.isInteger(file.uid) && Number.isInteger(directory.uid)) {
+          evidence.unexpectedSshOwner = file.uid !== uid || directory.uid !== uid;
+          review ||= evidence.unexpectedSshOwner;
+        }
+        review ||= Boolean(policyChanged || policyMissing || accountCoverageIncomplete);
       }
     }
     return outcome(id, review ? 'review' : 'completed', review ? 'Medium' : 'Informational', evidence);
@@ -101,9 +121,9 @@ async function inspect(id, io, signal, baseline) {
   const inputs = fixedInputs[id === 'network-baseline' ? 'network' : id];
   const snapshot = await Promise.all(inputs.map((path) => io.read(path, signal)));
   if (id === 'accounts') {
-    const entries = snapshot[0].split('\n').filter((line) => line.length > 0);
-    if (!entries.length || entries.some((line) => line.split(':').length !== 7)) return outcome(id, 'unavailable', 'Unknown', {});
-    const uidZeroCount = entries.filter((line) => line.split(':')[2] === '0').length;
+    const users = readUidZeroAccounts(snapshot[0]);
+    if (!users) return outcome(id, 'unavailable', 'Unknown', {});
+    const uidZeroCount = users.length;
     return outcome(id, uidZeroCount !== 1 ? 'review' : 'completed', uidZeroCount !== 1 ? 'Medium' : 'Informational', { uidZeroCount });
   }
   if (id === 'network' || id === 'network-baseline') {

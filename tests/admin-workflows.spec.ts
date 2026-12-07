@@ -1,14 +1,20 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Browser } from '@playwright/test';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createServer, type ViteDevServer } from 'vite';
 import { workflowFixture } from './fixtures/admin-workflows/backend';
 
 let server: ViteDevServer;
 let origin = '';
+let cache: string;
 const fixture = workflowFixture(() => origin);
 
 test.beforeAll(async () => {
+  cache = await mkdtemp(join(tmpdir(), 'nx-workflow-fixtures-'));
   server = await createServer({
+    cacheDir: cache, logLevel: 'error', optimizeDeps: { entries: ['tests/fixtures/admin-workflows/index.html'] },
     server: { host: '127.0.0.1', port: 0, watch: null },
     plugins: [{ name: 'workflow-fixture', configureServer(vite) { vite.middlewares.use(fixture.middleware); } }],
   });
@@ -17,7 +23,10 @@ test.beforeAll(async () => {
   if (!address || typeof address === 'string') throw new Error('Missing loopback server');
   origin = `http://127.0.0.1:${address.port}`;
 });
-test.afterAll(async () => { await server?.close(); });
+test.afterAll(async () => {
+  await server?.close();
+  if (cache) await rm(cache, { recursive: true, force: true });
+});
 
 async function actor(browser: Browser, organization = 'north', workspace = 'studio', write = true, publish = true) {
   const context = await browser.newContext();
@@ -165,7 +174,7 @@ test('scoped workflows remain keyboard accessible on a narrow Arabic viewport', 
       await expect(page.getByRole('group', { busy: false }).first()).toBeVisible();
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
       const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).include('main').analyze();
-      expect(audit.violations.map(({ id }) => id)).toEqual([]);
+      expect(audit.violations.map(({ id, nodes }) => ({ id, nodes: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })) }))).toEqual([]);
     }
 
     const picker = page.getByLabel('اختر سجلًا');

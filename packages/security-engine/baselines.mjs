@@ -68,6 +68,16 @@ function validateSshPolicy(value) {
   return { policyMissing, policyChanged, policyCompared: expected.length - policyMissing };
 }
 
+function validateSshAccounts(accounts) {
+  if (accounts === undefined) return undefined;
+  const approved = accounts?.uidZeroUsers;
+  if (!Array.isArray(approved) || approved.length > 32 ||
+    approved.some((name) => typeof name !== 'string' || !/^[a-z_][a-z0-9_-]{0,63}$/i.test(name))) {
+    throw new Error('Supply approved local UID-zero account names.');
+  }
+  return new Set(approved);
+}
+
 export function validateBaseline(preset, value) {
   if (preset !== 'ssh-baseline' && preset !== 'persistence-baseline') return undefined;
   if (preset === 'ssh-baseline') {
@@ -76,7 +86,8 @@ export function validateBaseline(preset, value) {
       fingerprints.some((item) => typeof item !== 'string' || !baselineFingerprint.test(item))) {
       throw new Error('Supply an approved SSH SHA-256 fingerprint baseline.');
     }
-    return { fingerprints: new Set(fingerprints), configuration: Array.isArray(value) ? undefined : validateSshPolicy(value) };
+    return { fingerprints: new Set(fingerprints), configuration: Array.isArray(value) ? undefined : validateSshPolicy(value),
+      approvedAccounts: Array.isArray(value) ? undefined : validateSshAccounts(value.accounts) };
   }
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Supply an approved persistence baseline.');
   const entries = Object.entries(value);

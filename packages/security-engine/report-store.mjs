@@ -9,6 +9,7 @@ const reportId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const evidenceKeys = new Set([
   'directoriesWritableByOthers', 'keyFileWritableByOthers', 'uidZeroCount', 'tcpListenerCount', 'oneMinuteLoad',
   'policyChanged', 'policyMissing', 'policyCompared', 'accountCoverageIncomplete',
+  'unexpectedUidZeroCount', 'missingUidZeroCount', 'unexpectedSshOwner',
   'unexpectedTcpPortCount', 'ruleCount', 'configuredTlsCertificates', 'invalidTlsCertificates',
   'expiredTlsCertificates', 'expiringTlsCertificates', 'notYetValidTlsCertificates', 'coverageIncomplete',
   'uptimeSeconds', 'availableMemoryPercent', 'loadAboveBaseline', 'memoryBelowBaseline', 'compared', 'added', 'missing', 'unparsed', 'changed', 'unavailable', 'executableAnonymous', 'executableDeleted',
