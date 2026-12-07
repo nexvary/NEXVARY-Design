@@ -78,7 +78,7 @@ test("plans an isolated integration and refuses incompatible, symlinked or occup
   }
   assert.equal(await readFile(file, "utf8"), compatible);
   assert.throws(() => run("--target", host, "--apply"), /already exists/);
-  await symlink(host, join(host, "nexvary-admin"));
+  await symlink(host, join(host, "nexvary-admin"), "junction");
   assert.throws(
     () => run("--target", host, "--mode", "integrate"),
     /Symbolic links/,
@@ -95,7 +95,7 @@ test("rolls back after a partial write failure while preserving existing host fi
       output,
       new Map([
         ["first.txt", "new file"],
-        ["nested/first.txt", "new nested file"],
+        [join("nested", "first.txt"), "new nested file"],
         ["nested", "directory collision"],
       ]),
     ),
@@ -111,7 +111,7 @@ test("rolls back after a partial write failure while preserving existing host fi
 test("requires confirmation for rollback and preserves edits and unexpected directories", async (t) => {
   const host = await fixture(t);
   const output = join(host, "sidecar");
-  await install(output, new Map([["nested/file.txt", "generated"]]));
+  await install(output, new Map([[join("nested", "file.txt"), "generated"]]));
   assert.deepEqual(await rollback(output, false), [join("nested", "file.txt")]);
   const file = join(output, "nested/file.txt");
   await writeFile(file, "edited");
@@ -146,4 +146,90 @@ test("rejects modified and symlinked dependency archives before installation", a
     loadArchives(path, ["@nexvary/admin"], "0.0.0"),
     /Symbolic links/,
   );
+});
+
+test("installer profiles and clock defaults are validated before writing", async (t) => {
+  const root = await fixture(t);
+  const target = join(root, "panel");
+  const operations = run(
+    "--target",
+    target,
+    "--template",
+    "operations",
+    "--clock-zone",
+    "Africa/Cairo",
+    "--clock-format",
+    "h12",
+    "--auth-path",
+    "/api/account/session",
+  );
+  assert.equal(operations.template, "operations");
+  assert(operations.modules.includes("clock"));
+  assert(operations.modules.includes("updates"));
+  assert(operations.modules.includes("authentication"));
+  assert(!operations.modules.includes("diagnostics"));
+  assert.throws(
+    () => run("--target", target, "--clock-zone", "Invalid/Zone"),
+    /time zone/i,
+  );
+  assert.throws(
+    () =>
+      run(
+        "--target",
+        target,
+        "--template",
+        "operations",
+        "--auth-path",
+        "//wrong.invalid",
+      ),
+    /root-relative/,
+  );
+  assert.deepEqual(await readdir(root), []);
+});
+
+test("interrupted-install recovery preserves live installers and refuses edits before removing journaled files", async (t) => {
+  const host = await fixture(t);
+  const root = join(host, "nexvary-admin");
+  await mkdir(root);
+  await mkdir(join(root, "assets"));
+  const progress = join(root, ".nexvary-install-progress.json");
+  const pending = join(root, ".nexvary-install-pending");
+  const installed = join(root, "main.tsx");
+  const plan = {
+    version: 1,
+    pid: process.pid,
+    files: {
+      "main.tsx": hash("generated"),
+      [join("assets", "data")]: hash("later"),
+    },
+  };
+  await writeFile(progress, JSON.stringify(plan));
+  await writeFile(installed, "generated");
+  await writeFile(pending, "partially written fixture");
+  await writeFile(join(host, "keep.txt"), "host original");
+  assert.throws(
+    () => run("--target", root, "--recover"),
+    /may still be running/,
+  );
+  const releasedPid = Number(
+    execFileSync(process.execPath, ["-p", "process.pid"], {
+      encoding: "utf8",
+    }).trim(),
+  );
+  await writeFile(progress, JSON.stringify({ ...plan, pid: releasedPid }));
+  assert.throws(
+    () => run("--target", root, "--rollback"),
+    /requires --recover/,
+  );
+  assert.deepEqual(run("--target", root, "--recover").files, ["main.tsx"]);
+  await writeFile(installed, "user edited");
+  assert.throws(
+    () => run("--target", root, "--recover", "--apply"),
+    /edited file prevents/,
+  );
+  assert.equal(await readFile(installed, "utf8"), "user edited");
+  await writeFile(installed, "generated");
+  assert.equal(run("--target", root, "--recover", "--apply").applied, true);
+  assert.deepEqual(await readdir(host), ["keep.txt"]);
+  assert.equal(await readFile(join(host, "keep.txt"), "utf8"), "host original");
 });

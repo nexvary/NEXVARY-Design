@@ -24,3 +24,4 @@
 - F02 adds typed administrative response states, cancellation, retry and scoped action handling.
 - F03 adds a strict same-origin HTTP identity adapter and isolated TLS integration tests.
 - F04 adds optional defensive baselines, process-map heuristics, mTLS inspection and tenant-scoped encrypted reporting.
+- F05 adds installer profiles, configurable clock and identity, and durable no-overwrite installation recovery.

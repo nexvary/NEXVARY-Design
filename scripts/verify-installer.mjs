@@ -44,6 +44,11 @@ async function verifyBrowser(browser, backend, directory) {
   try {
     await page.goto("http://127.0.0.1:" + server.address().port);
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await page.emulateMedia({ colorScheme: "light" });
+    await expect(page.locator(".admin-workspace")).toHaveCSS(
+      "background-image",
+      /day-background/,
+    );
     await expect(
       page.getByRole("heading", { name: "مساحة العمل", exact: true }),
     ).toBeVisible();
@@ -93,6 +98,16 @@ try {
         backend,
         "--locale",
         "ar",
+        "--theme",
+        "system",
+        "--template",
+        "operations",
+        "--clock-zone",
+        "Africa/Cairo",
+        "--clock-format",
+        "h12",
+        "--auth-path",
+        "/api/account/session",
         "--modules",
         "authentication,charts,clock,diagnostics,updates",
         "--artifacts",

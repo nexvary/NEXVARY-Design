@@ -83,3 +83,15 @@ jobs:
           docker run --rm -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer -v "$example:/app" -w /app "$image" install --no-interaction --no-scripts --prefer-dist
           docker run --rm -u "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer -v "$example:/app" -w /app "$image" audit --locked
           docker run --rm --network none -u "$(id -u):$(id -g)" -v "$example:/app" -w /app --entrypoint php "$image" verify.php
+
+  installer-windows:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.20.0"
+      - run: npm ci --ignore-scripts
+      - run: npm run build:installer
+      - run: npm run test:installer

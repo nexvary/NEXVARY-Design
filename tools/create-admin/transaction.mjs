@@ -1,32 +1,74 @@
-import { mkdir, open, readFile, rmdir, unlink } from "node:fs/promises";
+import { link, mkdir, open, readFile, rmdir, unlink } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, sep } from "node:path";
-import { fileTree, hash, json, safePath } from "./project.mjs";
+import { fileTree, hash, json, readJson, safePath, stat } from "./project.mjs";
 
 const receipt = ".nexvary-install.json";
+const progress = ".nexvary-install-progress.json";
+const pending = ".nexvary-install-pending";
+const recoveryLock = ".nexvary-install-recovery";
 
-async function clean(root, written, dirs) {
-  for (const name of [...written].reverse()) await unlink(join(root, name));
-  for (const directory of [...dirs].reverse()) await rmdir(directory);
+function expectedPath(root, name) {
+  const rel = relative(root, join(root, name));
+  if (
+    !rel ||
+    rel !== name ||
+    isAbsolute(name) ||
+    rel === ".." ||
+    rel.startsWith(`..${sep}`)
+  ) {
+    throw new Error(`Invalid generated path: ${name}`);
+  }
+  return join(root, name);
+}
+
+function expectedDirs(root, names) {
+  const dirs = new Set([root]);
+  for (const name of names) {
+    for (
+      let directory = dirname(expectedPath(root, name));
+      !dirs.has(directory);
+      directory = dirname(directory)
+    ) {
+      dirs.add(directory);
+    }
+  }
+  return dirs;
+}
+
+async function clean(root, files, dirs) {
+  for (const name of [...files].reverse()) await unlink(join(root, name));
+  const deepFirst = [...dirs].sort(
+    (a, b) => b.split(sep).length - a.split(sep).length,
+  );
+  for (const directory of deepFirst) await rmdir(directory);
+}
+
+async function writeDurable(file, data, register) {
+  const output = await open(file, "wx", 0o600);
+  try {
+    register();
+    await output.writeFile(data);
+    await output.sync();
+  } finally {
+    await output.close();
+  }
 }
 
 export async function install(root, files) {
-  if (files.has(receipt)) throw new Error("Reserved installer receipt path.");
-  for (const name of files.keys()) {
-    const rel = relative(root, join(root, name));
-    if (
-      !rel ||
-      rel !== name ||
-      isAbsolute(name) ||
-      rel === ".." ||
-      rel.startsWith(`..${sep}`)
-    ) {
-      throw new Error(`Invalid generated path: ${name}`);
-    }
-  }
+  const reserved = [receipt, progress, pending, recoveryLock];
+  const hashes = Object.fromEntries(
+    Array.from(files, ([name, data]) => {
+      expectedPath(root, name);
+      if (reserved.includes(name.split(sep)[0]))
+        throw new Error("Reserved installer metadata path.");
+      return [name, hash(data)];
+    }),
+  );
+
   await safePath(root);
   await mkdir(root, { mode: 0o700 });
   const dirs = new Set([root]);
-  const written = [];
+  const written = new Set();
   async function ensure(path) {
     if (dirs.has(path)) return;
     await ensure(dirname(path));
@@ -35,35 +77,104 @@ export async function install(root, files) {
   }
 
   try {
-    for (const [name, data] of [
-      ...files,
-      [
-        receipt,
-        json(
-          Object.fromEntries(
-            Array.from(files, ([name, data]) => [name, hash(data)]),
-          ),
-        ),
-      ],
-    ]) {
+    await writeDurable(
+      join(root, progress),
+      json({ version: 1, pid: process.pid, files: hashes }),
+      () => written.add(progress),
+    );
+    for (const [name, data] of [...files, [receipt, json(hashes)]]) {
       const path = join(root, name);
+      const staged = join(root, pending);
       await ensure(dirname(path));
-      const output = await open(path, "wx");
-      written.push(name);
-      try {
-        await output.writeFile(data);
-      } finally {
-        await output.close();
-      }
+      await writeDurable(staged, data, () => written.add(pending));
+      await link(staged, path);
+      written.add(name);
+      await unlink(staged);
+      written.delete(pending);
     }
+    await unlink(join(root, progress));
   } catch (error) {
-    await clean(root, written, dirs);
+    await clean(
+      root,
+      [...written].filter((name) => name !== progress),
+      [...dirs].filter((directory) => directory !== root),
+    );
+    if (written.has(progress)) await unlink(join(root, progress));
+    await rmdir(root);
     throw error;
   }
 }
 
+function stillRunning(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return error.code !== "ESRCH";
+  }
+}
+
+export async function recover(root, apply) {
+  await safePath(root);
+  const journalPath = join(root, progress);
+  if (!(await stat(journalPath))?.isFile())
+    throw new Error("No interrupted installer journal was found.");
+  const journal = await readJson(journalPath);
+  if (
+    journal.version !== 1 ||
+    !Number.isSafeInteger(journal.pid) ||
+    journal.pid < 1 ||
+    !journal.files ||
+    typeof journal.files !== "object" ||
+    Array.isArray(journal.files) ||
+    Object.values(journal.files).some((value) => !/^[a-f0-9]{64}$/.test(value))
+  ) {
+    throw new Error("Invalid installer journal.");
+  }
+  if (stillRunning(journal.pid))
+    throw new Error("The installer process may still be running.");
+
+  const validDirs = expectedDirs(root, Object.keys(journal.files));
+  const observedDirs = new Set();
+  const files = await fileTree(root, "", observedDirs);
+  const paths = [];
+  for (const [name, bytes] of files) {
+    if (name === pending || name === progress) continue;
+    const expected =
+      name === receipt ? hash(json(journal.files)) : journal.files[name];
+    if (!expected || hash(bytes) !== expected)
+      throw new Error("Unrecognized or edited file prevents recovery.");
+    paths.push(name);
+  }
+  if ([...observedDirs].some((directory) => !validDirs.has(directory)))
+    throw new Error("Unexpected directories prevent recovery.");
+  if (apply) {
+    const lock = join(root, recoveryLock);
+    await mkdir(lock);
+    try {
+      for (const [name, bytes] of files) {
+        const current = await readFile(expectedPath(root, name));
+        if (hash(current) !== hash(bytes))
+          throw new Error("Project changed during recovery.");
+      }
+      await clean(
+        root,
+        [...files.keys()].filter((name) => name !== progress),
+        observedDirs,
+      );
+      await unlink(journalPath);
+    } finally {
+      await rmdir(lock);
+    }
+    await rmdir(root);
+  }
+  return paths;
+}
+
 export async function rollback(root, apply) {
   await safePath(root);
+  if (await stat(join(root, progress)))
+    throw new Error("An interrupted installation requires --recover.");
   const observedDirs = new Set();
   const files = await fileTree(root, "", observedDirs);
   const contents = files.get(receipt);
@@ -81,29 +192,17 @@ export async function rollback(root, apply) {
       "Project changed after generation. Preserve or move your edits before rollback.",
     );
   }
-  const dirs = new Set([root]);
-  for (const name of files.keys()) {
-    for (
-      let cursor = dirname(join(root, name));
-      !dirs.has(cursor);
-      cursor = dirname(cursor)
-    )
-      dirs.add(cursor);
-  }
+  const dirs = expectedDirs(root, files.keys());
   if ([...observedDirs].some((directory) => !dirs.has(directory)))
     throw new Error("Unexpected directories prevent rollback.");
   if (apply) {
-    const ordered = [...dirs].sort(
-      (a, b) => a.split(sep).length - b.split(sep).length,
-    );
     const list = [...files.keys(), receipt];
     for (const name of list) {
-      const path = join(root, name);
-      const bytes = await readFile(path);
+      const bytes = await readFile(join(root, name));
       if (hash(bytes) !== hash(name === receipt ? contents : files.get(name)))
         throw new Error("Project changed during rollback.");
     }
-    await clean(root, list, ordered);
+    await clean(root, list, dirs);
   }
   return [...files.keys()];
 }

@@ -108,3 +108,7 @@ The same-origin adapter and the browser-driven TLS identity fixture passed both 
 ## F04 defensive diagnostics
 
 Eleven tests passed on the local Linux runner, on pinned Ubuntu 24.04 and on Debian 12 with OpenSSL 3.0.22. The isolated fixtures exercise SHA-256 public key and persistence baselines, optional process mapping indicators, mTLS authorization, cross-tenant report denial, encrypted report tampering, expiration, deletion, concurrency, client disconnection, read-size/time limits and bounded local scheduling. No production hosts or inspection targets were accessed.
+
+## F05 installer qualification
+
+The installer tests check profile selection, host compatibility, clock validation, authentication path validation, protected writes and explicit recovery from a synthetic interrupted journal. Recovery preserves a live process and edited generated data. React/Vite, React/REST and Laravel/Inertia remain buildable through packed local executables. Windows runs the fixture-based installer suite in its own GitHub Actions job.
