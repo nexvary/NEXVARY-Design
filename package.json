@@ -16,7 +16,11 @@
     "check:translations": "node scripts/check-translations.mjs",
     "build:packages": "node scripts/build-packages.mjs",
     "verify:consumers": "node scripts/verify-consumers.mjs",
-    "check:budgets": "node scripts/check-budgets.mjs"
+    "check:budgets": "node scripts/check-budgets.mjs",
+    "lint": "eslint apps packages scripts tests examples",
+    "format:check": "prettier --check .github/workflows/engineering.yml eslint.config.mjs scripts/check-licenses.mjs scripts/create-candidate.mjs",
+    "check:licenses": "node scripts/check-licenses.mjs",
+    "build:candidate": "node scripts/create-candidate.mjs"
   },
   "dependencies": {
     "@tanstack/react-table": "8.21.3",
@@ -34,7 +38,10 @@
     "@playwright/test": "1.63.0",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.7",
+    "eslint": "9.39.5",
+    "prettier": "3.10.2",
     "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0",
     "vite": "8.3.5"
   },
   "workspaces": [

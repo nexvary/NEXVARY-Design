@@ -1,0 +1,86 @@
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
+
+const project = JSON.parse(await readFile("package.json", "utf8"));
+const commit = execFileSync("git", ["rev-parse", "HEAD"], {
+  encoding: "utf8",
+}).trim();
+const output = resolve(process.argv[2] ?? "package-artifacts");
+const version = /^\d+\.\d+\.\d+(?:-[a-z\d.-]+)?$/i;
+if (!version.test(project.version))
+  throw new Error("Expected a semantic candidate version.");
+await mkdir(output);
+const packages = [];
+
+for (const workspace of project.workspaces) {
+  const manifest = JSON.parse(
+    await readFile(join(workspace, "package.json"), "utf8"),
+  );
+  if (manifest.version !== project.version)
+    throw new Error(`Package version mismatch: ${manifest.name}`);
+  const [artifact] = JSON.parse(
+    execFileSync("npm", ["pack", "--json", "--pack-destination", output], {
+      cwd: resolve(workspace),
+      encoding: "utf8",
+    }),
+  );
+  if (
+    !artifact.files.some(({ path }) => path === "dist/index.js") ||
+    !artifact.files.some(({ path }) => path === "dist/types/index.d.ts")
+  ) {
+    throw new Error(`Candidate missing compiled outputs: ${manifest.name}`);
+  }
+  packages.push({
+    name: manifest.name,
+    version: manifest.version,
+    archive: artifact.filename,
+    integrity: artifact.integrity,
+  });
+}
+
+const sbom = execFileSync(
+  "npm",
+  [
+    "sbom",
+    "--sbom-format",
+    "cyclonedx",
+    "--workspaces",
+    "--include-workspace-root",
+    "--omit=dev",
+  ],
+  { encoding: "utf8" },
+);
+const parsed = JSON.parse(sbom);
+if (parsed.bomFormat !== "CycloneDX" || !Array.isArray(parsed.components))
+  throw new Error("Invalid candidate SBOM.");
+await writeFile(
+  join(output, "sbom.cdx.json"),
+  JSON.stringify(parsed, null, 2) + "\n",
+  { flag: "wx" },
+);
+await writeFile(
+  join(output, "candidate.json"),
+  JSON.stringify({ version: project.version, commit, packages }, null, 2) +
+    "\n",
+  { flag: "wx" },
+);
+await writeFile(
+  join(output, "RELEASE-NOTES.md"),
+  `# NEXVARY Design ${project.version} candidate\n\nCommit: ${commit}\n\nBuild artifacts for engineering review. The manifest and checksum file identify the exact build. GitHub Actions records browser, accessibility, dependency and consumer verification for the matching run. See CHANGELOG.md and docs/ACCEPTANCE-MATRIX.md at this commit for scope and open criteria. Connected production services and the stable release require separate validation and owner approval.\n`,
+  { flag: "wx" },
+);
+const checksums = [];
+for (const file of (await readdir(output)).sort()) {
+  const contents = await readFile(join(output, file));
+  checksums.push(
+    `${createHash("sha256").update(contents).digest("hex")}  ${file}`,
+  );
+}
+await writeFile(join(output, "SHA256SUMS"), checksums.join("\n") + "\n", {
+  flag: "wx",
+});
+process.stdout.write(
+  `Built ${packages.length} candidates and ${parsed.components.length} SBOM components.\n`,
+);

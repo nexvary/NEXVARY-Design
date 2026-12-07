@@ -1,0 +1,17 @@
+# Release engineering
+
+All packages share a Semantic Versioning version. A candidate is identified by its version and full commit SHA. Record changes in the Unreleased section of the changelog. Use a major increment for incompatible public changes, a minor increment for compatible additions, and a patch increment for compatible corrections once the stable line exists.
+
+Run the verification workflow for a draft. Build local review artifacts with:
+
+```sh
+npm ci --ignore-scripts
+npm run build:packages
+npm run build:candidate -- /path/to/new-candidate-directory
+cd /path/to/new-candidate-directory
+sha256sum -c SHA256SUMS
+```
+
+The directory contains the compiled tarballs, a commit-specific manifest, a CycloneDX SBOM and release notes. Use checksums from a trusted distribution source. The generated checksum manifest detects content changes and does not attest who produced the artifacts.
+
+The GitHub workflow uses read-only repository permissions. Its candidate upload is a workflow artifact on the destination repository. A production release and consumer upgrade each require an explicit decision from their respective owners.
