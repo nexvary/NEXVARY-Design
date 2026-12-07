@@ -191,7 +191,7 @@ Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin 
       await readFile(join(dist, "update-center.tsx")),
     );
   if (settings.backend === "laravel-inertia") {
-    const view = "resources/views/app.blade.php";
+    const view = join("resources", "views", "app.blade.php");
     files.set(
       view,
       files
