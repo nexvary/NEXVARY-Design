@@ -51,6 +51,16 @@ jobs:
         run: npm run test:browser -- --project=chromium --output=test-results/visual tests/visual.spec.ts
         env:
           NX_VISUAL: "1"
+      - name: Prove visual mismatch detection
+        run: |
+          bash scripts/verify-visual-failure.sh
+          node scripts/verify-gate-failure.mjs > test-results/visual-failure-proof/static-gates.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: nexvary-visual-failure-proof-${{ github.sha }}
+          path: test-results/visual-failure-proof/
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: failure()
         with:

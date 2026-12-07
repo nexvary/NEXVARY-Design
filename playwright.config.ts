@@ -1,12 +1,14 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const executablePath = process.env.NX_CHROMIUM_PATH;
+const snapshotRoot = process.env.NX_SNAPSHOT_ROOT;
 const desktop = { ...devices['Desktop Chrome'] };
 const port = Number(process.env.NX_TEST_PORT ?? 4173);
 const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: './tests',
+  snapshotPathTemplate: snapshotRoot ? `${snapshotRoot}/{arg}-{projectName}-{platform}{ext}` : undefined,
   reporter: 'list',
   use: { baseURL, trace: 'retain-on-failure' },
   projects: [
