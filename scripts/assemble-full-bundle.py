@@ -15,8 +15,8 @@ parser.add_argument('--preview', type=Path)
 parser.add_argument('--zip', type=Path)
 args = parser.parse_args()
 manifest = json.loads((args.candidate / 'candidate.json').read_text())
-if manifest['version'] != '1.0.0-rc.3':
-    raise SystemExit('Expected the RC.3 candidate.')
+if manifest['version'] != '1.0.0-rc.4':
+    raise SystemExit('Expected the RC.4 candidate.')
 checks = dict(line.split('  ', 1)[::-1] for line in (args.candidate / 'SHA256SUMS').read_text().splitlines())
 for file, expected in checks.items():
     path = args.candidate / file
@@ -33,6 +33,7 @@ for file in (root / 'tools/full-installation').iterdir():
         shutil.copy2(file, args.bundle / file.name)
 shutil.copy2(root / 'docs/INTEGRATION-GUIDE.md', args.bundle / 'INTEGRATION-GUIDE.md')
 shutil.copy2(root / 'docs/FULL-INSTALLATION.md', args.bundle / 'FULL-INSTALLATION.md')
+shutil.copy2(root / "tools/debian/configure-server.sh", args.bundle / "configure-server.sh")
 shutil.copytree(root / 'public/licenses', args.bundle / 'licenses', dirs_exist_ok=True)
 if args.evidence:
     shutil.copytree(args.evidence, args.bundle / 'screenshots', dirs_exist_ok=True)

@@ -4,7 +4,11 @@ import { extname, resolve, sep } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
 
 const [statePath, token] = process.argv.slice(2);
-if (!statePath || !/^[a-f0-9]{64}$/.test(token ?? '')) throw new Error('Use the supplied start script.');
+const service = statePath === '--service';
+const port = service ? Number(token) : 0;
+if (service ? !Number.isInteger(port) || port < 1024 || port > 65535 : !statePath || !/^[a-f0-9]{64}$/.test(token ?? '')) {
+  throw new Error('Use the supplied start script or a valid service port.');
+}
 const dist = await realpath(resolve('dist'));
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain', '.md': 'text/plain' };
@@ -18,6 +22,7 @@ const server = createServer(async (req, res) => {
   try { url = new URL(req.url, `http://127.0.0.1:${port}`); }
   catch { res.writeHead(400).end(); return; }
   if (url.pathname === '/__nx-status' || url.pathname === '/__nx-stop') {
+    if (service) { res.writeHead(404).end(); return; }
     const auth = Buffer.from(req.headers.authorization ?? '');
     if (auth.length !== secret.length || !timingSafeEqual(auth, secret)) { res.writeHead(403).end(); return; }
     if (url.pathname === '/__nx-status' && req.method === 'GET') { res.writeHead(204).end(); return; }
@@ -40,12 +45,14 @@ const server = createServer(async (req, res) => {
     res.end(req.method === 'HEAD' ? undefined : bytes);
   } catch { res.writeHead(404).end(); }
 });
-await new Promise((done, failed) => server.once('error', failed).listen(0, '127.0.0.1', done));
-try {
-  await writeFile(statePath, JSON.stringify({ port: server.address().port, token, pid: process.pid }), { flag: 'wx', mode: 0o600 });
-} catch (error) {
-  server.close();
-  throw error;
+await new Promise((done, failed) => server.once('error', failed).listen(port, '127.0.0.1', done));
+if (!service) {
+  try {
+    await writeFile(statePath, JSON.stringify({ port: server.address().port, token, pid: process.pid }), { flag: 'wx', mode: 0o600 });
+  } catch (error) {
+    server.close();
+    throw error;
+  }
+  server.once('close', async () => { await unlink(statePath).catch(() => {}); });
 }
-server.once('close', async () => { await unlink(statePath).catch(() => {}); });
 for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => server.close());

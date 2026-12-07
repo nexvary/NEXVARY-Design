@@ -129,7 +129,7 @@ test('installed navigation, clock, identity, diagnostics and updates run without
   await run.click();
   await picture(page, '08-diagnostics-demo-1920');
   await route(page, 'update-preview', 'Update center preview');
-  await expect(page.locator('.nx-update-center').getByText('1.0.0-rc.3')).toBeVisible();
+  await expect(page.locator('.nx-update-center').getByText('1.0.0-rc.4')).toBeVisible();
   await page.getByRole('button', { name: 'Check for updates' }).click();
   await expect(page.getByRole('button', { name: 'Install', exact: true })).toBeDisabled();
   await picture(page, '09-update-center-1920');

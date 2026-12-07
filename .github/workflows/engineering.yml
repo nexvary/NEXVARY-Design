@@ -90,13 +90,13 @@ jobs:
         run: |
           python3 scripts/assemble-full-bundle.py package-artifacts full-bundle
           NX_FULL_VISUAL=1 NX_FULL_PREVIEW=full-preview node scripts/verify-full.mjs
-          python3 scripts/assemble-full-bundle.py package-artifacts full-bundle --evidence full-evidence --preview full-preview --zip NEXVARY-Design-v1.0.0-rc.3-Full-Installer.zip
+          python3 scripts/assemble-full-bundle.py package-artifacts full-bundle --evidence full-evidence --preview full-preview --zip NEXVARY-Design-v1.0.0-rc.4-Full-Installer.zip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: nexvary-full-qualification-linux-${{ github.sha }}
           path: |
-            NEXVARY-Design-v1.0.0-rc.3-Full-Installer.zip
+            NEXVARY-Design-v1.0.0-rc.4-Full-Installer.zip
             full-evidence/
             test-results/
           if-no-files-found: ignore

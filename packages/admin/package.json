@@ -1,6 +1,6 @@
 {
   "name": "@nexvary/admin",
-  "version": "1.0.0-rc.3",
+  "version": "1.0.0-rc.4",
   "private": true,
   "type": "module",
   "files": [
@@ -21,9 +21,9 @@
     "**/*.css"
   ],
   "dependencies": {
-    "@nexvary/ui": "1.0.0-rc.3",
-    "@nexvary/i18n": "1.0.0-rc.3",
-    "@nexvary/icons": "1.0.0-rc.3"
+    "@nexvary/ui": "1.0.0-rc.4",
+    "@nexvary/i18n": "1.0.0-rc.4",
+    "@nexvary/icons": "1.0.0-rc.4"
   },
   "peerDependencies": {
     "react": "^19.2.0"
