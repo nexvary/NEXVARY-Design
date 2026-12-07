@@ -52,7 +52,7 @@ async function verifyBrowser(browser, backend, directory) {
     await page.getByRole("link", { name: "عن المطور", exact: true }).click();
     const seal = page.getByRole("img", { name: "ختم شركة NEXVARY" });
     await expect(seal).toBeVisible();
-    await expect.poll(() => seal.evaluate((img) => img.naturalWidth)).toBe(256);
+    await expect.poll(() => seal.evaluate((img) => img.naturalWidth)).toBe(512);
     await page
       .getByRole("link", { name: "التشخيص الأمني", exact: true })
       .click();

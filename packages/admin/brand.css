@@ -1,0 +1,52 @@
+.admin-workspace {
+  --nx-official-day: url('./brand/nexvary-day-background-768.webp');
+  --nx-official-night: url('./brand/nexvary-night-background-768.webp');
+  --nx-graphic-image: var(--nx-night-image, var(--nx-official-night));
+  --nx-graphic-strength: 24%;
+  --nx-graphic-surface: color-mix(in srgb, var(--nx-background) calc(100% - var(--nx-graphic-strength)), transparent);
+  background-image: linear-gradient(var(--nx-graphic-surface) 72%, var(--nx-background)), var(--nx-graphic-image);
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: 100% max(100svh, 750px), max(100%, 150svh) auto;
+}
+
+@media (min-width: 769px) {
+  .admin-workspace {
+    --nx-official-day: url('./brand/nexvary-day-background-1280.webp');
+    --nx-official-night: url('./brand/nexvary-night-background-1280.webp');
+  }
+}
+
+@media (min-width: 1281px) {
+  .admin-workspace {
+    --nx-official-day: url('./brand/nexvary-day-background-1920.webp');
+    --nx-official-night: url('./brand/nexvary-night-background-1920.webp');
+  }
+}
+
+@media (min-width: 1921px) {
+  .admin-workspace {
+    --nx-official-day: url('./brand/nexvary-day-background-2560.webp');
+    --nx-official-night: url('./brand/nexvary-night-background-2560.webp');
+  }
+}
+
+@media (min-width: 2561px) {
+  .admin-workspace {
+    --nx-official-day: url('./brand/nexvary-day-background-3840.webp');
+    --nx-official-night: url('./brand/nexvary-night-background-3840.webp');
+  }
+}
+
+:root[data-theme="light"] .admin-workspace {
+  --nx-graphic-image: var(--nx-day-image, var(--nx-official-day));
+}
+
+:root[data-background="strong"] .admin-workspace { --nx-graphic-strength: 38%; }
+
+:root[data-background="off"] .admin-workspace,
+:root[data-contrast="high"] .admin-workspace { background-image: none; }
+
+@media (forced-colors: active), (prefers-contrast: more) {
+  .admin-workspace { background-image: none; }
+}

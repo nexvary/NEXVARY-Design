@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { cp, mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { basename, extname, join, resolve, sep } from 'node:path';
@@ -14,7 +14,7 @@ function npm(args, cwd, capture = false) {
 }
 
 async function serve(path, callback) {
-  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2' };
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.webp': 'image/webp' };
   const server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url, 'http://localhost');
@@ -46,6 +46,13 @@ try {
     const source = resolve('examples', example);
     const instance = join(temporary, example);
     await cp(source, instance, { recursive: true, filter: (file) => !['vendor', 'node_modules', 'dist', 'build'].includes(basename(file)) });
+    if (example === 'react-vite') {
+      const branding = join(instance, 'public', 'product');
+      await mkdir(branding, { recursive: true });
+      for (const tone of ['day', 'night']) {
+        await cp(resolve(`packages/admin/brand/nexvary-${tone}-background-768.webp`), join(branding, `${tone}.webp`));
+      }
+    }
     npm(['install', '--ignore-scripts', '--package-lock=false', '--no-audit', '--no-fund', ...packed], instance);
     npm(['run', 'build'], instance);
     if (example === 'laravel-inertia') {
@@ -62,6 +69,16 @@ try {
       await expect(page.getByRole('heading', { name: 'Sample workspace' })).toBeVisible();
       await page.getByRole('link', { name: 'Display settings' }).click();
       await expect(page.getByRole('heading', { name: 'Display settings' })).toBeVisible();
+      const workspace = page.locator('.admin-workspace');
+      await expect(workspace).toHaveCSS('background-image', /nexvary-night-background/);
+      const customNight = page.waitForResponse('**/product/night.webp');
+      await page.goto(url + '?productBrand');
+      expect((await customNight).ok()).toBeTruthy();
+      await expect(workspace).toHaveCSS('background-image', /product\/night.webp/);
+      const customDay = page.waitForResponse('**/product/day.webp');
+      await page.locator('html').evaluate((element) => { element.dataset.theme = 'light'; });
+      expect((await customDay).ok()).toBeTruthy();
+      await expect(workspace).toHaveCSS('background-image', /product\/day.webp/);
     });
     await serve(join(temporary, 'react-rest', 'dist'), async (url) => {
       await page.goto(url);

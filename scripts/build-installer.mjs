@@ -40,6 +40,7 @@ for (const [source, name] of [
   ["packages/security-diagnostics/diagnostics.tsx", "diagnostics.tsx"],
   ["packages/security-diagnostics/catalog.json", "catalog.json"],
   ["public/brand/nexvary-corporate-seal.webp", "nexvary-corporate-seal.webp"],
+  ["public/licenses/NEXVARY-BRAND.txt", "NEXVARY-BRAND.txt"],
 ]) {
   const bytes = await readFile(source);
   const content = name.endsWith(".tsx")

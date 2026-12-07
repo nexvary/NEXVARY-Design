@@ -16,7 +16,7 @@ node_modules/.bin/create-admin --target ./admin --backend react-vite --locale ar
   --artifacts /path/to/candidate --apply
 ```
 
-The first command prints the path, file list and scoped packages. The second copies only the needed candidate archives and verifies them against the supplied checksum manifest before writing. The preferred release channel is optional. The project configuration records the language, theme and selected modules. Use `--logo` with a PNG, JPEG or WebP up to 2 MB. The approved corporate seal is served with the About the Developer section.
+The first command prints the path, file list and scoped packages. The second copies only the needed candidate archives and verifies them against the supplied checksum manifest before writing. The preferred release channel is optional. The project configuration records the language, theme and selected modules. Use `--logo` with a PNG, JPEG or WebP up to 2 MB. The official day and night backgrounds come from the admin package stylesheet. The approved corporate seal is served with the About the Developer section.
 
 ## Existing projects
 

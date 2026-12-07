@@ -26,36 +26,53 @@ const backgroundNames = {
   strong: l('Strong', 'بارزة'),
 };
 
+export function readAppearance(): Appearance {
+  const theme = new URLSearchParams(location.search).get('theme');
+  let stored = defaultAppearance;
+  try {
+    stored = parseAppearance(localStorage.getItem(appearanceStorageKey));
+  } catch {
+    // Storage access can be disabled by the browser.
+  }
+  return theme === 'light' || theme === 'dark' ? { ...stored, theme } : stored;
+}
+
+export function applyAppearance(
+  appearance: Appearance,
+  prefersDark = matchMedia('(prefers-color-scheme: dark)').matches,
+  prefersContrast = matchMedia('(prefers-contrast: more)').matches,
+) {
+  const { dataset } = document.documentElement;
+  dataset.theme = appearance.theme === 'system' ? (prefersDark ? 'dark' : 'light') : appearance.theme;
+  dataset.background = appearance.background;
+  dataset.contrast = appearance.highContrast || prefersContrast ? 'high' : 'default';
+  dataset.motion = appearance.reducedMotion ? 'reduced' : 'default';
+}
+
 export function useAppearance() {
-  const [appearance, setAppearance] = useState<Appearance>(() => {
-    try {
-      return parseAppearance(localStorage.getItem(appearanceStorageKey));
-    } catch {
-      return defaultAppearance;
-    }
-  });
+  const [appearance, setAppearance] = useState(readAppearance);
 
   useEffect(() => {
-    const root = document.documentElement;
-    const preference = window.matchMedia('(prefers-color-scheme: dark)');
-    function applyTheme() {
-      root.dataset.theme = appearance.theme === 'system' ? (preference.matches ? 'dark' : 'light') : appearance.theme;
-    }
-    applyTheme();
-    if (appearance.theme === 'system') preference.addEventListener('change', applyTheme);
-    return () => preference.removeEventListener('change', applyTheme);
-  }, [appearance.theme]);
-
-  useEffect(() => {
-    document.documentElement.dataset.background = appearance.background;
-    document.documentElement.dataset.contrast = appearance.highContrast ? 'high' : 'default';
-    document.documentElement.dataset.motion = appearance.reducedMotion ? 'reduced' : 'default';
+    const preference = matchMedia('(prefers-color-scheme: dark)');
+    const contrast = matchMedia('(prefers-contrast: more)');
+    const apply = () => applyAppearance(appearance, preference.matches, contrast.matches);
+    apply();
+    if (appearance.theme === 'system') preference.addEventListener('change', apply);
+    contrast.addEventListener('change', apply);
     try {
-      if (appearance === defaultAppearance) return;
-      localStorage.setItem(appearanceStorageKey, JSON.stringify(appearance));
+      if (appearance !== defaultAppearance) localStorage.setItem(appearanceStorageKey, JSON.stringify(appearance));
+      const url = new URL(location.href);
+      if (['light', 'dark'].includes(url.searchParams.get('theme') ?? '')) {
+        url.searchParams.delete('theme');
+        history.replaceState(history.state, '', url);
+      }
     } catch {
       // The selected appearance remains active when storage is unavailable.
     }
+    return () => {
+      preference.removeEventListener('change', apply);
+      contrast.removeEventListener('change', apply);
+    };
   }, [appearance]);
 
   return { appearance, setAppearance };

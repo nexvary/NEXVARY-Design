@@ -11,7 +11,11 @@ for (const [path, item] of missing)
   process.stderr.write(
     `Missing distributable license metadata: ${path}@${item.version}\n`,
   );
-for (const name of ["LICENSE-REDIRECT-ICONS.txt", "kufi-OFL.txt"]) {
+for (const name of [
+  "LICENSE-REDIRECT-ICONS.txt",
+  "kufi-OFL.txt",
+  "NEXVARY-BRAND.txt",
+]) {
   const source = await readFile(`public/licenses/${name}`, "utf8");
   const packaged = await readFile(`dist/licenses/${name}`, "utf8");
   if (source !== packaged) throw new Error(`Notice mismatch: ${name}`);

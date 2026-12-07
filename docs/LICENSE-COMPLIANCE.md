@@ -15,8 +15,6 @@ The original repository's Composer manifest declares a proprietary license. No s
 
 ## Supplemental brand assets
 
-The owner approved public use of the proposed backgrounds and directed use of the corporate seal currently published on the official site. The available WebP is kept byte-for-byte at `public/brand/nexvary-corporate-seal.webp` (SHA-256 `e3c304e44b52e12bb832305890fcf6abc4c3b3d959a4abcbc66de7fb25697959`). It is the published NEXVARY COMPANY variant. [Official asset](https://nexvary.com/assets/corporate/seal-nav.webp)
-
-The exact background files remain BLOCKED pending the downloadable originals. The owner indicated they will send these later.
+The owner supplied the official corporate artwork for the day and night backgrounds and the seal. Approval covers NEXVARY-Design, Nexvary products and redistribution with approved packages. The [asset manifest](BRAND-ASSET-MANIFEST.md) records source and rendition hashes. The [brand notice](../public/licenses/NEXVARY-BRAND.txt) ships with the showcase, installed admin background package and generated starter.
 
 The listed company contact destinations were supplied for external links. The UI may use package-provided generic platform glyphs under their shipped notice. Those glyphs do not grant rights to the company logo.

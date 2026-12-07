@@ -19,7 +19,7 @@ test('the bilingual developer page uses only the approved destinations and copie
   const image = await seal.evaluate((element: HTMLImageElement) => element.decode().then(() => ({
     width: element.naturalWidth, source: new URL(element.currentSrc).pathname,
   })));
-  expect(image).toEqual({ width: 256, source: '/brand/nexvary-corporate-seal.webp' });
+  expect(image).toEqual({ width: 512, source: '/brand/nexvary-corporate-seal.webp' });
   const official = {
     'Visit official website': 'https://nexvary.com/',
     Facebook: 'https://www.facebook.com/share/14p9krEn5ij/',
