@@ -8,6 +8,7 @@ import {
 } from '../../../packages/ui/index';
 import { UpdateCenter, type UpdateReport } from '../../../packages/admin-updates/center';
 import { SecurityDiagnostics } from '../../../packages/security-diagnostics/diagnostics';
+import diagnosticsCatalog from '../../../packages/security-diagnostics/catalog.json';
 import { DeveloperAbout } from '../../../packages/identity/developer-about';
 import '../../../packages/tokens/theme.css';
 import '../../../packages/ui/components.css';
@@ -47,6 +48,19 @@ function Fixture() {
   const twoSteps = [{ id: 'find', label: 'Find record' }, { id: 'review', label: 'Review record' }];
 
   switch (params.get('fixture')) {
+    case 'diagnostic-categories':
+      return <SecurityDiagnostics locale={rtl ? 'ar' : 'en'} adapters={[
+        { mode: 'local', authorizedPresetIds: diagnosticsCatalog.categories.map(({ id }) => id),
+          run: async (id, signal) => {
+            signal.throwIfAborted();
+            return { scope: 'local', durationMs: 1, checks: [{ id, status: 'unavailable', severity: 'Unknown', confidence: 'unknown' }] };
+          } },
+        { mode: 'agent', authorizedPresetIds: ['system-health'], run: async (id, signal) => {
+          signal.throwIfAborted();
+          return { scope: 'agent', durationMs: 1, checks: [{ id, status: 'denied', severity: 'Unknown', confidence: 'unknown' }] };
+        } },
+      ]} />;
+
     case 'diagnostics':
       return <><h1>Diagnostic report fixture</h1><SecurityDiagnostics locale={rtl ? 'ar' : 'en'} adapters={[{
         mode: 'agent', authorizedPresetIds: ['quick'],

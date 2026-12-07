@@ -9,6 +9,8 @@ import test from 'node:test';
 import { createDiagnosticAgent } from '../packages/security-engine/agent.mjs';
 import { createDiagnosticReportStore } from '../packages/security-engine/report-store.mjs';
 import { createScopedDiagnosticsService } from '../packages/security-engine/service.mjs';
+import catalog from '../packages/security-diagnostics/catalog.json' with { type: 'json' };
+import { categoryInputs } from './fixtures/diagnostic-categories.mjs';
 import { connectDiagnostics } from '../packages/security-diagnostics/service-client.ts';
 
 async function fixture(t) {
@@ -72,19 +74,21 @@ test('mTLS accepts configured client scopes only and approvals bind execution an
   const storage = join(path, 'protected');
   await mkdir(storage, { mode: 0o700 });
   const reportStore = await createDiagnosticReportStore({ directory: storage, key: randomBytes(32), retentionMs: 60_000 });
+  const categories = catalog.categories.map(({ id }) => id);
+  const categoryFixture = categoryInputs(tls.cert.toString());
   let calls = 0;
   let pause;
   const visited = [];
   const agent = createDiagnosticAgent({
     tls: { ...tls, ca },
     identities: new Map([
-      [identity(clientA), { tenant: 'north', presets: ['accounts', 'network-baseline'], readReports: true, deleteReports: true }],
+      [identity(clientA), { tenant: 'north', presets: ['accounts', ...categories], readReports: true, deleteReports: true }],
       [identity(clientB), { tenant: 'south', presets: [], readReports: true }],
     ]),
-    io: { read: async (file, signal) => {
+    io: { ...categoryFixture.io, read: async (file, signal) => {
       calls++;
       if (file === '/proc/net/tcp' || file === '/proc/net/tcp6') return 'sl local_address rem_address st\n';
-      assert.equal(file, '/etc/passwd');
+      if (file !== '/etc/passwd') return categoryFixture.io.read(file, signal);
       if (pause) {
         pause.start();
         await new Promise((_, reject) => signal.addEventListener('abort', () => {
@@ -94,9 +98,7 @@ test('mTLS accepts configured client scopes only and approvals bind execution an
       }
       return 'root:x:0:0::/root:/bin/bash';
     } },
-    baselineFor: (tenant, preset) => tenant === 'north' && preset === 'network-baseline'
-      ? { expectedTcpPorts: [], firewall: { inboundDefault: 'deny', ruleCount: 2 }, tlsCertificates: [tls.cert.toString()] }
-      : undefined,
+    baselineFor: (tenant, preset) => tenant === 'north' ? categoryFixture.baselines.get(preset) : undefined,
     reportStore, audit: (entry) => visited.push(entry),
   });
   await new Promise((done) => agent.listen(0, '127.0.0.1', done));
@@ -152,6 +154,17 @@ test('mTLS accepts configured client scopes only and approvals bind execution an
     { tenant: 'north', preset: 'accounts', result: 'reported' },
     { tenant: 'north', preset: 'network-baseline', result: 'reported' },
   ]);
+
+  for (const id of categories) {
+    const ran = await call(clientA, 'POST', '/v1/diagnostics', { preset: id });
+    assert.equal(ran.status, 200, id);
+    const [check] = ran.body.checks;
+    assert.equal(check.id, id);
+    assert.equal(check.status, ['network-baseline', 'tls-posture'].includes(id) ? 'review' : 'completed', id);
+    const saved = await call(clientA, 'GET', '/v1/reports/' + ran.body.reportId);
+    assert.deepEqual(saved.body.report.checks[0], check);
+    assert.equal((await call(clientB, 'POST', '/v1/diagnostics', { preset: id })).status, 403);
+  }
 
   const auth = new Map(['north', 'south'].map((tenant) => {
     const session = randomBytes(16).toString('hex');

@@ -91,20 +91,26 @@ The `ssh-baseline` preset continues to accept a list of approved public-key fing
 
 ### Defensive category coverage
 
-| Approved category | Current library evidence |
-| --- | --- |
-| System health | Uptime, system load and available memory from bounded local reads |
-| SSH security | Current-account public-key fingerprints, file mode and approved effective settings snapshot |
-| User and privilege review | Aggregate local UID-zero count. Directory, role and sudo sources remain open |
-| File permissions | SSH authorization paths. Other application and host files remain open |
-| Process and runtime indicators | Aggregate load and memory, plus indicators from the diagnostic process. Broader process baselines remain open |
-| Memory mapping indicators | Anonymous and deleted executable mapping counts for the diagnostic process |
-| Persistence indicators | Digest comparison for a fixed set of approved files |
-| Services and scheduled tasks | A fixed scheduler configuration digest. Service and scheduler inventory remain open |
-| Local network posture | Local TCP listener counts and unexpected ports against an approved list |
-| Firewall configuration | Approved aggregate or native-format nftables export, evaluated offline. Automatic collection and complete rule interpretation remain open |
-| TLS configuration | Offline validity dates for locally supplied public certificates. Live endpoint and broader policy qualification remain open |
-| Software integrity and malware indicators | Bounded approved-file integrity and a separate synthetic YARA lab measurement. Software inventory and broader classifier coverage remain open |
+The engine and bilingual chooser share the twelve-category registry. An authorized adapter can grant individual categories. Each request carries only a preset ID and scope. `baselineFor` supplies operator-approved input within the server or agent boundary. The CLI reads the same input from the operator-selected bounded baseline JSON file. Review applies to the supplied evidence and missing or malformed input can yield an unavailable result.
+
+| Approved category | Operation | Bounded library evidence |
+| --- | --- | --- |
+| System health | `system-health` | Linux uptime, load and available memory compared with `maxOneMinuteLoad` and `minAvailableMemoryPercent` |
+| SSH security | `ssh-baseline` | Current-account public-key fingerprints, file mode, owner and an approved effective settings snapshot |
+| User and privilege review | `privilege-review` | `expected` and `observed` membership rows with opaque `id` and `source` (`local-group`, `sudo`, `directory-role`), reporting aggregate additions, removals and source changes |
+| File permissions | `file-permissions` | `expected` rows with `id`, numeric `mode` and `uid`. Fixed file IDs are `local-accounts`, `local-groups`, `scheduler` and `ssh-server`. Only metadata is read |
+| Process and runtime indicators | `runtime-baseline` | Aggregate load and memory plus executable mapping indicators from the diagnostic process |
+| Memory mapping indicators | `memory-indicators` | Counts of anonymous or deleted executable mappings for the diagnostic process |
+| Persistence indicators | `persistence-baseline` | Digest comparison for a fixed set of approved files |
+| Services and scheduled tasks | `service-inventory` | `expected` and `observed` rows with an opaque `id`, `kind` (`service` or `scheduled-task`) and boolean `enabled` |
+| Local network posture | `network-baseline` | Local TCP listener counts and unexpected ports against an approved list |
+| Firewall configuration | `firewall-posture` | The same approved aggregate or native-format nftables export used by the local network baseline |
+| TLS configuration | `tls-posture` | Offline validity dates for `tlsCertificates` and review of the reported `minimumProtocol` (`TLSv1` through `TLSv1.3`) |
+| Software integrity and malware indicators | `software-integrity` | `expected` and `observed` rows with opaque `id` and `sha256`. An observed row also has a scanner assessment (`clear`, `indicator` or `unavailable`) |
+
+The privilege, service and software inventories use trusted snapshots from operators or consuming backends. Expected and observed arrays are limited to 512 rows. Inventory IDs and hashes stay out of returned and stored reports. Snapshot provenance, system-specific inventory collection, live TLS policy, full firewall rule interpretation and optional classifier qualification are deployment concerns. A scanner indicator calls for review. It does not establish compromise.
+
+The registry and category suites exercise real calls against synthetic local inputs and a loopback mTLS agent, including per-preset authorization, repository report storage, redaction, cancellation and unavailable evidence. Browser fixtures verify bilingual options and inaccessible result states. See [the acceptance matrix](ACCEPTANCE-MATRIX.md) for the tested revisions.
 
 ### Selected structured-query measurement
 

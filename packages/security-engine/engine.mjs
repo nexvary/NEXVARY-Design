@@ -6,6 +6,8 @@ import { checkPersistence, memoryIndicators, parsePublicKeyFingerprints, validat
 
 import { reviewNetworkBaseline, validateNetworkBaseline } from './network-baseline.mjs';
 import { inspectRuntimeBaseline, validateRuntimeBaseline } from './runtime-baseline.mjs';
+import { approvedSnapshotPresetIds, inspectApprovedCategory } from './approved-categories.mjs';
+import catalog from '../security-diagnostics/catalog.json' with { type: 'json' };
 
 const MAX_BYTES = 256 * 1024;
 const TIMEOUT_MS = 1500;
@@ -22,7 +24,7 @@ const runPreset = new Map([
   ['ssh-baseline', ['ssh-baseline']], ['persistence-baseline', ['persistence-baseline']],
   ['memory-indicators', ['memory-indicators']], ['network-baseline', ['network-baseline']],
   ['runtime-baseline', ['runtime-baseline']],
-
+  ...approvedSnapshotPresetIds.map((id) => [id, [id]]),
 ]);
 
 async function boundedRead(path, signal, encoding = 'utf8') {
@@ -60,6 +62,12 @@ function readUidZeroAccounts(contents) {
 
 async function inspect(id, io, signal, baseline) {
   signal.throwIfAborted();
+  if (approvedSnapshotPresetIds.includes(id)) {
+    const result = await inspectApprovedCategory(id, baseline, io, signal);
+    if (!result) return outcome(id, 'unavailable', 'Unknown', {});
+    if (result.status) return outcome(id, result.status, 'Unknown', result.evidence);
+    return outcome(id, result.review ? 'review' : 'completed', result.review ? 'Medium' : 'Informational', result.evidence);
+  }
   if (id === 'persistence-baseline') {
     const evidence = await checkPersistence(baseline, io.readBytes ?? io.read, signal);
     if (evidence.unavailable && !evidence.compared) return outcome(id, 'unavailable', 'Unknown', evidence);
@@ -174,6 +182,7 @@ async function boundedCheck(id, io, outerSignal, baseline) {
 }
 
 export const localPresetIds = Object.freeze([...runPreset.keys()]);
+export const baselinePresetIds = Object.freeze(catalog.categories.filter(({ baseline }) => baseline).map(({ id }) => id));
 
 export async function runLocalDiagnostics({ preset, authorized, io = localInputs, signal, baseline: configuredBaseline }) {
   if (authorized !== true) throw new Error('Local scope authorization required.');
@@ -181,7 +190,8 @@ export async function runLocalDiagnostics({ preset, authorized, io = localInputs
   const validate = preset === 'network-baseline' ? validateNetworkBaseline
     : preset === 'runtime-baseline' ? validateRuntimeBaseline
       : (value) => validateBaseline(preset, value);
-  const baseline = validate(configuredBaseline);
+  const snapshot = approvedSnapshotPresetIds.includes(preset);
+  const baseline = snapshot ? configuredBaseline : validate(configuredBaseline);
   const startedAtMs = Date.now();
   const validatedIds = runPreset.get(preset);
   const checks = [];

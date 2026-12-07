@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer, type ViteDevServer } from 'vite';
@@ -319,4 +319,30 @@ test('release service notes stay plain text and history keeps versions and machi
   await expect(history).toHaveText([/Install · 1\.1\.0/, /Rollback · 1\.0\.0/]);
   await expect(history.first().locator('time')).toHaveAttribute('datetime', '2025-06-02T00:00:00.000Z');
   await expect(prior.locator('time')).toHaveAttribute('datetime', '2025-06-01T00:00:00.000Z');
+});
+
+
+test('connected diagnostics renders all twelve bilingual categories and distinguishes unavailable and denied', async ({ page }) => {
+  const diagnosticsCatalog: typeof import('../packages/security-diagnostics/catalog.json') = JSON.parse(
+    await readFile(new URL('../packages/security-diagnostics/catalog.json', import.meta.url), 'utf8'),
+  );
+  for (const locale of ['en', 'ar'] as const) {
+    await page.goto(fixture('diagnostic-categories', locale === 'ar' ? 'rtl' : 'ltr'));
+    await page.getByRole('button', { name: locale === 'ar' ? 'الفحص المحلي' : 'Local Inspection' }).click();
+    const chooser = page.getByRole('combobox');
+    const run = page.getByRole('button', { name: locale === 'ar' ? 'شغّل الفحص' : 'Run diagnostics' });
+    for (const item of diagnosticsCatalog.categories) {
+      await expect(chooser.getByRole('option', { name: item[locale], exact: true })).toHaveAttribute('value', item.id);
+      await chooser.selectOption(item.id);
+      await run.click();
+      const row = page.getByRole('listitem').filter({ hasText: item[locale] });
+      await expect(row).toContainText(locale === 'ar' ? 'غير متاح' : 'Unavailable');
+    }
+    await page.getByRole('button', { name: locale === 'ar' ? 'الفحص عبر وكيل' : 'Agent-Based Inspection' }).click();
+    await expect(chooser.locator('option[value="service-inventory"]')).toHaveCount(0);
+    await chooser.selectOption('system-health');
+    await run.click();
+    await expect(page.getByRole('listitem').filter({ hasText: diagnosticsCatalog.categories[0]![locale] }))
+      .toContainText(locale === 'ar' ? 'مرفوض' : 'Denied');
+  }
 });

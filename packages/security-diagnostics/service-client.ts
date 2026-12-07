@@ -41,7 +41,7 @@ export async function connectDiagnostics(path: string, scope: Scope, csrf: () =>
   const adapters: DiagnosticsAdapter[] = [];
   for (const mode of modes) {
     const ids = capabilities[mode];
-    if (!Array.isArray(ids) || ids.length > 16 || ids.some((id) => typeof id !== 'string' || !/^[a-z-]{1,64}$/.test(id))) {
+    if (!Array.isArray(ids) || ids.length > 32 || ids.some((id) => typeof id !== 'string' || !/^[a-z-]{1,64}$/.test(id))) {
       throw new Error('Diagnostic capabilities invalid.');
     }
     if (!ids.length) continue;

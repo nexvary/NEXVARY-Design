@@ -1,9 +1,9 @@
-import { localInputs, localPresetIds, runLocalDiagnostics } from './engine.mjs';
+import { baselinePresetIds, localInputs, localPresetIds, runLocalDiagnostics } from './engine.mjs';
 
 try {
   const [authorization, preset, baselinePath, ...extra] = process.argv.slice(2);
   if (process.platform !== 'linux' || authorization !== '--authorized-local' || !localPresetIds.includes(preset)
-    || extra.length || (preset.endsWith('-baseline') !== Boolean(baselinePath))) {
+    || extra.length || (baselinePresetIds.includes(preset) !== Boolean(baselinePath))) {
     throw new Error('Usage on an authorized Linux host: node packages/security-engine/cli.mjs --authorized-local <preset> [approved-baseline.json]');
   }
   const baseline = baselinePath ? JSON.parse(await localInputs.read(baselinePath)) : undefined;

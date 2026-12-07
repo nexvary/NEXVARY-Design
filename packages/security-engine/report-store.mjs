@@ -2,6 +2,7 @@ import { createCipheriv, createDecipheriv, createHmac, randomBytes, randomUUID }
 import { constants } from 'node:fs';
 import { lstat, open, readdir, realpath, unlink } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import catalog from '../security-diagnostics/catalog.json' with { type: 'json' };
 
 const reportLimit = 16_384;
 const tenantId = /^[a-z][a-z0-9-]{0,62}$/;
@@ -12,9 +13,11 @@ const evidenceKeys = new Set([
   'unexpectedUidZeroCount', 'missingUidZeroCount', 'unexpectedSshOwner',
   'unexpectedTcpPortCount', 'ruleCount', 'configuredTlsCertificates', 'invalidTlsCertificates',
   'expiredTlsCertificates', 'expiringTlsCertificates', 'notYetValidTlsCertificates', 'coverageIncomplete',
+  'observedPrivileges', 'deniedFiles', 'observedServices', 'observedScheduledTasks',
+  'legacyTlsEnabled', 'malwareIndicators', 'unavailableScans',
   'uptimeSeconds', 'availableMemoryPercent', 'loadAboveBaseline', 'memoryBelowBaseline', 'compared', 'added', 'missing', 'unparsed', 'changed', 'unavailable', 'executableAnonymous', 'executableDeleted',
 ]);
-const checks = new Set(['ssh', 'ssh-baseline', 'accounts', 'network', 'network-baseline', 'runtime', 'runtime-baseline', 'persistence-baseline', 'memory-indicators']);
+const checks = new Set(['ssh', 'accounts', 'network', 'runtime', ...catalog.categories.map(({ id }) => id)]);
 const statuses = new Set(['completed', 'review', 'denied', 'unavailable', 'timed-out', 'canceled']);
 const levels = new Set(['Unknown', 'Informational', 'Low', 'Medium', 'High', 'Critical']);
 

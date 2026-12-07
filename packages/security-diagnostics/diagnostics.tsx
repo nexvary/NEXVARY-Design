@@ -95,12 +95,15 @@ const reportLabels = {
   changed: { en: 'Changed artifacts', ar: 'عناصر تغيّرت' },
   unavailable: { en: 'Unavailable artifacts', ar: 'عناصر غير متاحة' },
   executableAnonymous: { en: 'Anonymous executable mappings', ar: 'خرائط مجهولة قابلة للتنفيذ' },
+  observedPrivileges: { en: 'Observed privilege assignments', ar: 'تعيينات الصلاحيات المرصودة' },
+  deniedFiles: { en: 'File checks denied', ar: 'فحوص الملفات المرفوضة' },
+  observedServices: { en: 'Observed services', ar: 'الخدمات المرصودة' },
+  observedScheduledTasks: { en: 'Observed scheduled tasks', ar: 'المهام المجدولة المرصودة' },
+  legacyTlsEnabled: { en: 'Legacy TLS enabled', ar: 'بروتوكول TLS قديم مفعّل' },
+  malwareIndicators: { en: 'Reported scanner indicators', ar: 'مؤشرات مُبلّغ عنها من أداة الفحص' },
+  unavailableScans: { en: 'Scanner results unavailable', ar: 'نتائج فحص غير متاحة' },
   executableDeleted: { en: 'Deleted executable mappings', ar: 'خرائط قابلة للتنفيذ لملفات محذوفة' },
 };
-const relatedPreset: Readonly<Record<string, string>> = {
-  'runtime-baseline': 'runtime', 'network-baseline': 'network', 'ssh-baseline': 'ssh', 'persistence-baseline': 'persistence', 'memory-indicators': 'memory',
-};
-
 const firewallLabels = {
   deny: { en: 'Deny', ar: 'رفض' }, allow: { en: 'Allow', ar: 'سماح' }, unknown: { en: 'Unknown', ar: 'غير معروف' },
 };
@@ -118,14 +121,6 @@ function Evidence({ evidence, locale }: { evidence: Readonly<Record<string, unkn
   if (!items.length) return null;
   return <dl className="diagnostic-evidence">{items.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
 }
-
-const optionalPresets = [
-  { id: 'ssh-baseline', en: 'SSH baseline', ar: 'خط أساس SSH' },
-  { id: 'runtime-baseline', en: 'Runtime baseline', ar: 'خط أساس وقت التشغيل' },
-  { id: 'network-baseline', en: 'Local network baseline', ar: 'خط أساس الشبكة المحلية' },
-  { id: 'persistence-baseline', en: 'Persistence baseline', ar: 'خط أساس الاستمرارية' },
-  { id: 'memory-indicators', en: 'Local memory mapping indicators', ar: 'مؤشرات خرائط الذاكرة المحلية' },
-] as const;
 
 const modes: Mode[] = ['demo', 'manual', 'local', 'agent'];
 
@@ -212,7 +207,7 @@ export function SecurityDiagnostics({ locale, adapters = [] }: {
         <label className="diagnostic-select">{t.preset}
           <select value={preset} disabled={pending} onChange={(event) => { clear(); setPreset(event.target.value); }}>
             {catalog.presets.map((item) => <option key={item.id} value={item.id}>{item[locale]}</option>)}
-            {optionalPresets.filter((item) => adapter?.authorizedPresetIds.includes(item.id))
+            {catalog.categories.filter((item) => adapter?.authorizedPresetIds.includes(item.id))
               .map((item) => <option value={item.id} key={item.id}>{item[locale]}</option>)}
           </select>
         </label>
@@ -246,7 +241,7 @@ export function SecurityDiagnostics({ locale, adapters = [] }: {
       <p>{t.scope} · {t[report.scope]} · {t.duration} · {number.format(report.durationMs)}</p>
       <p>{t.success} {report.checks.filter((check) => check.status === 'completed').length} · {t.review} {report.checks.filter((check) => check.status === 'review').length} · {t.inaccessible} {report.checks.filter((check) => !['completed', 'review'].includes(check.status)).length}</p>
       <ul className="diagnostic-results">{report.checks.map((check, index) => <li key={`${check.id}-${index}`}>
-        <strong>{catalog.presets.find((item) => item.id === (relatedPreset[check.id] ?? check.id))?.[locale] ?? t.unknown}</strong>
+        <strong>{[...catalog.categories, ...catalog.presets].find((item) => item.id === check.id)?.[locale] ?? t.unknown}</strong>
         <span>{t.status[check.status] ?? t.unknown} · {t.severity[check.severity] ?? t.unknown} · {t.confidence} {t[check.confidence] ?? t.unknown}</span>
         {check.evidence && <Evidence evidence={check.evidence} locale={locale} />}
       </li>)}</ul>
