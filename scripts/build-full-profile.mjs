@@ -18,6 +18,7 @@ function compiledImports(source) {
 }
 
 export async function buildFullProfile(destination) {
+  let installationEntryConfigured = false;
   for (const directory of ['apps/admin-showcase/src', 'apps/documentation/src', 'packages/identity', 'packages/security-diagnostics']) {
     await mkdir(join(destination, directory), { recursive: true });
     for (const file of await readdir(directory, { withFileTypes: true })) {
@@ -25,13 +26,18 @@ export async function buildFullProfile(destination) {
       if (directory.endsWith('security-diagnostics') && !['diagnostics.tsx', 'catalog.json'].includes(file.name)) continue;
       const path = join(directory, file.name);
       let contents = compiledImports(await readFile(path, 'utf8'));
-      if (path.endsWith('/src/main.tsx')) {
+      if (directory === 'apps/admin-showcase/src' && file.name === 'main.tsx') {
+        if (!contents.includes('applyAppearance(readAppearance());')) {
+          throw new Error('The Full profile entry point has no appearance initialization.');
+        }
         contents = "import { settings } from '../../../settings';\nimport { configureInstallation } from './installation';\n" +
           contents.replace('applyAppearance(readAppearance());', 'configureInstallation(settings);\napplyAppearance(readAppearance());');
+        installationEntryConfigured = true;
       }
       await writeFile(join(destination, path), contents);
     }
   }
+  if (!installationEntryConfigured) throw new Error('The Full profile entry point is missing.');
   await cp('packages/icons/assets/redirects', join(destination, 'packages/icons/assets/redirects'), { recursive: true });
   await cp('public', join(destination, 'public'), { recursive: true });
   await cp('index.html', join(destination, 'index.html'));
