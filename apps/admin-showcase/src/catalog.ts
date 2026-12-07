@@ -193,6 +193,11 @@ export const pages = {
     description: l('Review channels, package verification and recovery progress.', 'راجع القنوات والتحقق من الحزم وتقدم الاستعادة.'),
     rows: [],
   },
+  documentation: {
+    group: 'help', title: l('Design system documentation', 'توثيق نظام التصميم'),
+    description: l('Find component examples, design tokens, icons and integration instructions.', 'اعثر على أمثلة المكونات ورموز التصميم والأيقونات وتعليمات التكامل.'),
+    rows: [],
+  },
   templates: {
     group: 'help', title: l('Administrative templates', 'القوالب الإدارية'),
     description: l('Preview administrative pages with a replaceable example service.', 'عاين الصفحات الإدارية مع خدمة تجريبية قابلة للاستبدال.'),

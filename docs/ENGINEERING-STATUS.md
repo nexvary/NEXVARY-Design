@@ -26,3 +26,5 @@ P08 adds a [unified update center](UPDATE-CENTER.md) with local mock progress an
 P09 adds [shared localization helpers and a translation gate](LOCALIZATION.md). The local check complements the browser direction and language tests.
 
 P10 builds ten local packages and includes independent React/Vite, REST and Laravel/Inertia sample applications. Product guides are linked from the [integration guide](INTEGRATION-GUIDE.md).
+
+P11 adds [interactive documentation](SHOWCASE.md) in the showcase, covering the component examples, design tokens, icon filters and integration guidance.
