@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.0.0-rc.1
+
 - Completed all twelve defensive diagnostic categories and added independent evidence for the public admin template, chart, table, identity and signed update workflows.
 - Added custom shell routing and breadcrumbs, timestamp provenance and installer-managed backup and restoration. Expanded the bilingual live reference and its consumer migration recipe.
 - P00 added the standalone owner-console reference, source inventory, licensed assets and Arabic and English preview views.

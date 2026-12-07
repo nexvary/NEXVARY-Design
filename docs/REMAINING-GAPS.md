@@ -3,8 +3,8 @@
 ## Library engineering
 
 - **Implementation** has 347 of 347 applicable criteria delivered within the library and its delivery tooling. The [acceptance matrix](ACCEPTANCE-MATRIX.md) records the scope and evidence by criterion.
-- **Engineering verification** has 347 of 348 criteria verified, including all 54 critical criteria. P12.07 requires a recorded manual accessibility assessment with keyboard, focus, contrast and representative screen-reader behavior. Browser and Axe coverage is recorded in the [accessibility review](ACCESSIBILITY-PERFORMANCE-REVIEW.md).
-- **Release readiness** remains NO-GO for `v1.0.0-rc.1` while that library assessment is open. The [readiness matrix](RELEASE-READINESS-MATRIX.md) records the decision and publication gate.
+- **Engineering verification** has 348 of 348 criteria verified, including all 54 critical criteria. The [accessibility review](ACCESSIBILITY-PERFORMANCE-REVIEW.md) records the representative manual and automated coverage.
+- **Release readiness** uses the `v1.0.0-rc.1` workflow artifact for draft review. The [readiness matrix](RELEASE-READINESS-MATRIX.md) records the gates for review and official publication.
 
 ## Production and external qualification
 

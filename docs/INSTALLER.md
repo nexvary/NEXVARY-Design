@@ -7,7 +7,7 @@ npm run build:installer
 npm pack --pack-destination /path/to/candidate ./tools/create-admin
 ```
 
-Install the tarball into a dedicated tooling folder with `npm install --ignore-scripts ./nexvary-create-admin-0.0.0.tgz` and invoke its executable:
+Install the tarball into a dedicated tooling folder with `npm install --ignore-scripts ./nexvary-create-admin-1.0.0-rc.1.tgz` and invoke its executable:
 
 ```sh
 node_modules/.bin/create-admin --target ./admin --backend react-vite --locale ar

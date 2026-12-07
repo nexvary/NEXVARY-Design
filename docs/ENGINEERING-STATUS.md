@@ -35,7 +35,7 @@ P13 adds [release engineering](RELEASE-ENGINEERING.md), a GitHub Actions verific
 
 P14 adds the [Universal Admin Installer](INSTALLER.md), isolated integrations and a signed release verifier. The implementation is [draft PR #18](https://github.com/nexvary/NEXVARY-Design/pull/18) at `3d865d402398bba705a253f2a80b170fe349797f`. See the [workflow runs](https://github.com/nexvary/NEXVARY-Design/actions?query=branch%3Aengineering%2Fp14-installer).
 
-**Release decision: NO-GO for stable.** Complete production service integrations, expanded diagnostics with authorized agents, central distribution and consumer migrations, manual accessibility and remaining acceptance cases before reconsidering stable.
+**Historical release decision:** Stable remained NO-GO at this milestone. The library completion status below records the current candidate scope.
 
 F00 closes the six official-background criteria and re-verifies the corporate seal. The original archive, optimized assets and lab measurements are documented with the [brand manifest](BRAND-ASSET-MANIFEST.md), [visual evidence](BRAND-VISUAL-VERIFICATION.md) and [draft PR #19](https://github.com/nexvary/NEXVARY-Design/pull/19).
 
@@ -59,4 +59,4 @@ F09 verifies intentional visual and static regressions on GitHub and retains the
 
 ## Library completion from 4aec19c
 
-All 54 critical criteria have scoped verification, including the twelve executable defensive diagnostic categories in P06A.02. Implementation covers 347 of 347 applicable criteria. Engineering verification covers 347 of 348 criteria and leaves the manual accessibility assessment open. Installed consumer applications verify the public library independently of production deployment. See the [remaining qualification gaps](REMAINING-GAPS.md) and [release decision](RELEASE-READINESS-MATRIX.md).
+All 54 critical criteria have scoped verification, including the twelve executable defensive diagnostic categories in P06A.02. Implementation covers 347 of 347 applicable criteria. Engineering verification covers all 348 criteria, including the representative manual accessibility assessment. Installed consumer applications verify the public library independently of production deployment. See the [remaining qualification gaps](REMAINING-GAPS.md) and [release decision](RELEASE-READINESS-MATRIX.md).

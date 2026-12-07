@@ -1,6 +1,6 @@
 {
   "name": "@nexvary/charts",
-  "version": "0.0.0",
+  "version": "1.0.0-rc.1",
   "private": true,
   "type": "module",
   "files": [
@@ -19,8 +19,8 @@
     "**/*.css"
   ],
   "dependencies": {
-    "@nexvary/i18n": "0.0.0",
-    "@nexvary/ui": "0.0.0",
+    "@nexvary/i18n": "1.0.0-rc.1",
+    "@nexvary/ui": "1.0.0-rc.1",
     "recharts": "3.11.3"
   },
   "peerDependencies": {
