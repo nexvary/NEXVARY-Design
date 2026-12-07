@@ -86,3 +86,9 @@ The local release candidate contained ten scoped tarballs and a 128-component Cy
 The executable was packed locally and used to generate React/Vite, React/REST and Laravel/Inertia applications. All three frontends built. Chromium checked Arabic RTL, workspace navigation, the local corporate seal and optional diagnostics in the React starters. The generated Laravel app returned the expected Inertia report in the pinned Composer/PHP container. All three existing-project integration fixtures accepted the sidecar and rolled it back without changing the host manifests.
 
 Eight Node tests verify installer and release proposal behavior. They cover dry runs, dependency selection, unsupported versions, symlinks, failed writes, receipt-verified rollback, modified archives, incompatible release proposals and Ed25519 validation with generated keys. The test code and installer documentation identify the supported paths.
+
+## F00 official brand
+
+The receipt identified three owner-supplied WebP images with the requested dimensions. The original and distribution hashes are in the asset manifest. The three pinned Chromium screenshot comparisons were regenerated, inspected and passed in a separate run. The browser checks cover same-origin rendition selection and About rendering at seven widths, screen layout, day/night and system switching, contrast, persistence and sampled Axe. Firefox's Playwright contrast emulation does not set the CSS media query in the pinned build. The explicit high-contrast setting is verified across engines.
+
+Three independent package consumers built with all ten tarballs. The installed React/Vite consumer rendered both same-origin product overrides. See the [visual verification](BRAND-VISUAL-VERIFICATION.md) for bytes, decode time, CPU and renderer memory observations.

@@ -33,3 +33,5 @@ Authentication, deployment, and other operational actions belong to the consumin
 Default showcase navigation includes **About the Developer**, and the common topbar includes `NxDigitalClock`. Console Controls contains clock, time zone, theme and background-preference settings. A host can supply an approved local graphic for each effective theme and an optional trusted server-clock sample.
 
 [Optional security diagnostics](docs/SECURITY-DIAGNOSTICS.md) documents the separate local runner, fixture verification and connected-mode requirements. The showcase presents its demo and manual registry without connecting to a live host.
+
+The [official artwork](docs/BRAND-ASSET-MANIFEST.md) includes responsive day and night backgrounds and the corporate seal. The [visual verification](docs/BRAND-VISUAL-VERIFICATION.md) links screenshots and reports load and memory measurements.
