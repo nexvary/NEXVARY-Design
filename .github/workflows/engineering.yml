@@ -61,6 +61,7 @@ jobs:
           if-no-files-found: ignore
       - run: npm run build:packages
       - run: npm run verify:consumers
+      - run: npm run verify:updates
       - run: npm run build:candidate
       - run: cd package-artifacts && sha256sum -c SHA256SUMS
       - run: npm run verify:installer
