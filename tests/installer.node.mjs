@@ -78,7 +78,7 @@ test("plans an isolated integration and refuses incompatible, symlinked or occup
   }
   assert.equal(await readFile(file, "utf8"), compatible);
   assert.throws(() => run("--target", host, "--apply"), /already exists/);
-  await symlink(host, join(host, "nexvary-admin"));
+  await symlink(host, join(host, "nexvary-admin"), "junction");
   assert.throws(
     () => run("--target", host, "--mode", "integrate"),
     /Symbolic links/,
@@ -95,7 +95,7 @@ test("rolls back after a partial write failure while preserving existing host fi
       output,
       new Map([
         ["first.txt", "new file"],
-        ["nested/first.txt", "new nested file"],
+        [join("nested", "first.txt"), "new nested file"],
         ["nested", "directory collision"],
       ]),
     ),
@@ -111,7 +111,7 @@ test("rolls back after a partial write failure while preserving existing host fi
 test("requires confirmation for rollback and preserves edits and unexpected directories", async (t) => {
   const host = await fixture(t);
   const output = join(host, "sidecar");
-  await install(output, new Map([["nested/file.txt", "generated"]]));
+  await install(output, new Map([[join("nested", "file.txt"), "generated"]]));
   assert.deepEqual(await rollback(output, false), [join("nested", "file.txt")]);
   const file = join(output, "nested/file.txt");
   await writeFile(file, "edited");
@@ -211,7 +211,12 @@ test("interrupted-install recovery preserves live installers and refuses edits b
     () => run("--target", root, "--recover"),
     /may still be running/,
   );
-  await writeFile(progress, JSON.stringify({ ...plan, pid: 2147483647 }));
+  const releasedPid = Number(
+    execFileSync(process.execPath, ["-p", "process.pid"], {
+      encoding: "utf8",
+    }).trim(),
+  );
+  await writeFile(progress, JSON.stringify({ ...plan, pid: releasedPid }));
   assert.throws(
     () => run("--target", root, "--rollback"),
     /requires --recover/,
