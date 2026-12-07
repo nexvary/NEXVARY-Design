@@ -6,6 +6,7 @@ import {
   EmptyState, ErrorState, FileUpload, Input, JSONViewer, LoadingState, OTPInput, Popover, Progress, SearchBox, Select,
   Sheet, Skeleton, Slider, Stepper, Tabs, Timeline, Toast,
 } from '../../../packages/ui/index';
+import { SecurityDiagnostics } from '../../../packages/security-diagnostics/diagnostics';
 import { DeveloperAbout } from '../../../packages/identity/developer-about';
 import '../../../packages/tokens/theme.css';
 import '../../../packages/ui/components.css';
@@ -45,6 +46,22 @@ function Fixture() {
   const twoSteps = [{ id: 'find', label: 'Find record' }, { id: 'review', label: 'Review record' }];
 
   switch (params.get('fixture')) {
+    case 'diagnostics':
+      return <><h1>Diagnostic report fixture</h1><SecurityDiagnostics locale={rtl ? 'ar' : 'en'} adapters={[{
+        mode: 'agent', authorizedPresetIds: ['quick'],
+        run: async (preset, signal) => {
+          signal.throwIfAborted();
+          if (preset !== 'quick') throw new Error('fixture denied');
+          return {
+            scope: 'agent', durationMs: 297, checks: [
+              { id: 'accounts', status: 'review', severity: 'Medium', confidence: 'bounded',
+                evidence: { uidZeroCount: 2, raw: 'fixture-secret-not-rendered' } },
+              { id: 'runtime', status: 'denied', severity: 'Unknown', confidence: 'unknown' },
+            ],
+          };
+        },
+      }]} /></>;
+
     case 'fields':
       return <><h1>Fields and actions</h1><form noValidate onSubmit={(event) => { event.preventDefault(); setCalls(calls + 1); }}>
         <Button type="submit">Save selection</Button><output aria-label="Submit count">{calls}</output>
