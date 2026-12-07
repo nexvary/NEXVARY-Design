@@ -20,3 +20,4 @@
 - P13 adds a locked verification workflow and engineering candidate archives with a CycloneDX SBOM and SHA-256 manifest.
 - P14 adds a local admin installer with isolated integration, optional widgets, preview and rollback, plus signed release proposal verification.
 - F00 integrates the owner-provided official backgrounds and seal, responsive WebP renditions, app and starter defaults, and visual and resource verification.
+- F01 verifies shared component semantics and adds controlled accordion modes, dismissal protection, explicit search clearing and completed-step announcements.
