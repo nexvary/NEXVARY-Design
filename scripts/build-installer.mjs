@@ -37,17 +37,21 @@ for (const [source, name] of [
   ["packages/identity/developer-about.tsx", "developer-about.tsx"],
   ["packages/identity/company.ts", "company.ts"],
   ["packages/admin-updates/center.tsx", "update-center.tsx"],
+  ["packages/admin-updates/http.ts", "update-client.ts"],
   ["packages/security-diagnostics/diagnostics.tsx", "diagnostics.tsx"],
   ["packages/security-diagnostics/catalog.json", "catalog.json"],
   ["public/brand/nexvary-corporate-seal.webp", "nexvary-corporate-seal.webp"],
   ["public/licenses/NEXVARY-BRAND.txt", "NEXVARY-BRAND.txt"],
 ]) {
   const bytes = await readFile(source);
-  const content = name.endsWith(".tsx")
-    ? bytes
-        .toString()
-        .replace("../ui/primitives", "@nexvary/ui")
-        .replace("../ui/index", "@nexvary/ui")
-    : bytes;
+  const content =
+    name === "update-client.ts"
+      ? bytes.toString().replace("./center", "./update-center")
+      : name.endsWith(".tsx")
+        ? bytes
+            .toString()
+            .replace("../ui/primitives", "@nexvary/ui")
+            .replace("../ui/index", "@nexvary/ui")
+        : bytes;
   await writeFile(join(destination, name), content);
 }

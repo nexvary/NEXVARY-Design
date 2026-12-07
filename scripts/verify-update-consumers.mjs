@@ -111,6 +111,29 @@ try {
           }).trim(),
           text,
         );
+        const stateFile = join(slot, "consumer-state.json");
+        let state;
+        try {
+          state = JSON.parse(await readFile(stateFile, "utf8"));
+        } catch (error) {
+          if (error.code !== "ENOENT") throw error;
+          const active = await store.current();
+          if (active) {
+            const previous = JSON.parse(
+              await readFile(
+                join(active.directory, "consumer-state.json"),
+                "utf8",
+              ),
+            );
+            assert.equal(previous.schema, 1);
+            state = { schema: 2, record: { name: previous.name } };
+          } else {
+            state = { schema: 1, name };
+          }
+          await writeFile(stateFile, JSON.stringify(state), { flag: "wx" });
+        }
+        assert.equal(state.schema, release.version === "0.0.0" ? 1 : 2);
+        assert.equal(state.schema === 1 ? state.name : state.record.name, name);
       } finally {
         await rm(app, { recursive: true, force: true });
       }

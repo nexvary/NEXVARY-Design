@@ -52,6 +52,7 @@ async function main() {
       template: string,
       "clock-zone": string,
       "auth-path": string,
+      "update-path": string,
       "clock-format": string,
       backend: string,
       locale: string,
@@ -68,7 +69,7 @@ async function main() {
     process.stdout
       .write(`create-admin --target PATH [--mode create|integrate] [--backend react-vite|react-rest|laravel-inertia]
   [--name PRODUCT] [--slug PACKAGE] [--logo PATH] [--locale en|ar] [--theme signature|light|dark|command|system]
-  [--template essential|operations|analytics] [--clock-zone IANA_ZONE] [--clock-format h12|h23] [--auth-path /LOCAL/PATH]
+  [--template essential|operations|analytics] [--clock-zone IANA_ZONE] [--clock-format h12|h23] [--auth-path /LOCAL/PATH] [--update-path /LOCAL/PATH]
   [--modules authentication,charts,clock,diagnostics,updates] [--channel stable|beta|development|enterprise]
   [--dry-run | --apply --artifacts CANDIDATE_DIRECTORY]
 create-admin --target GENERATED_PATH --rollback [--apply]
@@ -127,6 +128,14 @@ Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin 
   }
   settings.clock = { timeZone, hourCycle };
   settings.authPath = values["auth-path"] ?? null;
+  if (
+    values["update-path"] &&
+    (!selected.includes("updates") ||
+      !/^\/[a-z0-9_-]+(?:\/[a-z0-9_-]+)*$/i.test(values["update-path"]))
+  ) {
+    throw new Error("Use a root-relative update path with the update module.");
+  }
+  settings.updatePath = values["update-path"] ?? null;
   for (const name of selected)
     if (!Object.hasOwn(optionalPackages, name))
       throw new Error(`Unsupported module: ${name}`);
@@ -185,11 +194,10 @@ Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin 
     files.set("tsconfig.json", json(tsconfig));
   }
 
-  if (selected.includes("updates"))
-    files.set(
-      "update-center.tsx",
-      await readFile(join(dist, "update-center.tsx")),
-    );
+  if (selected.includes("updates")) {
+    for (const name of ["update-center.tsx", "update-client.ts"])
+      files.set(name, await readFile(join(dist, name)));
+  }
   if (settings.backend === "laravel-inertia") {
     const view = "resources/views/app.blade.php";
     files.set(
