@@ -17,10 +17,13 @@
     "build:packages": "node scripts/build-packages.mjs",
     "verify:consumers": "node scripts/verify-consumers.mjs",
     "check:budgets": "node scripts/check-budgets.mjs",
-    "lint": "eslint apps packages scripts tests examples",
+    "lint": "eslint apps packages scripts tests examples tools",
     "format:check": "prettier --check .github/workflows/engineering.yml eslint.config.mjs scripts/check-licenses.mjs scripts/create-candidate.mjs",
     "check:licenses": "node scripts/check-licenses.mjs",
-    "build:candidate": "node scripts/create-candidate.mjs"
+    "build:candidate": "node scripts/create-candidate.mjs",
+    "build:installer": "node scripts/build-installer.mjs",
+    "test:installer": "node --test tests/installer.node.mjs tests/release-verification.node.mjs",
+    "verify:installer": "node scripts/verify-installer.mjs"
   },
   "dependencies": {
     "@tanstack/react-table": "8.21.3",

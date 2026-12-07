@@ -18,3 +18,4 @@
 - P11 adds bilingual documentation with responsive preview controls, live token values, an icon gallery and copyable integration commands.
 - P12 adds Chromium, Firefox and WebKit test projects, visual baselines, gzip bundle budgets and bounded-file regression coverage.
 - P13 adds a locked verification workflow and engineering candidate archives with a CycloneDX SBOM and SHA-256 manifest.
+- P14 adds a local admin installer with isolated integration, optional widgets, preview and rollback, plus signed release proposal verification.

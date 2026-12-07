@@ -74,3 +74,15 @@ All 59 Chromium tests passed during the documentation milestone. The two targete
 The pinned Playwright Linux container passed 177 functional tests, 59 each in Chromium, Firefox and WebKit. Two deliberate Chromium snapshot checks were compared separately against the reviewed desktop Overview and Arabic mobile About baselines. The functional matrix excludes the two visual tests for each browser.
 
 Five Node diagnostics tests passed, including reader limits and symbolic-link rejection using synthetic temporary inputs. Entry JavaScript was 77,948 gzip bytes (limit 97,280), and the lazy charts chunk was 140,665 gzip bytes (limit 174,080). Full manual accessibility review and background image/runtime profiling remain open.
+
+## P13 continuous integration and candidate verification
+
+GitHub Actions ran the frozen install, lint, scoped formatting, translation parity, TypeScript and production build, payload budgets, engine tests, license checks, dependency audits, redacted history scan, three browser engines, two visual snapshot comparisons, consumer builds and Laravel response verification. The first runs exposed container-specific Firefox HOME ownership and Git workspace trust settings. The draft isolates Firefox's test HOME and scopes Git trust to the exact checked-out workspace.
+
+The local release candidate contained ten scoped tarballs and a 128-component CycloneDX SBOM. All thirteen entries in the SHA-256 manifest matched. [GitHub Actions run 47723603774](https://github.com/nexvary/NEXVARY-Design/actions/runs/47723603774) passed 177 functional browser tests, two visual comparisons, the Laravel protocol check and both dependency audits. It generated and uploaded ten candidate tarballs and a 128-component SBOM.
+
+## P14 installer and release verifier
+
+The executable was packed locally and used to generate React/Vite, React/REST and Laravel/Inertia applications. All three frontends built. Chromium checked Arabic RTL, workspace navigation, the local corporate seal and optional diagnostics in the React starters. The generated Laravel app returned the expected Inertia report in the pinned Composer/PHP container. All three existing-project integration fixtures accepted the sidecar and rolled it back without changing the host manifests.
+
+Eight Node tests verify installer and release proposal behavior. They cover dry runs, dependency selection, unsupported versions, symlinks, failed writes, receipt-verified rollback, modified archives, incompatible release proposals and Ed25519 validation with generated keys. The test code and installer documentation identify the supported paths.

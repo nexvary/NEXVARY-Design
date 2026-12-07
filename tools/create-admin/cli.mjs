@@ -1,0 +1,222 @@
+#!/usr/bin/env node
+import { readFile } from "node:fs/promises";
+import { dirname, extname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import {
+  checkHost,
+  fileTree,
+  json,
+  loadArchives,
+  optionalPackages,
+  packageNames,
+  readJson,
+  safePath,
+  stat,
+} from "./project.mjs";
+import { mainSource } from "./template.mjs";
+import { install, rollback } from "./transaction.mjs";
+
+const directory = dirname(fileURLToPath(import.meta.url));
+const dist = join(directory, "dist");
+const enums = {
+  mode: ["create", "integrate"],
+  backend: ["react-vite", "react-rest", "laravel-inertia"],
+  locale: ["en", "ar"],
+  theme: ["signature", "light", "dark", "command"],
+  channel: ["stable", "beta", "development", "enterprise"],
+};
+const string = { type: "string" };
+const boolean = { type: "boolean" };
+
+function htmlPreferences({ locale, theme }) {
+  return `lang="${locale}" dir="${locale === "ar" ? "rtl" : "ltr"}" data-theme="${theme}"`;
+}
+
+async function main() {
+  const { values } = parseArgs({
+    options: {
+      target: string,
+      name: string,
+      slug: string,
+      logo: string,
+      modules: string,
+      artifacts: string,
+      mode: string,
+      backend: string,
+      locale: string,
+      theme: string,
+      channel: string,
+      apply: boolean,
+      "dry-run": boolean,
+      rollback: boolean,
+      help: boolean,
+    },
+  });
+  if (values.help || !process.argv.slice(2).length) {
+    process.stdout
+      .write(`create-admin --target PATH [--mode create|integrate] [--backend react-vite|react-rest|laravel-inertia]
+  [--name PRODUCT] [--slug PACKAGE] [--logo PATH] [--locale en|ar] [--theme signature|light|dark|command]
+  [--modules authentication,charts,clock,diagnostics,updates] [--channel stable|beta|development|enterprise]
+  [--dry-run | --apply --artifacts CANDIDATE_DIRECTORY]
+create-admin --target GENERATED_PATH --rollback [--apply]
+Outputs a JSON plan by default. Integrate creates a sidecar named nexvary-admin in the host.
+`);
+    return;
+  }
+  if (!values.target || (values.apply && values["dry-run"]))
+    throw new Error("Supply a target and choose either dry run or apply.");
+  const target = resolve(values.target);
+  await safePath(target);
+  if (values.rollback) {
+    const files = await rollback(target, values.apply);
+    process.stdout.write(
+      json({ action: "rollback", applied: !!values.apply, target, files }),
+    );
+    return;
+  }
+  const settings = { productName: values.name ?? "NEXVARY Admin" };
+  if (!settings.productName.trim() || settings.productName.length > 120)
+    throw new Error("Product name must contain 1 to 120 characters.");
+  const slug = values.slug ?? "nexvary-admin";
+  if (!/^[a-z][a-z0-9-]{0,62}$/.test(slug))
+    throw new Error("Slug must contain lowercase letters, digits or hyphens.");
+  for (const [key, options] of Object.entries(enums)) {
+    const value = values[key] ?? options[0];
+    if (!options.includes(value))
+      throw new Error(`Unsupported ${key}: ${value}`);
+    settings[key] = value;
+  }
+  const selected = [...new Set(values.modules?.split(",") ?? [])];
+  for (const name of selected)
+    if (!Object.hasOwn(optionalPackages, name))
+      throw new Error(`Unsupported module: ${name}`);
+  settings.modules = ["admin-core", "about", ...selected];
+  const destination =
+    settings.mode === "integrate" ? join(target, "nexvary-admin") : target;
+  if (settings.mode === "integrate") await checkHost(target, settings.backend);
+  await safePath(destination);
+  if (await stat(destination))
+    throw new Error(`Destination already exists: ${destination}`);
+  if (!(await stat(dirname(destination)))?.isDirectory())
+    throw new Error("Destination parent must exist.");
+
+  const manifest = await readJson(join(directory, "package.json"));
+  const manifests = await readJson(join(dist, "packages.json"));
+  const packages = packageNames(manifests, selected, settings.backend);
+  settings.designVersion = manifest.version;
+  const files = await fileTree(join(dist, settings.backend));
+  const packageManifest = JSON.parse(files.get("package.json").toString());
+  packageManifest.name = slug;
+  packageManifest.dependencies["lucide-react"] = "0.542.0";
+  const archives = values.artifacts
+    ? await loadArchives(values.artifacts, packages, manifest.version)
+    : undefined;
+  for (const name of packages) {
+    const archive = archives?.get(name);
+    packageManifest.dependencies[name] = archive
+      ? `file:.nexvary-packages/${archive.archive}`
+      : manifest.version;
+    if (archive)
+      files.set(join(".nexvary-packages", archive.archive), archive.bytes);
+  }
+
+  let logo;
+  if (values.logo) {
+    const input = resolve(values.logo);
+    await safePath(input);
+    const extension = extname(input).toLowerCase();
+    const info = await stat(input);
+    if (
+      ![".png", ".webp", ".jpg", ".jpeg"].includes(extension) ||
+      !info?.isFile() ||
+      info.size > 2_000_000
+    ) {
+      throw new Error("Logo must be a PNG, WebP or JPEG file up to 2 MB.");
+    }
+    logo = `product-logo${extension}`;
+    files.set(logo, await readFile(input));
+  }
+
+  if (selected.includes("diagnostics")) {
+    for (const name of ["diagnostics.tsx", "catalog.json"])
+      files.set(name, await readFile(join(dist, name)));
+    const tsconfig = JSON.parse(files.get("tsconfig.json").toString());
+    tsconfig.compilerOptions.resolveJsonModule = true;
+    files.set("tsconfig.json", json(tsconfig));
+  }
+
+  if (selected.includes("updates"))
+    files.set(
+      "update-center.tsx",
+      await readFile(join(dist, "update-center.tsx")),
+    );
+  if (settings.backend === "laravel-inertia") {
+    const view = "resources/views/app.blade.php";
+    files.set(
+      view,
+      files
+        .get(view)
+        .toString()
+        .replace('lang="en"', htmlPreferences(settings)),
+    );
+  } else {
+    files.set(
+      "index.html",
+      files
+        .get("index.html")
+        .toString()
+        .replace('lang="en"', htmlPreferences(settings)),
+    );
+  }
+  for (const name of [
+    "company.ts",
+    "developer-about.tsx",
+    "nexvary-corporate-seal.webp",
+  ]) {
+    files.set(name, await readFile(join(dist, name)));
+  }
+  files.set("installer.css", await readFile(join(directory, "installer.css")));
+  files.set("package.json", json(packageManifest));
+  files.set(
+    "settings.ts",
+    `export const settings = ${JSON.stringify(settings, null, 2)} as const;\n`,
+  );
+  files.set("main.tsx", mainSource(settings.backend, selected, logo));
+  files.set(
+    "README.md",
+    [
+      "# Admin starter",
+      "",
+      "Run `npm install --ignore-scripts` followed by `npm run build`.",
+      settings.backend === "laravel-inertia"
+        ? "Run `composer install --no-scripts` and then `php -S 127.0.0.1:8000 -t public public/router.php`. The example routes live in routes/web.php."
+        : "Run `npm run dev` to start the local Vite development server.",
+      "",
+      "settings.ts records the locale, theme, modules and preferred candidate channel. Authentication requires an application-owned adapter. The update channel is a preference for consumer tooling.",
+      "In integration mode this starter lives in a sidecar directory. Connect its frontend, routes and adapters to the host application as needed.",
+    ].join("\n") + "\n",
+  );
+  if (values.apply) {
+    if (!archives)
+      throw new Error(
+        "Applying a private candidate requires --artifacts and its SHA256SUMS.",
+      );
+    await install(destination, files);
+  }
+  process.stdout.write(
+    json({
+      action: settings.mode,
+      applied: !!values.apply,
+      destination,
+      packages,
+      modules: settings.modules,
+      files: [...files.keys()].sort(),
+    }),
+  );
+}
+
+main().catch((error) => {
+  process.stderr.write(`create-admin: ${error.message}\n`);
+  process.exitCode = 1;
+});
